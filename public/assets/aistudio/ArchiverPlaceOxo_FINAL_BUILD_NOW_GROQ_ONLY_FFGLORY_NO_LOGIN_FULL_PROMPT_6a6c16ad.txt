@@ -1,0 +1,787 @@
+ARCHIVERPLACEOXO — FINAL BUILD-NOW INSTRUCTION PACK
+GROQ ONLY • FFGLORY API INTEGRATION • NO LOGIN • EDIT EXISTING PROJECT
+Plain UTF-8 TXT. Read the entire document before changing the project.
+
+===============================================================================
+PART 0 — HIGHEST-PRIORITY CURRENT INSTRUCTIONS (OVERRIDE CONFLICTS BELOW)
+===============================================================================
+
+OWNER'S CURRENT STATE
+- ArchiverPlaceOxo already exists in the CURRENT Google AI Studio Build project.
+- The project has been generated and updated in previous passes. Continue in-place.
+- The owner says the FFGlory API key has now been added to Google AI Studio Secrets.
+- Reuse the existing saved FFGlory secret. Do not ask the owner to paste the key again, do not request a duplicate credential, and do not print the secret value. Inspect the existing environment-variable name. If it differs from FFGLORY_API_KEY, map the saved secret server-side without revealing its value. Only if the project genuinely has no configured FFGlory secret after inspection, report the missing secret NAME; do not ask for the value in chat.
+- Existing GROQ_API_KEY and GAMESKINBO_API_KEY are already configured. Reuse them.
+- All numeric app limits are already configured. Preserve their actual current values; do not reset, replace or ask again.
+
+ABSOLUTE PROJECT INSTRUCTIONS
+1. EDIT THE CURRENT EXISTING PROJECT ONLY. Do not create a new Google AI Studio project, fresh scaffold, second app, replacement site, or a rebuild from scratch.
+2. First inspect the current project tree, current Store page, server routes, server/config/sellers.ts or equivalent, FFGlory secret references, package.json, existing UI, Groq integration, Games Kinbo integration and Cloudflare Speed Test implementation.
+3. Read this entire document. This Part 0 is the highest-priority override. The original Groq-only/no-login specification and FFGlory integration addendum are included below in full. Follow every non-conflicting requirement.
+4. Preserve working design, dark theme, routes, sidebar, Groq chat, Games Kinbo, Cloudflare speed test, configured limits, security controls and all existing working code.
+5. Replace the old active AKRTopUp / FF TopUp House / RDS static seller directory with the FFGlory API-powered Store described below. Do not leave old disabled seller cards in the active Guild Glory purchase flow.
+6. Do not use fake API responses, sample prices, invented package tiers, fabricated balance, simulated group status, fake order IDs, fake payment callbacks, fake successful delivery, or placeholder buttons.
+7. Run the actual build and tests. Do not claim that a feature is tested unless you executed the test. If a provider limitation prevents completion, explain it instead of fabricating an integration.
+
+FINAL PROVIDER CONFIGURATION
+- Groq is the ONLY AI provider. Keep the existing Groq main chat at /chat, live model discovery, task-aware Auto, manual model selection, streaming and existing chat features.
+- Remove OpenRouter, Venice and NEAR AI completely. No provider references, API keys, pages, buttons, UI cards, routes, docs or dependencies for those AI providers should remain.
+- Keep Games Kinbo for Free Fire player/profile lookup.
+- Keep the real Cloudflare browser Speed Test.
+- Add/complete FFGlory reseller API integration in the existing Store.
+- Absolutely NO login, Firebase, registration, Google Sign-In, authentication, user profiles, accounts or account database.
+
+FFGLORY SECRET AND SECURITY
+- Expected server-side secret name: FFGLORY_API_KEY. Reuse the key already saved in Google AI Studio Secrets. Never expose it in browser bundles, frontend code, HTML, source maps, browser storage, URLs sent to the client, logs, error responses or screenshots.
+- The official FFGlory docs describe a personal reseller key and a separate shared x-api-key header. Inspect the current official docs before implementation and follow the documented authentication exactly. Do not invent or substitute a key. If a separate provider-issued shared header credential is genuinely required and is not available in the provider docs/account, identify that exact missing requirement; do not ask the owner to expose the personal key publicly.
+- Keep the API base URL fixed to https://www.ffglory.pro. Do not confuse this domain with similarly named domains.
+- All authenticated FFGlory requests must be server-to-server. The browser must only call safe same-origin ArchiverPlaceOxo routes.
+- Redact API key query values and auth headers from logs. Avoid logging full upstream URLs because the documented personal key may be in a query parameter.
+- Do not add a public owner/admin dashboard or expose private account balance, account name, max groups, private groups, transactions, coupons or activity logs to anonymous visitors. The site has no login by design.
+
+FFGLORY STORE — REQUIRED BEHAVIOUR
+Replace the old static seller listing interface with one real FFGlory service area. The Store must fetch live region and pricing data from the documented public pricing endpoint and show real results only.
+- Public pricing endpoint: GET https://www.ffglory.pro/api/pricing (through the server-side proxy route).
+- Render actual supported regions, region IDs/codes, provider-credit price and package/tier information only when present in the API response.
+- Clearly label the result as FFGlory provider-credit pricing, not the customer's final retail price unless an independently configured retail price exists. Do not invent markup or payment fees.
+- Let the customer select an API-supported region and enter a Clan ID only if the provider documentation supports that input and format.
+- Show API connection/loading/error states and a Retry button. Do not hardcode “connected” or fake prices.
+- Remove AKRTopUp, FF TopUp House and other old static sellers from the active Guild Glory flow unless owner explicitly re-enables them in a later request.
+- Keep a visible third-party risk disclaimer. Do not claim Garena authorization or guaranteed delivery.
+
+FFGLORY API CAPABILITIES TO INTEGRATE WHERE DOCUMENTED
+- GET /api/pricing — live regions and provider credit pricing.
+- GET /api/auth/me — private reseller account info/credit balance. Do not expose this to public visitors; owner can check the provider panel instead.
+- POST /api/client/auto-clan-group with documented { region, clan_id } — launches a Glory group and consumes a reseller credit. This is billable/credit-consuming.
+- GET /api/client/my-groups — private reseller-owned groups. Never expose this to anonymous visitors.
+- POST /api/client/group-action — documented group operations (for example get-glory/get-clan-info and other documented actions). Do not create public group-management controls that allow anonymous users to restart, stop, delete or manage the owner's groups.
+- Other documented transactions, coupons, group history, glory progression and activity endpoints may be added only when useful, documented, safely scoped and not exposing private owner information.
+
+CRITICAL: NEVER SPEND RESELLER CREDITS WITHOUT VERIFIED AUTHORIZATION
+- Do not call auto-clan-group because a visitor opens the Store, loads pricing, selects a region/package, clicks “continue”, returns from a seller, refreshes /thanks, enters a Clan ID or clicks a fake paid checkbox.
+- Do not create a billable endpoint that any anonymous visitor can call without real payment/authorization proof.
+- Add idempotency / duplicate-submission protection, strict region allowlisting from live API pricing, Clan ID validation, request limits, concurrency limits and safe timeout/error handling to any eventual authorized order route.
+- Do not blindly retry a billable group-creation request after an ambiguous timeout. First determine whether the provider created the group using a documented safe lookup/status method.
+
+THE CUSTOMER PAYMENT FLOW MUST REMAIN HONEST
+Owner's desired customer journey is:
+ArchiverPlaceOxo (choose product/package and provide necessary details) -> external provider checkout/payment page -> ArchiverPlaceOxo thank-you/return page.
+
+However, the documented FFGlory reseller API describes reseller prepaid credits and API operations. It does not by itself establish a per-customer hosted checkout URL, customer-level order payment link, return_url, signed payment webhook or payment verification callback for ArchiverPlaceOxo.
+
+Therefore:
+- Inspect the current official FFGlory panel and current docs for any documented customer-facing checkout, partner/reseller checkout link, return URL, webhook or payment verification API.
+- Do not invent an endpoint, URL, query parameter, callback, webhook, or payment state.
+- The provider's “Buy Credits” flow (if present) may only add reseller credits to the owner's FFGlory account. Do not mislabel it as the customer's payment for a Guild Glory order.
+- If FFGlory provides an official hosted customer checkout and a documented return mechanism, implement that exact flow and test it.
+- If no such mechanism exists, do not claim the requested automatic `ArchiverPlaceOxo -> FFGlory payment -> ArchiverPlaceOxo` journey is supported. Show a clear “Open FFGlory provider panel” link only if it is genuinely the correct destination, explain what the payment buys, and provide a manual Return to ArchiverPlaceOxo button. The /thanks page must say payment/fulfilment is unverified.
+- To use the owner's reseller credits for customer fulfilment, the app needs a legitimate, verifiable way to confirm the customer's payment/authorization BEFORE calling the credit-consuming auto-clan-group API. Without that, keep launch disabled rather than lose the owner's credits.
+- Never create internal payment collection fields, wallet balances, payment form, bank transfer collection, card fields, bKash/Nagad/UPI/Binance PIN or OTP collection on ArchiverPlaceOxo.
+
+REQUIRED STORE UI
+- Title: FFGlory — Guild Glory Service.
+- Live connection status derived from a safe provider response.
+- Region selector populated from GET /api/pricing.
+- Live provider credit price/package data with accurate labels.
+- Clan ID field only if supported by docs; validate as documented.
+- Buttons perform real actions: “Refresh Pricing”, “Open FFGlory Panel” (only if correct), and “Return to ArchiverPlaceOxo”. Do not display a fake “Buy Now” or “Payment Successful” button.
+- Explain external payment/fulfilment limitations transparently.
+- Remove old Unverified/Disabled AKRTopUp and FF TopUp House cards from this active Store section.
+
+SUGGESTED BACKEND ROUTES (ADAPT TO EXISTING SERVER)
+- GET /api/ffglory/pricing: server calls fixed FFGlory GET /api/pricing; sanitize and return only public pricing/region fields; cache briefly; no secret values.
+- GET /api/ffglory/status: return only a safe status or configuration boolean; never account balance/private information. Avoid spending credits.
+- Owner/private balance and account endpoints must not be public. With no login system, instruct owner to check FFGlory dashboard directly.
+- POST /api/ffglory/launch: do not expose as usable public action until a real verified payment/authorization flow is implemented. If no verified payment path exists, return a safe `ORDER_FLOW_NOT_CONFIGURED` response without calling FFGlory.
+- No generic pass-through proxy and no visitor-supplied upstream URLs.
+
+FINAL TESTS
+1. Verify Store no longer displays AKRTopUp/FF TopUp House cards as the active FFGlory service.
+2. Verify live GET /api/ffglory/pricing produces actual provider results or a safe actionable error; do not substitute fake sample data.
+3. Verify key and auth headers never appear in browser bundles, frontend requests, storage, logs, responses or source maps.
+4. Verify pricing/page load/refresh/region selection never consumes FFGlory credits.
+5. Verify /api/ffglory/launch cannot consume credit without authenticated payment/authorization; verify blocked/unconfigured state does not call upstream.
+6. Verify no false payment-success message appears on /thanks.
+7. Verify no login/Firebase/accounts are added.
+8. Verify Groq, Games Kinbo, Cloudflare Speed Test and all existing routes/limits remain intact.
+9. Run type checks, lint, production build, API tests and actual browser preview checks at 320px and desktop where available.
+10. Report precisely what was tested, what succeeded, what remains unverified and whether the provider supports the requested hosted checkout/return mechanism.
+
+SECURITY NOTICE
+The owner previously exposed the FFGlory personal API key in chat. Treat the previously pasted key as compromised. The owner states the key has now been added to Google AI Studio Secrets; confirm the currently saved value is a newly rotated key. Do not repeat the exposed value. If it is the same old key, stop and tell the owner to refresh it before public use. Never ask the owner to paste a key in chat.
+
+END OF HIGHEST-PRIORITY OVERRIDE.
+
+===============================================================================
+PART 1 — COMPLETE GROQ-ONLY / NO-LOGIN EXISTING-SITE SPECIFICATION
+===============================================================================
+
+ARCHIVERPLACEOXO — FINAL GROQ-ONLY EXISTING-SITE COMPLETION SPECIFICATION
+Plain UTF-8 TXT | Existing Google AI Studio project | No login | One AI provider only
+
+PURPOSE
+Use this specification to finish and repair the CURRENT ArchiverPlaceOxo project in Google AI Studio Build mode. The website has already been generated and previously tested. This is an in-place update, not a request to start a new project.
+
+PRIORITY RULE
+This document is the final source of truth. It overrides any conflicting instruction in earlier prompts or older TXT files. In particular, the FINAL AI PROVIDER is GROQ ONLY. OpenRouter, Venice AI and NEAR AI must be removed completely. Preserve all non-conflicting services and requirements from the earlier project files.
+
+================================================================================
+PART 1 — FINAL INSTRUCTIONS TO GOOGLE AI STUDIO
+================================================================================
+
+You are editing my existing ArchiverPlaceOxo application in this current Google AI Studio Build project. Do not create a new project, replace the app with a starter template, or rebuild from scratch.
+
+Before changing code:
+1. Inspect the current project tree, package.json, lockfile, server entry point, API routes, service modules, middleware, React routes, page components, styles, current Speed Test implementation, Store configuration, existing sidebar and all current environment-variable NAMES. Never print or expose secret values.
+2. Read every ArchiverPlaceOxo TXT specification attached to this project/conversation if available. Use this document as the final override if older files conflict.
+3. Review the latest owner-supplied Google AI Studio test report. Preserve its verified work; do not claim tests have been repeated unless you repeat them.
+4. Create or use a recoverable checkpoint/version before substantial changes if the environment supports it.
+5. Make a short implementation checklist, then do the work. Do not stop after a plan or a design description.
+
+Preserve the current framework, design, layout, routes, styling system, working components, working code, saved Secrets and configured limits. Make targeted changes. Do not unnecessarily migrate frameworks, install duplicate packages, delete working files, or redesign the site.
+
+================================================================================
+PART 2 — FINAL AI CONFIGURATION: GROQ ONLY
+================================================================================
+
+The only AI provider in ArchiverPlaceOxo is GROQ.
+
+KEEP:
+- Existing server-side secret: GROQ_API_KEY.
+- Existing Groq chat workspace at /chat.
+- Existing task-aware Auto selector, if present and working.
+- Existing manual model selection from Groq's live model catalogue.
+- Streaming responses, stop/cancel, retry before partial output, copy answer, Markdown, code blocks, new chat, clear chat and browser-local chat history.
+- Existing actual model ID and usage metadata display, when the upstream API returns those fields.
+- Existing usage controls and numeric configuration. Do not change the owner's configured values.
+
+REMOVE COMPLETELY:
+- OpenRouter integration, API client, provider enums, routing, model discovery, Auto Router, settings, UI choices, status flags, docs, metadata, environment references and OPENROUTER_API_KEY requirements.
+- Venice AI integration, API client, routes, page, model discovery, settings, status flags, docs, environment references and VENICE_API_KEY requirements.
+- NEAR AI integration, API client, routes, page, model discovery, settings, status flags, docs, environment references and NEAR_AI_API_KEY requirements.
+- Any other AI provider, AI fallback provider, provider selector or duplicate AI workspace.
+
+There must be only ONE AI service page: /chat, powered directly by Groq.
+Do not leave old OpenRouter/Venice/NEAR buttons, sidebar links, empty cards, provider badges, environment checks, hidden code, stale routes or frontend references. Search source files, package scripts, config, docs, public assets and production bundles. A compatibility redirect from an obsolete route is optional; it must not load removed provider code. Prefer a helpful not-found or redirect to /chat as appropriate.
+
+IMPORTANT: Do not ask the owner to generate another Groq key. The owner already entered GROQ_API_KEY in the current Google AI Studio project's server-side Secrets. Inspect and reuse the existing secret reference. If the secret is absent or misnamed, report the exact missing secret NAME only; never ask for the value in chat and never print it.
+
+GROQ API IMPLEMENTATION
+- Base URL: https://api.groq.com/openai/v1
+- Model catalogue: GET /models
+- Chat: POST /chat/completions
+- Authentication: Authorization: Bearer <GROQ_API_KEY>
+- Use the current official Groq API documentation and live model catalogue.
+- Existing implementation may use groq-sdk or the OpenAI-compatible SDK configured with this base URL. Preserve the currently working implementation unless a demonstrated defect requires a change.
+- Load the model list dynamically. Do not hardcode stale model IDs. Filter out embedding, moderation/classifier or other non-chat models where catalogue metadata indicates they are not chat models. Do not claim untested models support vision, tools, JSON mode or other features.
+- Display the exact model ID returned by Groq for each answer. Show token usage only when returned by the API.
+
+AUTO MODE
+The current app has a server-side task-aware model selector. Preserve it if it was working in the previous test report. It is ArchiverPlaceOxo's own selector, NOT an official Groq router. Use deterministic, transparent task categories such as coding, reasoning and general. Select only models returned by the current live Groq model catalogue and suitable for the request. Do not fabricate model capability, speed, free status or pricing. Show the selected actual model and task category.
+If Auto cannot confidently select a supported model, use a configured default chat model from the live catalogue or return a clear error. Do not silently fall back to OpenRouter, Venice, NEAR AI or any other provider. There is no second AI provider.
+
+MANUAL MODE
+Allow the visitor to choose an available chat model from the live Groq catalogue. Validate the selected model on the server against the available catalogue. If it becomes unavailable, explain the issue and allow model selection again. Do not silently change model without notice.
+
+CHAT EXPERIENCE
+- Clean, accessible chat layout consistent with the existing design.
+- New conversation, clear conversation/history, regenerate, stop generation, retry on safe pre-output failures, copy answer, copy code, Markdown rendering and code blocks.
+- Stream responses using the current Groq-compatible streaming/SSE implementation.
+- Stop must abort/cancel the upstream request; do not continue spending tokens after a successful cancellation.
+- Do not retry after any partial answer has already been streamed to the visitor.
+- Store conversation history in the visitor's browser on that device only if currently implemented; provide a clear-history action. Do not add cloud-synced history or user accounts.
+- Do not log chat prompt bodies or API keys.
+- Handle Groq 400, 401, 403, 404, 413, 429, 5xx, timeout, network disconnect and malformed responses with friendly messages. Never return raw stack traces or secret-bearing headers.
+- If Groq is unavailable, show an honest unavailable/retry message. Do not route to another AI provider.
+
+Suggested server routes, adapt to the existing structure:
+- GET /api/ai/models?provider=groq (or simplify to /api/ai/models if no provider enum is needed).
+- POST /api/ai/chat.
+- GET /api/health returns groqConfigured boolean only; this means the key exists, not that chat/credits are confirmed.
+
+Official Groq references:
+- https://console.groq.com/docs/api-reference
+- https://console.groq.com/docs/models
+- https://console.groq.com/docs/openai
+- https://console.groq.com/keys
+
+================================================================================
+PART 3 — NO LOGIN / NO USER ACCOUNTS
+================================================================================
+
+The whole website is public. Absolutely NO:
+- Login/sign-in.
+- Registration/sign-up.
+- Firebase or Firestore.
+- Google Sign-In.
+- Email/password authentication.
+- OAuth, Clerk, Auth0, Supabase Auth or any other authentication provider.
+- User profiles, account pages, password reset, email verification, logout, auth guards or user database.
+- Public admin dashboard or API-key management screen.
+
+Every visitor can use Home, Services, Groq Chat, Speed Test, Free Fire Lookup, Store and Contact Us without logging in. Do not gate services behind a sign-in page or ask the owner to configure Firebase.
+
+Security is implemented WITHOUT login using server-side secrets, request validation, request-size limits, per-IP rate limiting, concurrency limits, daily request caps, safe error handling, same-origin protections, abuse prevention and data minimization.
+
+Do not create cloud accounts or collect user personal information. Chat history, if enabled, is local to that visitor's browser/device and can be cleared. No cloud-sync history.
+
+================================================================================
+PART 4 — EXISTING SECRETS AND APPLICATION LIMITS
+================================================================================
+
+The owner already configured the required API secrets and numeric limits in Google AI Studio. Reuse the exact secret/environment references already present. Never ask for duplicate keys and never ask the user to paste real keys into the prompt or chat.
+
+ONLY REQUIRED THIRD-PARTY API KEYS:
+1. GROQ_API_KEY — Groq AI Chat.
+2. GAMESKINBO_API_KEY — Games Kinbo Free Fire information lookup.
+
+Cloudflare's standard browser Speed Test uses the official @cloudflare/speedtest package and does not require a Cloudflare account key/token. No Cloudflare API key, Global API Key, API Token, Zone ID or Account ID should be requested or required by the Speed Test.
+
+REMOVE references to these obsolete credentials if found:
+- OPENROUTER_API_KEY
+- VENICE_API_KEY
+- NEAR_AI_API_KEY
+- Any Cloudflare Global API Key value or Cloudflare account key/token that was added only for the Speed Test.
+
+Never print, expose, commit, bundle, return from an API endpoint, or log secret values. Do not use VITE_ or other client-exposed environment-variable prefixes. Keep keys server-side only.
+
+APPLICATION LIMIT SETTINGS — ALREADY CONFIGURED; PRESERVE EXACT VALUES
+The last verified project report showed these settings:
+- AI_CHAT_RATE_LIMIT_RPM=5
+- AI_CONCURRENCY_PER_IP=1
+- AI_MAX_COMPLETION_TOKENS=1024
+- AI_DAILY_REQUEST_CAP=50
+- GAMESKINBO_RATE_LIMIT_RPM=4
+- GAMESKINBO_DAILY_REQUEST_CAP=1
+
+Inspect the actual saved/current values and preserve them. The values above are the previously verified settings; do not overwrite a newer owner-configured value. They are numeric application settings, not API keys. Do not request separate API credentials for them. The duplicate AI_CONCURRENCY_PER_IP entry from an earlier checklist means one setting only.
+
+Apply these settings server-side consistently. Make sure malformed requests are validated BEFORE daily-cap counters are consumed. Do not double-count a single Groq request due to internal selector logic. A public website has no identity accounts, so rate limits are based on IP/request context. Avoid trusting spoofable forwarded headers unless the hosting proxy is correctly configured. Explain any limitations of in-memory counters in multi-instance deployments; do not claim perfect global caps unless durable shared storage actually exists.
+
+Do not create additional secrets, databases, Redis credentials, email providers, TURN credentials or paid monitoring services unless a currently required feature technically needs them. Packet loss is optional and must be “Not configured” without a real TURN configuration.
+
+================================================================================
+PART 5 — CLOUDFLARE REAL INTERNET SPEED TEST
+================================================================================
+
+Complete the EXISTING /speed-test page. Do not create a duplicate speed-test page. Preserve the existing Speed Test design where possible and repair its real functionality.
+
+Use Cloudflare's official open-source browser package:
+- npm package: @cloudflare/speedtest
+- GitHub: https://github.com/cloudflare/speedtest
+- Public test reference: https://speed.cloudflare.com/
+
+The package measures the visitor's browser/network connection using Cloudflare's edge network. The normal browser speed test does NOT need the owner's Cloudflare account API key, Global API Key, API Token, Zone ID, Account ID, diagnostic token or user login.
+
+Do not pass a Cloudflare Global API Key as a speed-test token. Do not create a fake Cloudflare API endpoint that supposedly returns a visitor's internet speed. Do not block the Speed Test because a Cloudflare credential is absent. Do not add a visitor-facing Cloudflare key field.
+
+The owner previously exposed a Cloudflare Global API Key in chat. Treat it as compromised: it must be rotated/revoked in Cloudflare and removed from project Secrets. The website must not use it. Do not reproduce its value anywhere or ask for a replacement. No Cloudflare account credential is needed for this speed test.
+
+Speed Test page must:
+- Have one real Start Test action and actual test-running/progress state.
+- Use package API methods that exist in the installed version. Inspect installed TypeScript declarations and current official README. Do not copy guessed methods from old examples.
+- Show actual download Mbps and upload Mbps when measured.
+- Show unloaded latency and jitter when measured.
+- Show loaded download/upload latency/jitter only if those tests were enabled and returned real measurements.
+- Show test duration when returned.
+- Include retry/run again and stop/cancel only if supported by the installed library/API.
+- Prevent duplicate simultaneous starts.
+- Handle browser restrictions, offline/network interruption, timeouts, and partial measurement errors.
+- Show unavailable/null results as “Not available”; never coerce null to zero.
+- Packet loss must show “Not configured” unless a real WebRTC TURN server and credentials are configured and measurement succeeds. Never show fake 0% packet loss.
+- Add a clear note that results depend on the visitor's Wi-Fi, device load, network conditions and browser. Cloudflare collects completed measurement results for aggregated internet-quality insights; include a privacy note/link where appropriate.
+
+Required verification: launch the actual browser preview and click Start Test. Type checking alone does not prove speed testing works. Confirm results appear from live measurement, not sample/mock values. If a browser automation tool is unavailable, perform manual preview instructions and report that manual testing is pending rather than claiming success.
+
+Official source reference: https://github.com/cloudflare/speedtest
+
+================================================================================
+PART 6 — GAMES KINBO FREE FIRE LOOKUP
+================================================================================
+
+Preserve and complete the existing /free-fire page using the owner's existing GAMESKINBO_API_KEY.
+
+Official docs: https://api.gameskinbo.com/documentation
+Base URL: https://api.gameskinbo.com
+Player endpoint: GET /ff-info/get?uid={uid}&region={region}
+Authentication header: x-api-key: <GAMESKINBO_API_KEY>
+
+Use only the documented endpoint and data. The API can return player profile, account stats, ranks, guild information, equipment or other fields, depending on the actual response. Do not assume every record contains every field. Inspect the actual response shape and render only fields returned.
+
+Page requirements:
+- Numeric Free Fire UID input.
+- Region selector; BD default; only offer documented supported values such as BD, IND, BR, US, SAC, NA, TH, ID, PK, and verify current documentation before hardcoding additional region codes.
+- Search, clear and copy UID controls.
+- Real loading state and actual returned player information.
+- Sections for account/profile, rank, guild, equipped items or other fields only when present.
+- Missing data as “Not available” or omit it. No fake profile data or demo values presented as real.
+- Friendly handling for invalid UID, unsupported region, 401 key issue, 402 invalid UID/provider failure as documented by Games Kinbo, 429 rate/monthly cap, timeout, upstream outage and non-JSON response.
+- Validate UID and region before consuming rate/daily quota.
+- Use request lock/debounce and server-side per-IP throttling.
+- Do not publish the owner's API quota/usage endpoint to every visitor. There is no login/admin account; keep provider usage diagnostics server-side or omit them.
+
+Games Kinbo documented endpoints/usage:
+- GET /ff-info/get?uid=...
+- GET /api/usage (owner API usage; do not expose publicly)
+- Header x-api-key.
+
+The previously published Free plan was 50 calls/month and 5 requests/minute. Current plan may change; trust the owner's current Games Kinbo dashboard and server rate/cap settings. Do not promise unlimited requests.
+
+This API is for player information lookup. Do not claim it sells Guild Glory Bots, launches bots, manipulates guild ranking or delivers game automation.
+
+================================================================================
+PART 7 — STORE / GUILD GLORY BOT / EXTERNAL CHECKOUT
+================================================================================
+
+Keep the /store page as an external service catalogue. The website owner does not collect money and must not build internal payment processing.
+
+Required purchase flow:
+1. Customer opens ArchiverPlaceOxo Store.
+2. Customer chooses a listed service and package and enters only the non-sensitive details the external seller genuinely requires (for example public guild UID if the seller documents it; never ask for password, OTP, login code, wallet PIN or card details).
+3. ArchiverPlaceOxo displays package details, seller, any confirmed price, confirmed payment methods, relevant terms and exact external destination domain.
+4. Customer confirms leaving ArchiverPlaceOxo.
+5. Browser redirects to the seller's own HTTPS website. The seller handles its own checkout, payment, and fulfilment.
+6. The customer returns to ArchiverPlaceOxo through a seller-supported return URL if officially supported, or returns manually using browser Back / explicit return link.
+7. /thanks displays an honest thank-you and states payment is unverified unless an authenticated, signed seller callback or documented order-verification API was implemented and tested.
+
+Never show “Payment Successful” based only on visiting /thanks. Do not invent callback URLs or add unsupported query strings to seller links. Automatic return is only possible if the seller supports it; otherwise explain manual return.
+
+Seller catalogue configuration:
+Each seller listing has owner-controlled fields: seller name, product/package title, exact HTTPS product URL, actual package details, current price or “See seller's current price”, payment methods only if confirmed on the current checkout page, fulfilment statement only if seller documents it, review date, verification status and enabled boolean.
+
+Start with seller listings disabled/unverified until the owner checks identity, product URL, exact package/price, actual payment methods, refund/dispute terms, fulfilment, support response and any return/callback capability. Do not claim any seller is verified or accepts every payment method unless currently independently established. Do not fabricate ratings, stock, prices or guarantees.
+
+Previous research candidates may be retained as disabled/unverified owner review entries only:
+- AKRTopUp: https://akrtopup.com/product/guild-glory-bot
+- FF TopUp House: https://fftopuphouse.com/product/guild-glory-bot
+- RDS TopUp Shop: https://rdstopupshop.com/topup/ff-guild-glory-bot
+- TivoTopUp only if its current exact product URL has been confirmed by the owner.
+
+Do not enable any seller automatically. Do not label third-party Guild Glory Bot services as official or Garena-authorized. Explain that third-party automation may pose Free Fire account risks and customers should review Garena's current rules. Never automate gameplay or ranking manipulation.
+
+No internal payment page, card collection, wallet, payment credentials, or handling of customer money.
+
+Store security:
+- Only owner-configured HTTPS hostnames are permitted.
+- No visitor-supplied arbitrary destination URL.
+- Reject javascript:, data:, http: and lookalike/unapproved hostnames.
+- Use safe external link rel="noopener noreferrer" where opening new tab.
+- Default listing enabled=false until reviewed.
+
+================================================================================
+PART 8 — BRAND, UI, SIDEBAR AND PAGE MAP
+================================================================================
+
+Brand: ArchiverPlaceOxo.
+Style: clean, professional, aesthetic, modern, minimal and easy to understand. Avoid unnecessary text, clutter, excessive gradients, fake dashboards and decorative fake metrics. Preserve existing visual design unless there is a specific usability defect. Use consistent spacing, accessible contrast, restrained shadows, readable typography, clear buttons and responsive layout.
+
+Desktop:
+- Persistent left sidebar around 250–280px if that matches current design.
+- Main content area with responsive max width.
+- Sidebar collapsible if already implemented.
+
+Mobile:
+- Top bar with hamburger button.
+- Slide-in navigation drawer.
+- Drawer closes on route selection, Escape and outside overlay click.
+- No horizontal overflow at 320px width.
+- Keyboard focus remains usable and controls have accessible labels.
+
+Every service must be its own route/page. Keep the following public routes:
+- / — Home
+- /services — Our Services
+- /chat — Groq AI Chat (only AI provider)
+- /speed-test — Cloudflare Speed Test
+- /free-fire — Games Kinbo Free Fire Lookup
+- /store — External Store
+- /contact — Contact Us
+- /settings — Public appearance/preferences and non-secret configuration status only
+- /privacy — Privacy
+- /terms — Terms
+- /thanks — External seller return/thank-you page
+- unknown path — friendly 404 with Home link
+
+Remove /venice, /near-ai and any old provider page. Remove Cloudflare Analytics/account dashboard if added only by obsolete prompts. This project request is not for Cloudflare website analytics.
+
+Sidebar groups:
+Main: Home, Our Services.
+AI: AI Chat.
+Tools: Speed Test, Free Fire Lookup.
+Other: Store, Contact Us, Settings.
+Footer: Privacy, Terms, Facebook contact link.
+
+HOME PAGE
+- ArchiverPlaceOxo brand title and a single concise description.
+- Functional cards linking to Chat, Speed Test, Free Fire Lookup and Store.
+- Only show real service configuration statuses. “Key configured” is not the same as “provider healthy”. Avoid live API calls just to render the home page.
+- Clear Contact Us link.
+
+OUR SERVICES PAGE
+Show one concise card per service: Groq AI Chat, Cloudflare Internet Speed Test, Free Fire Player/Guild Information, and External Store. Each opens its own route. Do not list removed AI providers.
+
+SETTINGS PAGE
+- Theme: system/light/dark if already supported.
+- Browser-local chat history clear control.
+- Service configuration statuses only, e.g. Groq configured/not configured and Games Kinbo configured/not configured. Never show secret values or partial prefixes.
+- Explain that Cloudflare Speed Test needs no account API key.
+- Do not add public API key input forms, admin panel, account dashboard, login or secret management screen.
+- Numeric rate limits are server configuration; do not let public visitors change them.
+
+================================================================================
+PART 9 — CONTACT US / FACEBOOK
+================================================================================
+
+Create or preserve /contact with exact Facebook page URL:
+https://www.facebook.com/SeroCatzAep/
+
+Required:
+- Heading “Contact Us”.
+- Text “You can message us anytime.”
+- Primary button “Contact us on Facebook” opens the exact URL in a new tab with rel="noopener noreferrer".
+- Show the link and Copy Link button.
+- State: “Our contact page is available 24/7. Human response time depends on availability.”
+- No invented phone number, email address, WhatsApp or message delivery form.
+- Include a compact Facebook link in the sidebar footer.
+
+================================================================================
+PART 10 — PRIVACY, ACCESSIBILITY AND SECURITY
+================================================================================
+
+Privacy:
+- Chat prompts are sent to Groq to generate replies. Link to Groq's current terms/privacy page where appropriate.
+- Free Fire UID and region are sent to Games Kinbo for the requested lookup.
+- Speed Test measurements are sent to Cloudflare's speed-test edge service; disclose that completed results may be used for aggregated internet quality insights.
+- External seller purchases and payments occur on the seller website; ArchiverPlaceOxo does not collect payment data.
+- Chat history remains browser-local only unless an existing local implementation is disabled by visitor.
+- Do not claim legal certification or make unsupported data retention promises.
+
+Security requirements, without authentication:
+1. Keep GROQ_API_KEY and GAMESKINBO_API_KEY server-side only.
+2. Do not include secret values in frontend JS, HTML, source maps, localStorage, sessionStorage, URLs, client responses, logs, screenshots or public repository.
+3. Do not use VITE_ or any client-exposed secret prefix.
+4. Server-side request validation; maximum request body and message length; conversation length cap.
+5. Validate model IDs against current Groq catalogue and provider support.
+6. Validate UID and supported region before Games Kinbo request/quota use.
+7. Per-IP rate limiting and concurrency caps using configured application settings.
+8. AbortController/provider timeouts; stop generation cancellation; bounded safe retries only before streamed output.
+9. Same-origin API guard; restrictive CORS. Do not create generic open proxy or accept arbitrary URL destinations.
+10. Respect trusted proxy configuration; do not trust user-supplied X-Forwarded-For blindly.
+11. Sanitize Markdown output and disable unsafe raw HTML in AI responses.
+12. Escape all untrusted API/user text; avoid XSS.
+13. Return friendly stable error objects; never send stack traces or raw secret-bearing provider errors to visitors.
+14. Do not expose Games Kinbo owner usage endpoint publicly.
+15. Do not add admin endpoints because there is no login/admin authentication.
+16. Do not add Firebase, database, Redis or other paid service credentials unless an existing implementation demonstrably requires one. Keep working current rate-limit system.
+17. Make errors in Groq independent of Games Kinbo, Cloudflare Speed Test or Store; one service must not crash the application.
+
+Suggested safe response shape:
+{"error":{"code":"PROVIDER_UNAVAILABLE","message":"This service is temporarily unavailable. Please try again."}}
+
+================================================================================
+PART 11 — EXISTING APPLICATION LIMITS: PRESERVE, DO NOT ASK AGAIN
+================================================================================
+
+The prior verified project report showed:
+AI_CHAT_RATE_LIMIT_RPM=5
+AI_CONCURRENCY_PER_IP=1
+AI_MAX_COMPLETION_TOKENS=1024
+AI_DAILY_REQUEST_CAP=50
+GAMESKINBO_RATE_LIMIT_RPM=4
+GAMESKINBO_DAILY_REQUEST_CAP=1
+
+Inspect actual saved project configuration and preserve the current owner-entered values. If the values above are still the current values, continue to use them. Do not silently increase or reset them. These are numeric settings, NOT API keys. Do not ask owner to generate keys for them.
+
+Validation must happen before consuming daily cap. A malformed UID, unsupported region or invalid chat request must not burn the daily request allowance. Do not double-count internal auto-selection steps as multiple user requests. If counters are in-memory and reset on process restart or are per-instance, state the limitation honestly. Never claim a global durable cap unless a shared persistent mechanism actually implements it.
+
+================================================================================
+PART 12 — TECHNICAL IMPLEMENTATION / ENDPOINT CONTRACTS
+================================================================================
+
+Use the existing React + TypeScript and Node.js server arrangement if already present. Do not migrate or create duplicate server implementations. Maintain existing dependencies when possible.
+
+Expected same-origin server endpoints (adapt to current code):
+- GET /api/health: {groqConfigured:boolean, gamesKinboConfigured:boolean, cloudflareSpeedTestAvailable:boolean}; configuration/package presence only, no API spend and no secret values.
+- GET /api/ai/models: current available Groq chat models, live catalogue cached briefly; only Groq is permitted.
+- POST /api/ai/chat: validate body/provider/model/messages; use Groq; SSE streaming; abort support; model/usage metadata only when returned.
+- GET /api/gameskinbo/player?uid=...&region=...: validate UID and region, call Games Kinbo server-side with x-api-key header.
+- Store handoff endpoint only for owner-configured enabled HTTPS seller entries; disabled/unverified entries return safe 403/404 as appropriate.
+
+No `/api/ai/models?provider=openrouter`, `provider=venice`, `provider=nearai` or other provider should remain. If provider query exists, reject every provider except `groq` with 400 validation error. Prefer a simple Groq-only API route.
+
+Groq server pattern (adapt to the currently working project; do not duplicate clients unnecessarily):
+
+```ts
+import OpenAI from "openai";
+
+function createGroqClient() {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) throw new Error("GROQ_API_KEY is not configured on the server.");
+  return new OpenAI({
+    apiKey,
+    baseURL: "https://api.groq.com/openai/v1",
+    timeout: 45_000,
+    maxRetries: 0,
+  });
+}
+```
+
+Live Groq model list pattern:
+
+```ts
+const response = await fetch("https://api.groq.com/openai/v1/models", {
+  headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+  signal: AbortSignal.timeout(15_000),
+});
+if (!response.ok) throw new Error(`Groq model list failed (${response.status}).`);
+const payload = await response.json();
+// Validate the actual response shape. Return only safe model metadata to browser.
+```
+
+Groq chat must use the live selected/auto model and supported parameters. Respect AI_MAX_COMPLETION_TOKENS. Do not send unsupported OpenAI parameters. Check current Groq docs for feature support. The official Chat Completions endpoint is POST https://api.groq.com/openai/v1/chat/completions.
+
+Games Kinbo server pattern:
+
+```ts
+const uid = String(uidInput ?? "").trim();
+const region = String(regionInput ?? "BD").trim().toUpperCase();
+if (!/^\\d{5,20}$/.test(uid)) throw new Error("Enter a valid numeric Free Fire UID.");
+const allowedRegions = new Set(["BD", "IND", "BR", "US", "SAC", "NA", "TH", "ID", "SG", "PK"]);
+if (!allowedRegions.has(region)) throw new Error("Choose a supported region.");
+const key = process.env.GAMESKINBO_API_KEY;
+if (!key) throw new Error("Games Kinbo is not configured on the server.");
+const url = new URL("https://api.gameskinbo.com/ff-info/get");
+url.searchParams.set("uid", uid);
+url.searchParams.set("region", region);
+const response = await fetch(url, {
+  headers: { "x-api-key": key },
+  signal: AbortSignal.timeout(15_000),
+});
+// Map actual JSON response fields defensively; never invent missing fields.
+```
+
+Check current Games Kinbo docs for exact error mapping and region list. Do not expose `/api/usage` results publicly.
+
+Cloudflare Speed Test:
+- Use the installed `@cloudflare/speedtest` package in browser page.
+- Inspect installed package types and the official current README before using APIs.
+- Reuse the existing tested implementation unless defects are found.
+- The normal speed test is browser-side; never route it through a Cloudflare account-key backend.
+- Do not introduce Cloudflare Analytics, Cloudflare account keys, Zone IDs, Account IDs, or dashboard credential requirements.
+
+Store flow logic:
+- Record only non-sensitive local/session purchase intent (random reference, seller/product/package ID and timestamp).
+- Navigate only to allowlisted exact HTTPS seller URL.
+- Do not collect payment card/wallet credentials.
+- `/thanks` is payment-unverified unless a verified signed callback has been implemented.
+
+================================================================================
+PART 13 — TEST PLAN AND ACCEPTANCE CRITERIA
+================================================================================
+
+Run the actual project tests and report results truthfully.
+
+Build/quality:
+1. Run TypeScript check (`tsc --noEmit` or current equivalent).
+2. Run lint if configured.
+3. Run production build (`npm run build` or current command).
+4. Start the development/preview server and check console, server logs and request errors.
+5. Do not claim success if command was not executed.
+
+Routes/UI:
+6. Directly open and refresh: /, /services, /chat, /speed-test, /free-fire, /store, /contact, /settings, /privacy, /terms, /thanks.
+7. Check browser Back/Forward and deep-route refresh.
+8. Check desktop sidebar and 320px mobile hamburger drawer: open, close, Escape, overlay click, route selection, no horizontal overflow.
+9. Check every visible button and link actually works.
+10. Verify Contact Us points exactly to https://www.facebook.com/SeroCatzAep/ and copy action works.
+
+Groq:
+11. Confirm /api/ai/models returns current Groq chat model catalogue.
+12. Test one small real Groq Auto request and one manual model request if credits/limits allow.
+13. Confirm streaming, stop, retry behavior, actual returned model ID and usage metadata.
+14. Test missing/invalid Groq key, quota/rate-limit, timeout and service unavailable messages.
+15. Confirm no OpenRouter, Venice or NEAR AI executable code, secret names, UI choices, routes, model discovery, documentation requirements or built-bundle references remain.
+
+Cloudflare:
+16. In a real browser preview click Start Test and verify live results. A TypeScript check is not sufficient.
+17. Confirm no Cloudflare account key, Global API Key, API token, Zone ID, Account ID or login is requested or required.
+18. Confirm missing metrics show unavailable; Packet Loss shows Not configured unless TURN is actually configured and tested.
+
+Games Kinbo:
+19. Invalid UID and invalid region fail validation before quota consumption.
+20. If owner approves and quota is available, perform one valid UID lookup. Otherwise mark live lookup pending and do not spend quota unnecessarily.
+21. Confirm public visitors cannot read owner API usage/quota endpoint.
+
+Store/contact/security:
+22. Confirm all seller entries remain unverified/disabled until owner verifies them.
+23. Confirm external handoff allows only owner-configured HTTPS hostnames.
+24. Confirm no internal payment form or fake payment-success message exists.
+25. Confirm `/thanks` says unverified unless signed seller confirmation was actually implemented and tested.
+26. Confirm same-origin API restriction, per-IP rate limits, request validation, concurrency caps and token/day limits work.
+27. Inspect built JS/source maps/browser local/session storage/network payloads and logs for secret leakage. None should contain API key values.
+28. Confirm no login, Firebase, Firestore, OAuth, auth guards, registration or user account code exists.
+
+Final report:
+- Existing files inspected and changed.
+- Features preserved.
+- Features fixed/added.
+- Build/type/lint results actually observed.
+- Groq catalogue and generation test results actually observed.
+- Cloudflare real browser test result (or clearly mark manual test pending).
+- Games Kinbo test performed and quota impact.
+- Store seller verification state and handoff status.
+- Any remaining external tasks, credits, limits or hosting cost risks.
+
+Do not use demo data to disguise failures. Do not claim all features are error-free or fully tested unless they were tested. Continue fixing reproducible defects until no known code-level issue remains; distinguish provider/account limitations from application defects.
+
+================================================================================
+PART 14 — BEGINNER NOTES / WHAT THE OWNER ALREADY HAS
+================================================================================
+
+The owner already has:
+- GROQ_API_KEY entered in Google AI Studio Secrets.
+- GAMESKINBO_API_KEY entered in Google AI Studio Secrets.
+- Existing numeric rate/concurrency/token/daily limits entered.
+- Existing ArchiverPlaceOxo app and prior working code.
+
+Do not ask for duplicate API keys or new values. If a secret name is mismatched, explain the exact secret name to map and reuse the saved value securely. Never ask the owner to paste the key into chat.
+
+Only two provider API keys are necessary for this final site: Groq and Games Kinbo. Cloudflare's standard browser Speed Test uses the official JavaScript package and needs no account key. There is no other AI provider.
+
+Deployment may involve external hosting quotas or cost. Do not promise unlimited free hosting, unlimited Groq usage, unlimited Games Kinbo requests, 24/7 human support or zero errors. Explain limits honestly.
+
+================================================================================
+PART 15 — FINAL ACTION
+================================================================================
+
+Now inspect and COMPLETE the existing ArchiverPlaceOxo project in place according to this full specification and all non-conflicting requirements in previously attached project files.
+
+Only Groq is an AI provider. Retain all other website services. No OpenRouter. No Venice. No NEAR AI. No login. No Firebase. No user accounts. No Cloudflare account key for Speed Test.
+
+Do not rebuild from scratch. Do not ask for duplicate secrets. Do not stop after planning. Make the actual safe code changes, run the project, test and repair it, and provide the truthful final implementation report described above.
+
+END OF FINAL SPECIFICATION.
+
+REFERENCE LINKS
+- Google AI Studio: https://aistudio.google.com/
+- Groq API keys: https://console.groq.com/keys
+- Groq API reference: https://console.groq.com/docs/api-reference
+- Groq models: https://console.groq.com/docs/models
+- Groq OpenAI compatibility: https://console.groq.com/docs/openai
+- Games Kinbo API documentation: https://api.gameskinbo.com/documentation
+- Games Kinbo home/dashboard: https://api.gameskinbo.com/
+- Cloudflare Speed Test library: https://github.com/cloudflare/speedtest
+- Cloudflare public Speed Test: https://speed.cloudflare.com/
+- Facebook contact page: https://www.facebook.com/SeroCatzAep/
+
+
+===============================================================================
+PART 2 — FULL FFGLORY STORE INTEGRATION SOURCE ADDENDUM (PRESERVED)
+===============================================================================
+
+ARCHIVERPLACEOXO — FFGLORY STORE INTEGRATION & EXISTING SCREEN FIX
+Plain text prompt for Google AI Studio Build mode
+
+IMPORTANT: EDIT THE CURRENT EXISTING PROJECT. DO NOT CREATE A NEW PROJECT OR REBUILD THE WEBSITE.
+
+READ THE EXISTING PROJECT FIRST
+1. Inspect the current Store page, seller configuration, backend store routes, API secret names, return/thanks page, and existing styles.
+2. Preserve all working pages, Groq-only AI, Games Kinbo, Cloudflare Speed Test, navigation, contact page, no-login requirement, numeric limits, and current design.
+3. Read the owner's previous ArchiverPlaceOxo no-login/Groq-only TXT specifications attached to this project. They remain the full source of truth except for the specific FFGlory Store corrections below.
+4. Make a recoverable checkpoint before editing. Modify the existing Store implementation rather than creating a second store.
+
+WHAT IS WRONG IN THE CURRENT SCREENSHOTS
+The Store page is still rendering the old static seller directory, including AKRTopUp and FF TopUp House. These sellers are marked "Unverified / Disabled", so the cards correctly show "Checkout Disabled" and the backend handoff returns 403. This means the current Store UI/configuration has not been connected to the owner's FFGlory API. Merely adding an FFGlory API key to Secrets does not automatically replace these static seller cards or create a checkout flow.
+
+TARGET PROVIDER
+Use the FFGlory reseller API documented at:
+https://www.ffglory.pro/api-docs
+Base URL:
+https://www.ffglory.pro
+Do not confuse this with the similarly named, different domain ff-glory.pro. Do not mix their endpoints, credentials, or API formats.
+
+OFFICIAL DOCUMENTED FFGLORY API CAPABILITIES
+According to the currently published FFGlory reseller API documentation:
+- GET /api/pricing is public and returns supported regions, region IDs/codes, tier and per-credit pricing.
+- GET /api/auth/me returns the API account's username, basic/premium credit balances and max-groups information.
+- POST /api/client/auto-clan-group with { region, clan_id } launches a Glory group and deducts one basic or premium credit depending on region.
+- GET /api/client/my-groups lists the API account's groups.
+- POST /api/client/group-action supports documented actions such as restart, stop, delete, get-glory and get-clan-info.
+- Coupons, transactions, group history, glory progression and activity log endpoints are also documented.
+- The account-specific API key is secret. The docs warn that anyone with the key can use the account's credits.
+- The current docs show the account API key as an api_key query parameter and a shared x-api-key header. Follow the provider's current official docs exactly, but make every request server-to-server only. Never send the personal API key, shared header, or authenticated URL to the browser; never log the upstream URL/query string or credentials.
+
+CURRENT SCREEN/STORE REQUIREMENTS
+A. Remove the old static seller cards (AKRTopUp, FF TopUp House, RDS TopUp Shop, or any other old seller entries) from the active Guild Glory product flow unless the owner explicitly re-enables them later. Do not leave old cards above/below the new FFGlory section where customers could mistake them for the configured provider.
+B. Create one clear provider/service section named "FFGlory — Guild Glory Service". Show a real connection state based on a safe backend check, not a hardcoded green badge.
+C. Fetch available regions and current provider credit pricing from GET /api/pricing. Render only real returned regions/prices. Do not hardcode sample prices, region availability, package quantities or payment methods.
+D. Make clear the returned pricing is FFGlory's provider credit price, not automatically ArchiverPlaceOxo's retail/service price. Do not add a markup or make up a retail price. If a separate owner retail price is needed, keep it an explicit configurable value and label it separately.
+E. For service details, show the actual documented inputs: region and Clan ID. Validate Clan ID format/length according to current provider docs before submission.
+F. Add clear explanatory text: the API can create/manage Glory groups using the owner's prepaid FFGlory reseller credits. The order endpoint deducts one provider credit depending on selected region. Display provider errors such as insufficient credits (402), max-group limit (403), conflict (409), invalid request (400), unauthorized API key (401) and rate limiting (429) clearly and safely.
+G. Never describe FFGlory as officially approved/authorized by Garena unless the owner can provide verifiable proof. Keep a clear third-party service/account-risk warning. Never request Free Fire passwords, OTPs, or account login credentials.
+
+BACKEND INTEGRATION
+1. Inspect whether the existing server secret for FFGlory is already present, and reuse it. If missing, request exactly one server-side secret named FFGLORY_API_KEY. Do not ask the owner to paste it into the prompt/chat. Never expose it in frontend code, HTML, client environment variables, localStorage, sessionStorage, API response bodies, logs, or source maps.
+2. Use a server-side FFGlory client module. Keep the API base URL fixed to https://www.ffglory.pro; do not accept arbitrary caller-supplied URLs.
+3. Implement a safe public route GET /api/ffglory/pricing that calls the documented public GET /api/pricing endpoint and returns only validated/sanitized fields needed to display real regions and provider credit prices. Short-cache the result and handle upstream timeout/errors.
+4. Add a server-only readiness check. Do not expose the account's credit balance, account name, max group count, private groups, transactions, coupons or activity logs to public visitors. There is no ArchiverPlaceOxo login/admin system, so do not create a public owner/admin dashboard or endpoint for private account details.
+5. If the owner specifically needs to inspect account balance during development, use a local/server log that redacts all credentials and sensitive response fields, or instruct the owner to check the official FFGlory panel manually. Do not return private balance data to all visitors.
+6. Implement a server-only order-launch function for POST /api/client/auto-clan-group, but DO NOT call it merely when a visitor clicks a button, opens a page, refreshes a page, or returns from a provider website. It deducts a real provider credit. It may only be called after a genuine payment/authorization process has been confirmed by a documented, trustworthy mechanism.
+7. Add idempotency / duplicate-submission protection, strict region allowlisting from live pricing, Clan ID validation, request size limits, per-IP rate limits, concurrency limits, timeout handling and safe provider error mapping. Do not retry a billable request blindly after an ambiguous timeout; first determine whether the provider created a group, if the API supports a safe lookup.
+8. Never expose generic group-action endpoints publicly. Do not let anonymous users restart, stop, delete groups or view another customer's/provider account's groups. Do not create a public management UI for reseller-owned resources.
+
+VERY IMPORTANT — PAYMENT/REDIRECT FLOW LIMITATION
+The owner's required customer journey is:
+ArchiverPlaceOxo (choose service/package + enter required details) -> FFGlory/provider website (provider handles payment) -> ArchiverPlaceOxo (thank-you/return page).
+
+Do not pretend that the documented reseller API itself provides a hosted checkout URL, customer-specific order payment URL, return_url, payment callback, webhook or signed payment confirmation. The currently published reseller API docs describe prepaid reseller credits and API operations; the /api/client/auto-clan-group endpoint consumes a credit. The API documentation does not document a customer-facing hosted checkout or a signed payment-return callback for ArchiverPlaceOxo.
+
+The FFGlory panel website currently presents a "Buy Credits" flow using Binance Pay: it asks the account holder to pay the exact total, enter a Binance order ID and submit it for verification. This is buying credits into that FFGlory account. It is not documented as a per-customer ArchiverPlaceOxo product checkout or a callback into ArchiverPlaceOxo. Do not misrepresent it as such.
+
+Therefore implement the safest honest behavior:
+- Add an "Open FFGlory Panel" / "Continue to FFGlory" external link to the official provider panel, only if this is the intended destination confirmed by the owner: https://www.ffglory.pro/ (or the provider's currently documented client page if confirmed).
+- Explain that the provider's panel may require the visitor to use their own provider account and that its Buy Credits transaction adds credits to that provider account. Do not claim that this automatically orders a Guild Glory group from the owner's reseller API.
+- If the owner wants the owner's reseller API to fulfill customer orders, a customer payment must be verified by an actual provider-supported callback/webhook or another explicitly approved verified payment process before calling the billable API endpoint. Do not accept a browser return or a customer-entered "paid" checkbox as proof.
+- If no supported return callback or customer checkout integration exists, provide a manual return link to /thanks and show "Payment/fulfilment not verified by ArchiverPlaceOxo". Do not show "Payment successful".
+- Do not invent a checkout URL, payment link, redirect query parameter, callback endpoint, order status, or API capability.
+- Keep customer payments off ArchiverPlaceOxo. Do not add card, bKash, Nagad, Binance, wallet, PIN, OTP or payment collection fields to ArchiverPlaceOxo.
+
+STORE VISUAL REDESIGN (KEEP EXISTING SITE STYLE)
+- Keep the existing clean dark theme, responsive layout, spacing and navigation.
+- Make the Store page show the configured FFGlory provider prominently instead of unrelated disabled reseller cards.
+- Show live data load/error state; skeleton/loading state; retry button; region dropdown populated from real /api/pricing data; and clear provider-credit price labels.
+- Do not show "Checkout Disabled" on the FFGlory card merely because the old static seller registry has disabled sellers. However, do not enable a billable launch action without the required verified payment flow described above.
+- Buttons must perform accurate actions: "View FFGlory Pricing", "Open FFGlory Panel", and "Return to ArchiverPlaceOxo". Do not render buttons that pretend to submit an order if no valid verified flow exists.
+- Remove old AKRTopUp/FFTopUpHouse warning cards from the active flow unless the owner chooses to restore them separately.
+
+NO-LOGIN REQUIREMENT — ABSOLUTE
+Keep ArchiverPlaceOxo completely public. No login, no Firebase, no Google Sign-In, no registration, no authentication, no user profiles, no accounts, and no auth guards. Do not add authentication to solve checkout. Use server-side keys, input validation, rate limiting and abuse controls instead.
+
+PRESERVE OTHER SERVICES
+Do not damage or remove:
+- Groq-only main AI chat using the existing GROQ_API_KEY, Auto/task-aware and manual models, streaming, stop, retry and local browser chat history.
+- Games Kinbo Free Fire information lookup using GAMESKINBO_API_KEY and the owner's existing rate/daily limits.
+- Real Cloudflare Speed Test using @cloudflare/speedtest in the visitor's browser. It requires no Cloudflare Global API Key, Cloudflare API Token, Zone ID or Account ID. Do not reintroduce Cloudflare account analytics or ask for a Cloudflare key for basic speed testing.
+- Existing Home, Services, Chat, Speed Test, Free Fire, Store, Contact, Settings, Privacy, Terms and Thanks routes.
+- Responsive hamburger/sidebar, each page's separate route, and Facebook Contact page https://www.facebook.com/SeroCatzAep/.
+- Existing configured numeric limits exactly; do not change them.
+- No OpenRouter, no Venice, no NEAR AI.
+
+TESTS REQUIRED
+1. Confirm the Store page no longer shows AKRTopUp / FF TopUp House as the active FFGlory provider flow.
+2. Confirm GET /api/ffglory/pricing returns live provider data or a safe actionable error. Do not show sample prices as live.
+3. Confirm the FFGlory personal API key and any auth material never appear in browser bundles, client requests, UI, logs or source maps.
+4. Confirm the app does not call the credit-deducting auto-clan-group endpoint on page load, redirect return, refresh or unverified purchase.
+5. Confirm the external FFGlory panel link goes to the exact HTTPS provider domain and the page clearly explains what paying for provider credits does and does not do.
+6. Confirm /thanks never claims payment verified without a genuine verified callback.
+7. Confirm no login/Firebase/account system is added.
+8. Run type checks, production build, server tests and browser preview tests. Test at 320px mobile width and desktop.
+9. Preserve existing Groq and Games Kinbo behavior and numeric limits. Do not spend provider credits or create a real Glory group merely to test UI. If an owner-approved live API test is needed, ask the owner before making a billable call.
+10. Report exactly what is implemented, what was actually tested, and the provider limitations. Do not claim the requested automatic payment return works unless a documented and tested provider checkout/callback exists.
+
+FINAL INSTRUCTION
+Now inspect and update my current ArchiverPlaceOxo project in place. Replace the old disabled static seller directory with the honest FFGlory integration described above. Preserve all other working services and requirements. Do not rebuild from scratch, invent unsupported payment capabilities, or use fake data.
+
+OFFICIAL REFERENCES TO FOLLOW AT BUILD TIME
+- FFGlory reseller API docs: https://www.ffglory.pro/api-docs
+- FFGlory provider panel: https://www.ffglory.pro/
+- Existing app requirements: the previously attached ArchiverPlaceOxo no-login / Groq-only specification TXT files.

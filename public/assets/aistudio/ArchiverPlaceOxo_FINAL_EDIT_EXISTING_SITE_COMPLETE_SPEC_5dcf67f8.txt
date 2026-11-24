@@ -1,0 +1,1770 @@
+ARCHIVERPLACEOXO — FINAL CURRENT-PROJECT UPDATE PACKAGE
+
+THIS IS ONE COMBINED TXT FILE. It contains: (1) the new instructions to edit the existing Google AI Studio project in place, and (2) the full previous ArchiverPlaceOxo all-in-one specification, preserving its original requirements, code examples, provider information, store workflow, seller checks, setup guidance and audit checklist.
+
+HIGHEST-PRIORITY OVERRIDE FOR THIS SESSION: The website has ALREADY been partly or mostly generated in the current Google AI Studio project. You MUST UPDATE THAT EXISTING PROJECT. Do NOT start a new project, generate a fresh scaffold, delete the current app, replace working screens, or rebuild from zero. The first section below overrides any older wording later in the source specification that says to build/create the whole app as a new project. Interpret all older feature requirements as requirements to preserve, finish, fix or integrate into the existing project.
+
+Use this combined file as the complete specification. Inspect the current AI Studio project and its current files before making changes. Reuse existing API secrets; do not ask the owner to paste them again.
+
+======================================================================
+PART 1 — IN-PLACE UPDATE PROMPT (HIGHEST PRIORITY)
+======================================================================
+
+ARCHIVERPLACEOXO — FINAL PROMPT TO EDIT THE EXISTING GOOGLE AI STUDIO PROJECT
+Plain-text instructions. Use this prompt together with the previously attached ArchiverPlaceOxo specification TXT file.
+
+======================================================================
+MOST IMPORTANT: EDIT MY CURRENT SITE. DO NOT REBUILD IT FROM ZERO.
+======================================================================
+
+I already have an ArchiverPlaceOxo project open in Google AI Studio Build mode. You have already generated part or most of the website, and I have already added my API secrets in the project's Secrets settings. I am asking you to IMPROVE, COMPLETE, DEBUG AND UPDATE THAT EXISTING PROJECT IN PLACE.
+
+Do NOT create a new application, a different design, a replacement project, a new scaffold, or a simplified demo. Do NOT delete or overwrite the current project to start again. Do NOT replace working pages or working components just because you can generate a different implementation.
+
+Preserve the current app's working layout, branding, routes, components, styling, responsive behavior, existing code, current feature progress, and saved project configuration wherever they are already correct. Make the smallest safe changes needed to complete the requested features and fix actual defects. Extend existing files and components where practical. Reuse the current framework, packages, routing, styling system, and architecture. Do not migrate frameworks or install duplicate libraries without a demonstrated need.
+
+Before changing code:
+1. Inspect the complete current project tree, package.json, routing, pages, reusable components, styles, server/API routes, environment-variable references, and current Cloudflare speed-test implementation.
+2. Read every attached ArchiverPlaceOxo TXT specification, especially the full/all-in-one specification, master prompt, integration/code examples, provider/seller notes, and audit/setup instructions. Treat those attached files as the complete requirements and source of truth. Do not silently omit requirements.
+3. Compare the current project against every requirement in the attached TXT files and the additions in this prompt.
+4. Make a concise internal checklist of what already works, what is partly complete, what is missing, and what is broken. Do not rebuild working features.
+5. Create or preserve a recoverable checkpoint/backup before substantial modifications. If version history or Git is available, use it. Do not delete the existing implementation.
+6. Then update the current project and verify the modified code. Do not stop after writing a plan or showing a design.
+
+If you cannot see an attached TXT file, do not invent its contents. Tell me exactly which filename is unavailable and continue with all visible requirements rather than replacing the project.
+
+======================================================================
+A. MY EXISTING API SECRETS — DO NOT ASK ME TO ENTER THEM AGAIN
+======================================================================
+
+I have already added the API keys/secrets that Google AI Studio asked me for. First inspect the existing server-side secret/environment-variable names used by this project. Reuse them. Do not ask me to paste keys into chat, do not print secret values, do not expose keys in code or logs, and do not create duplicate secrets unnecessarily.
+
+The providers and key names should be mapped as follows, adapting to the exact names already saved in the project:
+
+- OPENROUTER_API_KEY — OpenRouter AI.
+- GROQ_API_KEY — Groq AI. I obtained this from https://console.groq.com/keys.
+- VENICE_API_KEY — Venice AI.
+- GAMESKINBO_API_KEY — Games Kinbo Free Fire information API.
+- Existing Cloudflare credential — I have already obtained and entered a Cloudflare API key/token for my Cloudflare-related service. Inspect the actual secret name already used by the current app (it may be named CLOUDFLARE_API_KEY, CLOUDFLARE_API_TOKEN, CF_API_TOKEN, or another existing name). Preserve and reuse the existing name. Do not discard it, do not make me enter it again, and do not ask me to reveal its value.
+
+If the current code needs a standard internal environment-variable name, create a server-side mapping from the existing secret name. Never expose either the original or mapped value to the browser. Never use a VITE_ prefix or any client-exposed environment variable for a secret.
+
+IMPORTANT ABOUT CLOUDFLARE CREDENTIAL TYPES:
+- Inspect which type of credential I configured. A Cloudflare API Token is normally sent as `Authorization: Bearer <token>`.
+- A Cloudflare Global API Key is a different credential type and is not interchangeable with an API Token. Do not send the wrong authentication header. Do not expose or unnecessarily use a Global API Key. Prefer a narrowly scoped, read-only API Token for account/zone management and analytics.
+- If the current project already contains a correct, documented Cloudflare integration that uses my configured credential, preserve and repair it. Do not remove a working integration without a technical reason.
+- If you cannot determine the credential type from the existing configuration without revealing its value, keep the secret private and tell me the exact credential type or permission that must be checked in Cloudflare. Never ask me to paste the key itself.
+
+Do not mark an API as working merely because a secret name exists. Verify it by making a safe server-side test request where possible. Do not consume paid credits unnecessarily.
+
+======================================================================
+B. CLOUDFLARE: FIX AND COMPLETE THE REAL SPEED TEST IN MY EXISTING PAGE
+======================================================================
+
+My existing site already has a Cloudflare Speed Test feature or a partly built Speed Test page. I also have a Cloudflare API credential. I want the existing Speed Test page completed and working with REAL measurements, not a mock-up or fake result.
+
+First inspect the current Cloudflare implementation and identify why the current page asks for a key or does not return real results. Do not assume the existing code is correct. Do not simply create another Cloudflare page and leave the broken one in place.
+
+Use Cloudflare's official speed-test JavaScript library if that is the correct engine for the current browser-based speed test:
+https://github.com/cloudflare/speedtest
+Package: `@cloudflare/speedtest`
+Official public test: https://speed.cloudflare.com/
+
+The official package measures the current visitor's connection by sending browser measurement requests to Cloudflare's edge network. The standard browser speed test does not require the owner's Cloudflare account API Token. Therefore:
+- Do not falsely use a Cloudflare account token as a speed measurement value or as a fake speed endpoint.
+- Do not make a visitor enter my private Cloudflare key.
+- Do not block the real browser speed test just because a Cloudflare account token is missing.
+- Do not remove my already-configured Cloudflare credential. Reuse it for the Cloudflare account/API feature for which it is valid, as described in Section C below.
+- If the current project's Cloudflare speed-test integration uses a different endpoint that genuinely requires an API key, verify that exact endpoint against current official Cloudflare documentation before using it. Do not invent a Cloudflare endpoint or authentication requirement.
+
+Install or reuse `@cloudflare/speedtest` only if it is missing. Inspect the installed package version and its official README/types before writing code. Use only real methods and measurements supported by that version. Do not blindly copy outdated examples or make up method names.
+
+The Speed Test page must provide:
+- Start Test button.
+- Running/progress state and a visible completion state.
+- Download speed in Mbps.
+- Upload speed in Mbps.
+- Unloaded latency in milliseconds.
+- Unloaded jitter in milliseconds.
+- Loaded download latency/jitter only when enabled and returned by the test.
+- Loaded upload latency/jitter only when enabled and returned by the test.
+- Test duration where available.
+- Retry/Run Again and Cancel/Stop where the installed library supports cancellation.
+- Expandable detailed measurements only when the package returns real values.
+- Friendly error states for browser restrictions, offline network, timeout, failed measurement, blocked request, and incomplete results.
+
+Measurement rules:
+- Convert bandwidth units correctly. Confirm whether the package returns bits per second or bytes per second before converting to Mbps.
+- Use `null`/“Not available” for missing measurements. Never turn missing values into zero.
+- Packet loss must be shown only if a real packet-loss measurement was configured and completed. If no TURN server and credentials are configured, show “Not configured”; do not display fake 0% packet loss.
+- Never fabricate ISP name, connection provider, IP address, country, router, Wi-Fi type, server location, ping, or speed values.
+- Show a short note that speed varies based on the visitor's device, Wi-Fi, browser, and network conditions.
+- Do not start a large bandwidth test automatically on page load. Run only after the visitor presses Start Test.
+- Prevent accidental simultaneous tests and clean up/cancel a running test when the page unmounts.
+
+If a Cloudflare key field currently appears on the Speed Test page, investigate why it exists. If it is only an unnecessary credential prompt for the official browser speed-test library, remove that prompt from the visitor-facing page and keep the secret in the backend for the separate Cloudflare account feature. If the existing field belongs to a valid, documented, separate Cloudflare endpoint, keep it only in an owner-only server configuration area and explain precisely what that endpoint uses it for.
+
+======================================================================
+C. USE MY CLOUDFLARE CREDENTIAL FOR REAL CLOUDFLARE ACCOUNT FEATURES
+======================================================================
+
+In addition to the visitor Speed Test, preserve and integrate my existing Cloudflare API credential for the actual Cloudflare account/zone services that it is authorized to access. This is a separate feature from speed testing.
+
+Where supported and configured, add or complete a separate owner/admin-only Cloudflare Analytics page for my own Cloudflare-managed website/domain. Use the official Cloudflare API/GraphQL Analytics documentation:
+https://developers.cloudflare.com/analytics/graphql-api/
+Cloudflare API base: https://api.cloudflare.com/client/v4/
+GraphQL endpoint: https://api.cloudflare.com/client/v4/graphql
+
+Required configuration may include:
+- Existing Cloudflare token/API credential already stored in project Secrets (reuse its current name and map server-side).
+- CLOUDFLARE_ZONE_ID for zone-level site analytics, if not already configured.
+- CLOUDFLARE_ACCOUNT_ID only if the selected account-level query actually requires it.
+
+Do not ask me to re-enter existing secrets. Zone ID and Account ID are identifiers, not secret key values. If they are missing and required, tell me exactly where to find them in Cloudflare and ask only for the missing identifier after the rest of the integration is implemented.
+
+Use only the authentication method appropriate for the credential type. For API Tokens, use `Authorization: Bearer`. Require least-privilege, read-only analytics permission for the exact relevant zone/account. Do not use a Global API Key for a public app or browser-side request.
+
+Possible real analytics, only if supported by the zone, plan and current GraphQL schema:
+- HTTP request totals.
+- Unique visitor metrics.
+- Bandwidth totals.
+- Cached versus uncached traffic/requests.
+- Status-code distribution.
+- Country or device/browser breakdown.
+- Security/threat events only if supported by a real Cloudflare dataset and permission.
+- Date-range selector, traffic graph, manual refresh, last-updated time and API connection status.
+
+Do not invent metrics. Omit unavailable fields or show “Not available”. Clearly label these values as analytics for MY Cloudflare-managed website/zone, not a visitor's broadband or personal internet connection.
+
+Security:
+- Cloudflare account analytics must run only on the server.
+- Do not put Cloudflare secrets in browser JavaScript, localStorage, sessionStorage, HTML, URLs, source maps or client logs.
+- Do not expose private account analytics to every visitor. This page must be owner/admin-only using real server-side authentication/authorization. A client-side hidden button or local boolean is not authentication. If the existing project has no secure admin authentication, keep the analytics page disabled/private until that protection is added; do not expose a public analytics endpoint.
+- Only allow fixed, reviewed GraphQL queries. Do not accept arbitrary GraphQL query text from the browser.
+- Add loading, empty, permission denied, invalid Zone ID, rate limit, timeout and provider unavailable states.
+
+======================================================================
+D. AI PROVIDERS — KEEP ALL THREE WORKING IN THE CURRENT AI EXPERIENCE
+======================================================================
+
+Preserve and complete the existing AI chat interface. Do not replace it with a new standalone demo.
+
+1. OPENROUTER
+- Use the existing OPENROUTER_API_KEY.
+- Base URL: https://openrouter.ai/api/v1
+- Fetch the live model catalogue from the official models endpoint.
+- Use `openrouter/auto` for the official Auto Router option where appropriate.
+- Allow manual model selection from the current live catalogue.
+- Display the actual provider/model used when returned by the API.
+- Support streaming, Stop, Retry, Regenerate, Copy, New Chat and Clear History.
+- Explain that Auto routing may select a paid model and is not automatically free.
+
+2. GROQ
+- Use my existing GROQ_API_KEY, which I obtained from https://console.groq.com/keys.
+- Base URL: https://api.groq.com/openai/v1
+- Use Groq's official OpenAI-compatible API, including live model discovery and chat completions.
+- Models endpoint: `GET https://api.groq.com/openai/v1/models`.
+- Chat endpoint: `POST https://api.groq.com/openai/v1/chat/completions`.
+- Add Groq as a real selectable provider in the existing AI Chat page. Do not show a decorative/non-working Groq option.
+- Check current Groq model compatibility before sending unsupported parameters or features.
+- Support streaming, Stop, Retry and error handling where supported.
+- Display the actual returned model/provider.
+
+3. VENICE AI
+- Use my existing VENICE_API_KEY.
+- Base URL: https://api.venice.ai/api/v1
+- Keep Venice as a separate page/service, with its own live text-model catalogue, model picker, conversation history and controls.
+- Implement supported Venice chat features from current official documentation; do not hardcode stale model IDs.
+- Describe it as a less restrictive conversational/creative mode, not “no rules”. Follow provider terms and essential safety/legal requirements.
+- Never silently reroute a Venice conversation to another provider.
+
+AI routing and user experience:
+- Preserve the current AI UI and add provider selection cleanly.
+- Provide Smart Auto/OpenRouter Auto, OpenRouter manual selection, and Groq direct selection. The exact default should preserve the current working preference unless it conflicts with the attached specification.
+- OpenRouter `openrouter/auto` is OpenRouter's router. Do not claim Groq has the same automatic router unless Groq's current official documentation explicitly provides one.
+- If you implement a cross-provider fallback from Groq to OpenRouter, make it deterministic, explicit and visible to the user. Never switch provider silently.
+- Do not route Venice chats to OpenRouter/Groq without the user choosing that behavior.
+- Fetch current model lists from each provider. Do not hardcode model IDs that may be retired.
+- Keep provider API keys server-side only.
+- Handle missing keys, invalid keys, quota/rate limits, model unavailable, unsupported features, timeout, provider outage and malformed response without crashing the full app.
+
+======================================================================
+E. GAMES KINBO / FREE FIRE LOOKUP
+======================================================================
+
+Preserve and complete the existing Free Fire Lookup page and Games Kinbo connection. Use the existing GAMESKINBO_API_KEY.
+
+Official API site: https://api.gameskinbo.com/
+Use the current official API docs and actual supported endpoints. Existing specification references `GET /ff-info/get?uid=...` with the API key in the `x-api-key` header. Verify endpoint, parameters, region values and response fields against current provider docs before implementing.
+
+Page requirements:
+- UID input and supported region selection (Bangladesh/BD as default only if the API supports it).
+- Search, Clear and Copy UID controls.
+- Show the real fields returned by the API: player/account profile, level, experience, likes, available BR/CS rank details, guild details, avatar or other fields only when returned.
+- Never fabricate player data or show demo response as a real lookup.
+- Missing fields should be omitted or say “Not available”.
+- Handle invalid UID, invalid region, authentication failure, quota exhausted, rate limit, timeout, provider error and unexpected response.
+- Use server-side proxy with the API key. Never expose key to browser.
+- API usage/quota information is owner-only/admin-only and must not be public.
+
+Do not claim Games Kinbo supports Guild Glory Bot orders or automated game actions unless the provider's current official API documentation proves it. Do not request Free Fire passwords, OTPs or login credentials, and do not implement account takeover or rank manipulation.
+
+======================================================================
+F. STORE / GUILD GLORY BOT / EXTERNAL CHECKOUT FLOW
+======================================================================
+
+Preserve the existing Store page and extend/fix it according to the attached TXT requirements.
+
+The required flow is:
+MY SITE (select service/package, enter only required order details, review details) -> EXTERNAL SELLER WEBSITE (seller handles checkout, all payments, payment verification and fulfilment) -> MY SITE (return/thank-you page).
+
+ArchiverPlaceOxo does not receive or process customer payments. Do not build an internal checkout, wallet, card form or payment gateway.
+
+For each seller listing:
+- Seller name and exact external HTTPS product URL.
+- Product/package name and clear package selection.
+- Current price only if the owner has confirmed the seller's current listed price. Otherwise show “Check seller's current price”.
+- Payment methods only when the seller currently documents them. Never claim a seller accepts every payment method without proof.
+- Delivery/fulfilment terms only as stated by the seller. Do not guarantee delivery time or Glory amount.
+- Verification state and last-reviewed date. New/unverified sellers must be labeled Unverified and disabled until owner review.
+- Allow the owner to edit/enable/disable seller entries using the project's secure admin/configuration mechanism.
+
+Purchase handoff:
+1. User selects seller, product/package, and required non-payment details on ArchiverPlaceOxo.
+2. Show order summary and external destination domain.
+3. User confirms leaving ArchiverPlaceOxo.
+4. Save a non-sensitive purchase intent/reference if supported by the existing project.
+5. Redirect to the exact seller checkout/product page.
+6. The seller collects payment and fulfils the order.
+7. If seller provides a documented return URL/callback, use it exactly as documented. Do not invent parameters or assume every provider supports return URLs.
+8. If seller does not support auto-return, provide instructions for the customer to navigate back manually.
+9. On return, show a thank-you note. Do not claim payment succeeded based only on landing on the return page. Show “Thank you for returning. Please confirm payment and delivery with the seller.” unless a genuine signed server-side callback was implemented and verified.
+10. Include Back to Store and Contact Us links.
+
+Only allow owner-approved HTTPS domains. Do not accept arbitrary URLs from customers. Do not collect passwords, PINs, card numbers, OTPs or external seller account credentials.
+
+Guild Glory Bot services are third-party seller products, not a Games Kinbo API feature and not an official Garena service. Treat seller claims carefully and do not guarantee that use is safe for a game account. Keep any seller not manually verified disabled/unverified.
+
+======================================================================
+G. SIDEBAR, PAGES, FACEBOOK CONTACT AND DESIGN
+======================================================================
+
+Keep or complete the current responsive sidebar / mobile hamburger menu. The menu must be visible and functional on mobile and desktop. Each menu item must open a separate page/URL, not merely switch an in-page panel.
+
+Required pages and routes (preserve current paths if already implemented correctly; use these if missing):
+- Home `/`
+- Our Services `/services`
+- AI Chat `/chat`
+- Venice AI `/venice`
+- Cloudflare Speed Test `/speed-test`
+- Cloudflare Analytics `/cloudflare-analytics` (owner-only if configured)
+- Free Fire Lookup `/free-fire`
+- Store `/store`
+- Contact Us `/contact`
+- Settings `/settings`
+- Privacy `/privacy`
+- Terms `/terms`
+- Thank-you/return `/thanks`
+- Friendly 404 page for unknown paths.
+
+Every sidebar entry must navigate to its own page. Ensure direct URL loading, browser refresh, back/forward navigation and mobile drawer state all work. Menu closes after route selection, Escape key and outside click. Use accessible labels and keyboard focus.
+
+Contact page must use this exact Facebook page:
+https://www.facebook.com/SeroCatzAep/
+
+Display “You can message us anytime” and a button “Contact us on Facebook”. Also include Copy Link. The website/contact page is accessible 24/7, but do not promise a human reply 24/7 or immediate response. Do not invent other email/phone/WhatsApp contacts.
+
+Design: clean, professional, aesthetic, minimal, easy for all users; keep current established design where it is already good. Responsive mobile/tablet/desktop. Clear typography, consistent spacing, simple icons, restrained colors, light/dark theme if already present. Avoid clutter, excessive marketing text, fake statistics and placeholder buttons.
+
+======================================================================
+H. SETTINGS, PRIVACY, ERROR HANDLING AND SECURITY
+======================================================================
+
+Settings must show service configuration as Configured / Not configured / Unavailable without revealing any key values. Do not tell the visitor that an API is healthy merely because a key exists. Provide simple owner setup guidance for Google AI Studio Secrets.
+
+Privacy page should explain, accurately:
+- Chat requests go to the selected provider (OpenRouter, Groq or Venice).
+- Games Kinbo receives UID lookup requests.
+- Cloudflare speed test measures the visitor's browser connection against Cloudflare's edge and Cloudflare may collect measurement data as described in its current policy.
+- Cloudflare Analytics, if enabled, reads the owner's Cloudflare-managed domain/account analytics; it is not the visitor speed test.
+- Purchases/payments happen on third-party seller websites, not inside ArchiverPlaceOxo.
+- Local chat history behavior based on current implementation.
+
+Security requirements:
+- All AI, Games Kinbo and Cloudflare account credentials remain server-side.
+- Never expose key values in frontend bundles, local/session storage, query strings, logs, error payloads, source maps or rendered pages.
+- Validate request body size, message length, provider name, model selection, UID and region.
+- Use reasonable timeouts, AbortController/cancellation, safe retries and per-IP rate limits.
+- Do not expose generic URL fetch proxies or arbitrary GraphQL to browser users.
+- Sanitize rendered Markdown/AI output.
+- Return simple user-safe error messages; keep diagnostic details only in server logs without secrets or private message contents.
+- No fake data, inactive buttons, hardcoded success, or blank catch blocks.
+- Show proper loading, empty, success, partial, missing configuration, invalid key, quota, rate limit, timeout and provider outage states.
+
+======================================================================
+I. TEST THE EXISTING SITE AND FIX THE ACTUAL PROBLEMS
+======================================================================
+
+Do not claim completion until you have done the following on the existing project:
+
+1. Preserve the existing project and verify its current baseline before changes.
+2. Run package install only if dependencies are missing; do not replace package.json wholesale.
+3. Run the actual app/build/test/type-check commands supported by the existing project.
+4. Fix all reproducible TypeScript, build, routing, runtime and console errors introduced or found in the areas being updated.
+5. Test every required route directly and by clicking the sidebar.
+6. Test browser refresh and back/forward on separate routes.
+7. Test mobile hamburger open/close and responsive layouts, including narrow phone width.
+8. Test Facebook link and Copy Link button.
+9. Test the Cloudflare Speed Test with real browser measurements. Verify it starts without requiring the Cloudflare account token. Verify the existing Cloudflare credential is not discarded and is used only for the valid Cloudflare account/API feature, if supported.
+10. Test Cloudflare Analytics separately if Zone ID, permissions and secure admin authorization are configured. Otherwise ensure it is disabled/private with clear setup instructions and that it does not break Speed Test.
+11. Test OpenRouter model listing, Auto mode and actual generation when configured.
+12. Test Groq model listing and direct generation using the existing GROQ_API_KEY.
+13. Test Venice catalogue and direct generation on its separate page.
+14. Test Games Kinbo with a real UID only if the owner has authorized a quota-consuming test; otherwise test input validation and show what remains to verify.
+15. Test missing/invalid secrets and provider downtime safely; the overall website must continue to load.
+16. Test seller external links, package selection and the return/thank-you page. Confirm it does not falsely mark a payment as successful.
+17. Inspect the browser bundle, source maps, local storage, network responses and logs to ensure no API secret is leaked.
+18. Check that no feature displays placeholder/demo data as if it were live.
+19. Fix issues and repeat failed tests after changes.
+
+Do not claim that all possible errors are eliminated or that external providers can never fail. Report exactly which tests passed, which integrations were actually tested, which need my real credentials/IDs/permission, and what is still unverified.
+
+======================================================================
+J. FINAL INSTRUCTIONS TO THE BUILD AGENT
+======================================================================
+
+Again: EDIT THE CURRENT ARCHIVERPLACEOXO PROJECT. DO NOT START OVER.
+
+Use the attached TXT specification as the full baseline for all original requirements. This prompt adds the instruction to preserve and update the current partially/fully built website, reuse the existing API secrets, integrate Groq, correctly repair Cloudflare speed testing, and preserve the user's existing Cloudflare credential for valid Cloudflare API functions.
+
+Work in this order:
+1. Inspect current project.
+2. Read attached TXT requirements.
+3. Back up/checkpoint current project.
+4. Identify working, incomplete and broken features.
+5. Make a focused update plan.
+6. Implement changes in the current files and routes.
+7. Run the app and tests.
+8. Fix all reproducible errors.
+9. Provide a short report with files changed, functionality completed, test results, and only the genuinely missing configuration details.
+
+Do not ask me to provide API key values again. Do not create a new blank app. Do not delete working features. Do not stop after a UI mockup. Do not claim a feature works until it has been tested.
+
+END OF FINAL EXISTING-PROJECT UPDATE PROMPT
+
+
+========================================================================================
+PART 2 — FULL PREVIOUS ALL-IN-ONE SPECIFICATION (PRESERVED)
+========================================================================================
+
+ARCHIVERPLACEOXO — COMPLETE ALL-IN-ONE GOOGLE AI STUDIO TEXT SPECIFICATION
+Plain UTF-8 text. This single file contains the full master build prompt plus supporting code, research, setup and audit material, updated to include Groq as a direct AI provider and optional Cloudflare account analytics while keeping the real Cloudflare browser speed test keyless.
+RECOMMENDED USE: In Google AI Studio Build mode, use SECTION 1 as the primary build instructions. Treat Sections 2–6 as supporting technical reference and implementation/audit material. If the interface accepts a .txt attachment, attach this file and tell the builder to read all sections. Otherwise copy SECTION 1 first, then provide the supporting sections as needed.
+IMPORTANT: Code examples are implementation references, not a finished deployable project. The generated application must adapt them to its actual framework, install dependencies, run and test the result.
+
+
+========================================================================================
+SECTION 1 — MASTER GOOGLE AI STUDIO BUILD PROMPT
+========================================================================================
+
+# ARCHIVERPLACEOXO — FULL GOOGLE AI STUDIO BUILD PROMPT
+
+**Copy the entire prompt below into Google AI Studio → Build mode.** Build the application, not merely a design or a plan. Generate the actual frontend and server code, install dependencies, run the app, fix build/runtime errors, and verify every route. If a required external credential is not configured, build the complete disabled state and setup instructions rather than faking a successful integration.
+
+---
+
+## ROLE AND GOAL
+
+Act as a senior full-stack engineer, UI/UX designer, API integration engineer, accessibility specialist, and security reviewer. Build **ArchiverPlaceOxo**, a clean, professional, responsive multi-service website. The owner is a beginner and needs clear setup instructions. Use plain, understandable interface labels and avoid unnecessary text.
+
+The website must contain:
+
+1. Main AI chat with OpenRouter and Groq, including OpenRouter Auto routing, live model catalogues, manual provider/model selection and transparent fallback.
+2. A separate Venice AI chat with a less restrictive conversational configuration, while obeying applicable law, provider terms, and essential safety controls.
+3. A real internet speed test using Cloudflare's official `@cloudflare/speedtest` package.
+4. Free Fire public player/profile lookup using the Games Kinbo API.
+5. An external seller catalogue for Free Fire Guild Glory Bot packages and other manually configured services. ArchiverPlaceOxo does not take or process customer payments.
+6. A dedicated Contact Us page with the owner's Facebook page link: `https://www.facebook.com/SeroCatzAep/`.
+7. A persistent responsive sidebar/hamburger navigation. Every navigation destination must open its own page/route.
+8. An optional Cloudflare Analytics page using the owner's scoped Cloudflare API Token for the owner's Cloudflare-managed website/account analytics. This is separate from the visitor speed test and requires a configured Zone ID and appropriate read permissions.
+
+Business flow for purchases:
+
+**ArchiverPlaceOxo (service/package selection and details) → external seller's website (seller handles checkout, payment and fulfilment) → ArchiverPlaceOxo return/thank-you page.**
+
+Do not create an internal payment form, payment wallet, card collection, checkout gateway, or payment processing system.
+
+## NON-NEGOTIABLE ACCURACY RULES
+
+- No fake API data, fake status, fake speed-test values, fake player records, fake prices, fabricated stock, fabricated sellers, or fabricated successful payment confirmations.
+- No guarantee of zero errors, unlimited free usage, universal payment acceptance, instant delivery, or uninterrupted uptime. External services, API quotas, networks and hosting can fail.
+- A return visit to `/thanks` is **not proof of payment**. Display “Thanks for visiting / returning. Payment has not been verified by ArchiverPlaceOxo.” unless a real, server-verified seller callback/webhook has been implemented and tested.
+- A seller can provide a fully automatic return only when that seller supports a return URL, partner integration or equivalent. If it does not, show a clear manual “I have returned” path and a button back to ArchiverPlaceOxo. Do not append invented return URL parameters to seller links.
+- Never describe a seller as “verified”, “official”, “trusted”, or “guaranteed” unless the owner has manually completed and recorded a verification process. Default all third-party seller entries to **Unverified / Disabled**.
+- Do not claim Games Kinbo sells Guild Glory Bot packages or has a bot-ordering API. Its documented function is Free Fire information lookup.
+- Do not claim any Guild Glory Bot provider is authorized by Garena. Do not automate game play, manipulate game ranking, request player passwords/OTP, or implement account takeover. Only link externally to independently assessed seller pages.
+- “Contact us 24/7” means the contact page and Facebook link are available at any time. Do not promise a human agent will reply instantly or be online 24/7. Show: “Message us anytime; response time depends on availability.”
+- Do not expose API keys, secrets, server environment, private API usage data, stack traces or internal error messages to visitors.
+
+## TECHNOLOGY AND ARCHITECTURE
+
+Use the current full-stack application environment generated by Google AI Studio Build mode. Prefer:
+
+- React + TypeScript frontend.
+- Node.js server-side runtime for all secret-bearing API calls.
+- React Router (or the routing system already provided) for true URL routes.
+- Tailwind CSS or the supported styling approach, and `lucide-react` icons.
+- `openai` SDK or a careful native `fetch` wrapper for OpenAI-compatible OpenRouter and Venice APIs.
+- `@cloudflare/speedtest` for the client-side network test.
+- Server-side input validation, request timeout/abort handling, rate limiting and safe error responses.
+
+Do not add a separate paid database or authentication service unless genuinely required. The first version should work without user accounts. Persist non-sensitive chat history and UI preferences in the browser only. Never store API keys in browser storage. Use server-side Google AI Studio Secrets / environment variables.
+
+Create a sensible file structure, for example:
+
+```text
+src/
+  app/                 # router, app shell, route guards if required
+  components/          # sidebar, header, cards, forms, chat, status badges
+  pages/               # Home, Services, AIChat, Venice, SpeedTest, FreeFire,
+                       # Store, Contact, Thanks, Settings, Privacy, Terms
+  lib/                 # typed API client, local preferences, validation helpers
+  styles/
+server/
+  index.ts             # server bootstrap
+  routes/              # ai, gameskinbo, health
+  services/            # provider clients, safe model routing
+  middleware/          # rate limiting, validation, error handler
+  config/              # non-secret service settings / seller registry
+.env.example
+README.md
+```
+
+Adapt this to the environment rather than forcing a conflicting build setup. Make sure the application actually runs.
+
+## BRAND AND DESIGN SYSTEM
+
+Brand name: **ArchiverPlaceOxo**.
+
+Design direction: clean, professional, aesthetic, minimal, modern, easy for first-time users. Use a neutral charcoal/white/soft-gray foundation with one restrained accent colour. Provide light and dark theme support, with a polished default theme. Use consistent spacing, readable typography, clear focus states, rounded but not excessively bubbly components, restrained shadows, and Lucide icons. Avoid large gradients, clutter, fake counters, decorative charts with invented data, oversized marketing text and unnecessary animations.
+
+Responsive requirements:
+
+- Desktop: fixed or sticky left sidebar around 250–280px, with main page content to the right.
+- Tablet: sidebar can collapse to icon rail or compact drawer.
+- Mobile: a visible top header with a hamburger button opens a slide-in navigation drawer. Drawer closes on route selection, Escape key, and outside click. Keep body scrolling and focus behavior correct.
+- Never create horizontal overflow at 320px mobile width.
+- All buttons, links, fields, dialogs and menu controls must be keyboard accessible and have visible focus styles and accessible labels.
+
+## SIDEBAR AND ROUTE MAP — IMPORTANT
+
+Build a persistent app shell containing the ArchiverPlaceOxo wordmark and sidebar navigation. Each item must navigate to a different URL and render a separate page. Do not use buttons that only change a panel inside a single route.
+
+Required routes:
+
+| Route | Sidebar label | Page purpose |
+|---|---|---|
+| `/` | Home | Dashboard and service overview |
+| `/services` | Our Services | Full service list, descriptions and links to each service page |
+| `/chat` | AI Chat | OpenRouter assistant |
+| `/venice` | Venice AI | Separate Venice chat |
+| `/speed-test` | Speed Test | Cloudflare network test for the current visitor |
+| `/cloudflare-analytics` | Cloudflare Analytics | Optional analytics for the owner's Cloudflare-managed domain/account; requires a scoped token and IDs |
+| `/free-fire` | Free Fire Lookup | Games Kinbo UID lookup |
+| `/store` | Store | External seller/service package catalogue |
+| `/contact` | Contact Us | 24/7-accessible contact page and Facebook contact link |
+| `/settings` | Settings | Theme, appearance, privacy/local chat-history controls and API configuration status |
+| `/privacy` | Privacy | Concise privacy explanation |
+| `/terms` | Terms | Honest usage and third-party terms summary |
+| `/thanks` | (not required in sidebar) | External seller return/thank-you route |
+
+Sidebar grouping:
+
+- Main: Home, Our Services.
+- AI tools: AI Chat, Venice AI.
+- Tools: Speed Test, Cloudflare Analytics, Free Fire Lookup.
+- Other: Store, Contact Us, Settings.
+- Footer: privacy and terms links, and a small “Contact on Facebook” external link.
+
+Use active route highlighting and distinct icons. The mobile hamburger must control the same route list. Include a route title and breadcrumb or concise page heading. Unknown routes must show a friendly 404 page with a Home link.
+
+## HOME PAGE `/`
+
+- Show brand heading and one short helpful sentence.
+- Show clean cards for AI Chat, Venice AI, Speed Test, Free Fire Lookup and Store.
+- Each card links to its own route.
+- Show real integration readiness only as `Configured`, `Not configured` or `Unavailable`; never claim the provider is healthy merely because a key exists.
+- Do not make paid or quota-consuming requests just to render the home page.
+- Add a concise “Need help?” link to `/contact`.
+
+## OUR SERVICES PAGE `/services`
+
+Create a separate service directory with one card per service and a short factual explanation. Every card must open its actual dedicated route. Include:
+
+- Archiver AI — multi-model assistant.
+- Venice AI — separate conversational assistant.
+- Internet Speed Test — browser measurements using Cloudflare's speed-test engine.
+- Cloudflare Analytics — optional owner-only website/account analytics using the Cloudflare GraphQL Analytics API and a narrowly scoped read-only token.
+- Free Fire Player Lookup — public profile information from Games Kinbo.
+- External Store — links out to independent sellers for available packages.
+
+Explain that Free Fire lookup is informational and is not a bot ordering or game automation tool.
+
+## MAIN AI CHAT `/chat` — OPENROUTER + GROQ
+
+Use OpenRouter with server-only secret `OPENROUTER_API_KEY`.
+
+Base URL: `https://openrouter.ai/api/v1`.
+
+Relevant endpoints:
+
+- `GET /models` for live model catalogue.
+- `POST /chat/completions` for generation and streaming.
+
+Implement:
+
+- Chat interface with message bubbles, streaming response, Markdown, code blocks, code copy, copy answer, regenerate, stop generation, retry, clear conversation and new chat.
+- Conversation history stored locally on the user's device only by default. Add a clear-history action and do not log raw message contents on the server.
+- Model dropdown populated from the live OpenRouter model endpoint. Show model ID/name and reliable context/pricing metadata only when returned.
+- **Auto** option uses OpenRouter's current official router model `openrouter/auto` through `/chat/completions`. For coding-specific Auto, optionally offer `openrouter/auto-code` only if it is present/available and documented at runtime. Explain that auto routing selects a model per task; display the actual returned `model` in the assistant response metadata.
+- Manual model selection uses only IDs from the provider's live model catalogue (except the documented Auto router IDs).
+- Allow changing between Auto and manual mode. Do not implement a homemade keyword router and claim it is OpenRouter's routing; use the official router.
+- Optional user-facing response detail: selected/routed model, usage only if actually returned by API.
+- For streamed responses, parse Server-Sent Events correctly and close/cancel the upstream request when the user presses Stop.
+- Do not transparently retry after any partial text has already been displayed. For pre-output failure only, retry conservatively once if safe.
+- Never switch silently to Venice or another provider for an OpenRouter chat.
+
+### Groq direct provider in the same main AI workspace
+
+The owner also has a Groq API key. Add Groq as a genuine selectable provider in `/chat`, not as a decorative option. Use server-only secret `GROQ_API_KEY`. Official base URL: `https://api.groq.com/openai/v1`. Official endpoints: `GET /models` for the current model catalogue and `POST /chat/completions` for chat generation/streaming. Groq is OpenAI-compatible for its documented Chat Completions API. Use the current official Groq API reference and models list; do not hardcode model IDs or assume every model supports every feature.
+
+UI provider choices in `/chat`:
+- **Smart Auto** (default): use OpenRouter's official `openrouter/auto` router as the general-purpose default. The UI must clearly show that the routed model is billed according to the model actually used.
+- **OpenRouter**: manual model list plus its official Auto option.
+- **Groq**: direct Groq model list loaded live from Groq `/models`; user selects a model. Clearly label that Groq is being called directly.
+
+Optional cross-provider Smart Auto policy: the app may use Groq for a simple/latency-priority task only when a currently available compatible Groq model is present and the owner enables this policy. Use OpenRouter `openrouter/auto` for complex/general tasks and as a visible fallback when Groq is unavailable. This policy must be explicit, deterministic, tested, and shown in the UI. Do not claim that Groq provides an automatic router unless Groq's current documentation explicitly says so. Never change provider silently: show a small notice such as `Switched from Groq to OpenRouter because Groq was unavailable` and show the actual provider/model returned. Do not retry after partial streamed text has already appeared. Do not auto-switch to Venice; Venice remains a separate page.
+
+For every answer, show the actual provider and model returned by the upstream API when available. Do not show guessed model names. Use live catalogues for user-selected models and validate IDs server-side. Check the current provider's feature support before sending tools, images, JSON mode or unsupported parameters.
+
+Suggested server routes:
+
+- `GET /api/ai/models?provider=openrouter|groq|venice`
+- `POST /api/ai/chat` with `provider`, `model`, `messages`, and optional explicit auto-routing preference.
+
+## VENICE AI `/venice` — SEPARATE PROVIDER
+
+Use server-only secret `VENICE_API_KEY`.
+
+Base URL: `https://api.venice.ai/api/v1`.
+
+Use the current official Venice models endpoint and `POST /chat/completions` as documented by Venice. Do not assume an old model list or hardcode stale model IDs. Fetch current text models dynamically. Venice is OpenAI-compatible for supported chat-completion features; use Venice-documented parameters only.
+
+Create a separate page, separate chat history namespace and separate model picker. Add Auto if and only if a current Venice routing feature is officially documented; otherwise default to a real available Venice text model selected from its live catalogue. Clearly label the selected model/provider.
+
+The user describes this as a less restrictive / “uncensored” experience. Present it as a less restrictive creative chat mode, not “no rules” or “unlimited freedom.” It must still follow applicable laws, provider usage terms, and necessary safety restrictions. Never route this chat to OpenRouter without telling the user.
+
+Support streaming, stop, retry, copy, clear and new chat. Handle missing key, insufficient credits/quota, unsupported model, invalid parameters, timeout and Venice outage.
+
+Suggested server route:
+
+- `GET /api/ai/models?provider=venice`
+- `POST /api/ai/chat` with `provider: "venice"`.
+
+## INTERNET SPEED TEST `/speed-test` — CLOUDFLARE
+
+Use the official open-source `@cloudflare/speedtest` browser package. Install it through npm. This is the REAL visitor speed test: it runs in the visitor's browser and sends measurement requests to Cloudflare's edge network. It measures that visitor's current connection. The ordinary browser speed test does **not** require a Cloudflare account API key or API token. Do not ask the owner for a Cloudflare token to make speed testing work, do not use a dashboard token as a speed measurement engine, and do not create fake `/speed` endpoints. If the builder currently shows a Cloudflare-key requirement for `/speed-test`, remove that requirement and implement the official package instead.
+
+On the page, include a large Start Test button, test progress, an accessible status, actual measurement results and Retry / Run Again action. Use the package's actual API and Results object for the installed version; consult its official GitHub README/package docs when implementing and confirm method names in TypeScript.
+
+Show only values measured and available:
+
+- Download bandwidth (convert bits/second to Mbps correctly).
+- Upload bandwidth (convert bits/second to Mbps correctly).
+- Unloaded latency (ms).
+- Unloaded jitter (ms).
+- Download-loaded latency/jitter only if those measurements are enabled and returned.
+- Upload-loaded latency/jitter only if those measurements are enabled and returned.
+- Total test duration.
+- Optional expandable raw/individual measurement details.
+- Packet loss only if a genuine packet-loss measurement is configured and succeeds.
+- If packet loss is not configured, show **Not configured**, not `0%`.
+
+Cloudflare's packet-loss measurement requires a WebRTC TURN service and configured credentials / credentials endpoint. Do not enable it with placeholders. The website must function without packet loss.
+
+Include a short note: results vary with Wi-Fi, device load, network conditions and browser; the tool is an estimate. The Cloudflare account token is not used by `/speed-test`; it is only for the separate optional `/cloudflare-analytics` page described above. Do not claim the token unlocks a visitor's private broadband account information. Do not show fake ISP, IP address, location, ping server or plan information unless a distinct source explicitly provides it and privacy implications are disclosed.
+
+## OPTIONAL CLOUDFLARE ANALYTICS `/cloudflare-analytics` — ACCOUNT TOKEN
+
+This feature is NOT the internet speed test. It reads analytics about the OWNER'S website/domain hosted or proxied through Cloudflare. It does not measure a visitor's ISP/broadband speed.
+
+Use optional server-only secret `CLOUDFLARE_API_TOKEN`, plus owner configuration `CLOUDFLARE_ZONE_ID` for zone-level analytics. `CLOUDFLARE_ACCOUNT_ID` is optional and only needed for an account-level query. Use the official Cloudflare GraphQL Analytics API at `https://api.cloudflare.com/client/v4/graphql` with `Authorization: Bearer <token>`. Scope the token to the required zone/account and grant read-only Analytics permission only. Do not use the Global API Key.
+
+Build `/cloudflare-analytics` as a separate page only for the site owner/admin. The sidebar link must be hidden or visibly owner-only unless actual server-side admin authentication exists; never treat a client-side flag as authentication. If no real admin authentication is configured, show a clear disabled/setup page and do not expose private analytics endpoints publicly. It should show only metrics returned by a valid query and accessible on the configured Cloudflare plan/zone, for example HTTP request totals, unique visitors, bandwidth, cached traffic, status-code distributions, country/device breakdown or security-event counts if the corresponding dataset and fields are actually available. Do not assume every metric is available on every plan or dataset. Use Cloudflare's current GraphQL schema and docs; validate the query and response.
+
+Requirements:
+- If token, Zone ID, Account ID (when needed), or permission is missing, show a precise setup message. Do not block or break `/speed-test`.
+- Never call Cloudflare account analytics from browser code. Call only from a server route.
+- Add safe date-range selection, sensible caching, manual refresh, loading/empty/error states, timestamps and a clear `Data for your Cloudflare zone` label.
+- Do not display fabricated traffic, visitor, bandwidth, threat, cache or country values. Omit unavailable metrics rather than showing zero.
+- Provide a backend route such as `GET /api/cloudflare/analytics?since=...&until=...`; validate allowed date ranges and never accept arbitrary GraphQL from the browser.
+- Keep this page admin-only. If the project has no real owner authentication, do not expose private account analytics publicly; keep the route disabled and provide setup instructions.
+- A Cloudflare account token does NOT power the visitor speed test and must never be required by that test.
+
+## FREE FIRE LOOKUP `/free-fire` — GAMES KINBO
+
+Use server-only secret `GAMESKINBO_API_KEY`.
+
+API base: `https://api.gameskinbo.com`.
+
+Documented player endpoint:
+
+- `GET /ff-info/get?uid={uid}` with optional `region` query parameter.
+- Authentication header: `x-api-key: GAMESKINBO_API_KEY`.
+
+Documented usage endpoint:
+
+- `GET /api/usage` with the same API key. This is the owner's API quota information; do not expose it to all visitors. Make it available only in a protected owner/admin-only area or a local development diagnostic. If no secure admin auth is configured, hide this usage endpoint from the public UI.
+
+UI:
+
+- Numeric UID field, region selector (BD default; other supported values must match current documentation), Search button, clear button and copy UID button.
+- Explain that lookup is informational and uses an external API.
+- Render real response fields in sections: account information, profile/rank, guild, equipped items/cosmetics and other data when present. Use a defensive JSON-to-UI field mapper after inspecting actual responses. Do not assume every field exists and do not display fabricated example values as live results.
+- If fields are absent/null, omit them or show “Not available.”
+- If API returns a timestamp, format it only when valid.
+- Handle invalid UID, unsupported region, 401, 402, 429/rate limit, quota exhaustion, timeout, provider outage and unexpected/non-JSON response.
+- Add a modest client-side debounce or duplicate-submit lock and server-side per-IP rate limit to reduce wasted quota.
+
+Do not create features for Free Fire password/login lookup, account modification, account recovery, top-up, Guild Glory Bot orders, bot delivery, live match telemetry or ranking manipulation unless a separate legitimate API explicitly documents that feature and its use is permitted. Never request game passwords or OTP codes.
+
+## STORE `/store` — EXTERNAL SELLER CATALOGUE ONLY
+
+This page is a product/service directory and purchase handoff, not an internal checkout.
+
+Use a typed seller/product configuration. Each listing must contain:
+
+- seller display name;
+- product/package name;
+- exact HTTPS product URL supplied by the owner and manually reviewed;
+- package details and price exactly as confirmed on the seller page (or omit price and say “See seller's current price”);
+- available payment methods only when confirmed by the seller's current page;
+- fulfilment/delivery statement only when explicitly documented by the seller;
+- seller verification status and last-reviewed date entered by owner;
+- `enabled` boolean.
+
+Start with a clean empty catalogue or disabled demo cards, not invented price/package details. If candidates such as AKRTopUp, FFTopUpHouse, TivoTopUp or RDSTOPUPSHOP are added, mark **Unverified / Disabled** until the owner checks their actual current terms, seller identity, payment recipient, refund policy, product URL, support and delivery records. Do not call them verified based on a web listing alone.
+
+Never promise a seller accepts “every payment.” Display only currently confirmed payment methods and always tell users to check the seller's checkout page.
+
+Purchase handoff:
+
+1. Visitor opens a product page within ArchiverPlaceOxo and selects a package.
+2. Show product details, seller identity, current seller price if verified, external seller terms warning and the exact destination domain before leaving.
+3. Ask the visitor to confirm that they are going to an external website.
+4. Create a local/session-only purchase-intent record with a random non-sensitive reference, seller ID, product ID, package ID, and timestamp. Do not collect card data, wallet PIN, password, OTP, or payment credentials.
+5. Navigate to the owner's exact HTTPS seller URL. Do not attach unsupported callback/query values.
+6. If seller supports an officially documented return URL / partner API, implement only according to that seller's documentation and test it. Otherwise user returns manually using browser Back or an explicit “Return to ArchiverPlaceOxo” instruction.
+7. `/thanks` displays a polite thank-you and the purchase-intent reference if available. It must say payment status is unverified unless a real server-side signed callback/webhook has verified it.
+8. Provide buttons: “Back to Store” and “Contact Us”.
+
+Add a clear note: “Payment and fulfilment are handled by the external seller. ArchiverPlaceOxo does not receive or process your payment.”
+
+For outbound safety, only allow owner-configured HTTPS hostnames; block `javascript:`, `data:`, `http:`, lookalike domains and arbitrary user-provided URLs. Open external links with safe `noopener noreferrer` behavior when opening a new tab.
+
+## CONTACT US `/contact` — FACEBOOK
+
+Create a dedicated contact page and include it in the persistent sidebar under “Other”. Exact Facebook page URL:
+
+`https://www.facebook.com/SeroCatzAep/`
+
+Display:
+
+- Heading: **Contact Us**.
+- Supporting text: **You can message us anytime.**
+- A clear primary button/link: **Contact us on Facebook** which opens the exact URL above in a new tab with safe `rel="noopener noreferrer"`.
+- Show the Facebook page URL in readable form and a Copy Link button.
+- Explain: “Our contact page is available 24/7. Human response time depends on availability.” Do not claim 24/7 live staff, instant replies, a specific response time or a WhatsApp/phone/email contact because none was supplied.
+- Include links to Our Services and Store for users who need help choosing a service.
+- Use this Facebook link in the sidebar footer as a smaller secondary external link too.
+
+Do not create a contact form that pretends messages are delivered to the owner. Do not invent email addresses or WhatsApp numbers.
+
+## SETTINGS `/settings`
+
+- Theme: System / Light / Dark.
+- Chat history: show whether browser-local history is enabled and provide clear history controls.
+- API configuration status: show only configured/not configured for OpenRouter, Groq, Venice and Games Kinbo. Never show key values or partial secret strings.
+- If the optional Cloudflare Analytics route is not protected by real owner/admin authentication, show it as disabled and do not put a working link in the public navigation.
+- Cloudflare status: distinguish `Speed Test: no account token required` from `Cloudflare Analytics: configured/not configured`.
+- Provide a short “How to add secrets” instruction: AI Studio → Settings → Secrets. Required secret names: `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `VENICE_API_KEY`, `GAMESKINBO_API_KEY`; optional Cloudflare account analytics names: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID`, and optionally `CLOUDFLARE_ACCOUNT_ID`.
+- Do not allow visitors to type or save API keys in the public website. Only the project owner adds secrets in server settings.
+
+## PRIVACY `/privacy` AND TERMS `/terms`
+
+Keep both pages concise and honest. Explain:
+
+- Chats are stored only in the user's browser by default (unless the owner deliberately adds a different storage system).
+- Chat prompts are sent to the explicitly selected AI provider (OpenRouter, Groq or Venice) to generate responses; mention that provider terms and data handling apply.
+- Optional Cloudflare Analytics reads the owner's Cloudflare-managed domain/account analytics; it is not the visitor speed test.
+- Player UID is sent to Games Kinbo for lookup.
+- Speed test measurements are processed by Cloudflare's speed test package/edge service; link to its current privacy/terms documentation if available.
+- Seller checkout and payments occur on the external seller's website; ArchiverPlaceOxo does not collect payment details.
+- Do not imply legal compliance certification. Provide a statement that users should review provider and seller policies.
+
+## SERVER ENDPOINT CONTRACT
+
+Implement typed, defensive same-origin API endpoints:
+
+- `GET /api/health` → returns configuration booleans for OpenRouter, Groq, Venice, Games Kinbo and optional Cloudflare Analytics; no key values. It must not spend API credits.
+- `GET /api/ai/models?provider=openrouter|groq|venice` → fetch provider model catalogue server-side; validate provider enum; use short cache; sanitize fields passed to browser.
+- `GET /api/cloudflare/analytics?since=...&until=...` → optional owner/admin-only Cloudflare GraphQL Analytics proxy; only fixed, reviewed GraphQL queries are allowed; never accept arbitrary query text from the browser.
+- `POST /api/ai/chat` → validates provider, model, message roles/content, message length, conversation length and request size; server calls correct provider; supports streaming and abort cancellation.
+- `GET /api/gameskinbo/player?uid=...&region=...` → validates and proxies a lookup with server key.
+- Optional protected `GET /api/admin/gameskinbo/usage` → expose quota only after real owner/admin auth; otherwise do not create a public route.
+
+Use a consistent safe error response such as:
+
+```json
+{ "error": { "code": "PROVIDER_UNAVAILABLE", "message": "This service is temporarily unavailable. Please try again." } }
+```
+
+Do not send upstream raw errors, response headers containing secrets, or stack traces to clients.
+
+## SECURITY, PRIVACY, RELIABILITY
+
+- Secrets are server-side only. Required names: `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `VENICE_API_KEY`, `GAMESKINBO_API_KEY`. Optional Cloudflare account analytics uses `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID` and optionally `CLOUDFLARE_ACCOUNT_ID`. The Cloudflare token is not used by the basic speed test.
+- Never use `VITE_` prefixes for secrets. Never put API keys in client JS, HTML, source maps, query strings, logs, localStorage, sessionStorage or visible UI.
+- Never return a secret via health, debug or diagnostics endpoints.
+- Add request body size limit, message size limit, UID validation, enum validation, timeout/AbortController, per-IP throttling and concurrency limits.
+- Protect server from arbitrary URL fetch / SSRF. Do not expose a general-purpose proxy.
+- Restrict CORS to same-origin unless a tested reason requires otherwise.
+- Do not log prompts, player UID lookup history, seller reference personal info or payment data unnecessarily.
+- Use safe output rendering; do not dangerously render untrusted HTML from AI responses. Markdown renderer must sanitize HTML.
+- External URLs in seller config must be HTTPS and allowlisted.
+- Add clear states for loading, empty, success, partial result, missing key, quota exceeded, rate limited, invalid input, provider unavailable and unexpected response.
+- Handle network disconnection, provider non-2xx responses and browser aborts without breaking the whole website.
+- Do not report “working” solely because a key is set; call a small health/readiness endpoint only when appropriate and avoid API credit consumption.
+
+## ACCESSIBILITY AND UX ACCEPTANCE
+
+- All pages have meaningful page titles/headings and their own routes.
+- Sidebar active item tracks URL; browser Back/Forward works.
+- Desktop sidebar and mobile hamburger both work.
+- All icon-only buttons have accessible names.
+- Keyboard navigation and visible focus states work.
+- Buttons show disabled/loading states and cannot be double-submitted accidentally.
+- Forms have labels, validation and useful error text.
+- Avoid popups that block normal use; confirm only external checkout navigation and destructive clear-history actions.
+
+## REQUIRED TEST AND FIX LOOP
+
+Before claiming completion:
+
+1. Run the app and resolve TypeScript/build errors.
+2. Visit every required route directly and through the sidebar, including `/cloudflare-analytics` (which may show a clear owner-setup/disabled state until credentials and real admin access are configured).
+3. Test browser Back/Forward and refresh on deep routes.
+4. Test desktop and mobile layouts.
+5. Test sidebar drawer open/close, Escape key and route navigation.
+6. Test Contact Us opens `https://www.facebook.com/SeroCatzAep/` and Copy Link works.
+7. With API keys absent, verify all pages render and show actionable “not configured” messages without crashing.
+8. With invalid keys, verify safe error messages.
+9. Test OpenRouter, Groq and Venice model catalogues and chat streams when their keys are configured; verify the actual returned provider/model name. Test Groq direct mode and transparent, user-visible fallback rules separately.
+10. Test Stop generation and retry behavior.
+11. Test speed test with actual visitor-browser measurements; prove it works without any Cloudflare account API token; show no fake packet loss. If Cloudflare Analytics is configured, separately test its scoped token, zone/account IDs and read permissions; do not confuse analytics results with a speed test.
+12. Test Games Kinbo invalid UID, quota/rate-limit and missing-data responses.
+13. Test store redirects only to configured HTTPS seller domains and confirm `/thanks` never claims verified payment by default.
+14. Search generated browser bundles/source maps and browser storage for leaked secret names/values; confirm no secrets are shipped to client.
+15. Fix every issue found; do not hide errors with fake data or empty catch blocks.
+
+## OWNER SETUP INSTRUCTIONS TO GENERATE IN README
+
+Write beginner-friendly instructions for:
+
+1. Open Google AI Studio: `https://aistudio.google.com/` and choose Build mode.
+2. Paste this full prompt and let the agent generate the project.
+3. Add secrets in project Settings → Secrets:
+   - `OPENROUTER_API_KEY`
+   - `GROQ_API_KEY`
+   - `VENICE_API_KEY`
+   - `GAMESKINBO_API_KEY`
+   - Optional Cloudflare account analytics only: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID`, and (only for account-level queries) `CLOUDFLARE_ACCOUNT_ID`.
+4. No Cloudflare API key/token is required for the visitor speed test. If AI Studio asks for one specifically for `/speed-test`, tell it to remove that dependency and use `@cloudflare/speedtest`.
+5. Run preview and test every route.
+6. Add seller product URLs only after independently checking them. Keep `enabled: false` until approved.
+7. Test outbound order/return behavior. A manual return may be required if seller has no callback support.
+8. Deploy only after tests. Google Cloud Run or other hosting may incur charges; never describe deployment as guaranteed free.
+9. Keep keys private and rotate them immediately if exposed.
+
+## FINAL BUILD INSTRUCTION
+
+Now build the entire working ArchiverPlaceOxo application according to this specification. Do not answer with only a summary, wireframe, or tutorial. Create the actual multi-page app, backend routes, typed provider integrations, responsive sidebar/hamburger, Contact Us page, seller handoff/return handling, privacy/terms pages and README. Run it, test it, fix errors, and then report exactly what works, what requires secrets, what remains unverified, and any external costs/limits. Do not claim success for integrations that were not actually tested.
+
+
+
+========================================================================================
+SECTION 2 — CODE STARTER AND INTEGRATION EXAMPLES
+========================================================================================
+
+# ArchiverPlaceOxo — Code starter and integration patterns
+
+These examples are reference code for the app that Google AI Studio should generate. They are not a complete deployable application by themselves. The Build agent must adapt route registration and streaming to the generated server framework, type-check everything, and run tests.
+
+## 1. Packages
+
+Install only the packages the generated app needs. Typical packages:
+
+```bash
+npm install react-router-dom lucide-react @cloudflare/speedtest openai zod
+npm install -D typescript @types/node
+```
+
+If the project already uses a supported UI kit, keep it rather than installing a duplicate. The `openai` SDK can call OpenRouter and Venice using their OpenAI-compatible base URLs.
+
+## 2. Server-side secrets
+
+`.env.example` (names only; do not commit actual values):
+
+```dotenv
+OPENROUTER_API_KEY=
+GROQ_API_KEY=
+VENICE_API_KEY=
+GAMESKINBO_API_KEY=
+CLOUDFLARE_API_TOKEN=
+CLOUDFLARE_ZONE_ID=
+CLOUDFLARE_ACCOUNT_ID=
+PUBLIC_SITE_URL=
+```
+
+In Google AI Studio, add real secret values using the project's **Settings → Secrets** interface. Never use `VITE_` or another client-exposed prefix. `CLOUDFLARE_API_TOKEN` is optional and only for the separate owner analytics feature; the Cloudflare browser speed-test library does not need an account API key. `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_ACCOUNT_ID` are identifiers, not secrets, but may be configured as server environment variables.
+
+## 3. Responsive route-based sidebar
+
+Example `src/components/AppShell.tsx`:
+
+```tsx
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  Activity, Bot, CircleUserRound,
+  BarChart3, Home, Menu, MessageSquare, Package, PanelLeftClose,
+  PanelLeftOpen, Settings, ShieldCheck, X,
+} from "lucide-react";
+
+const groups = [
+  {
+    label: "Main",
+    links: [
+      { to: "/", label: "Home", icon: Home, end: true },
+      { to: "/services", label: "Our Services", icon: Package },
+    ],
+  },
+  {
+    label: "AI tools",
+    links: [
+      { to: "/chat", label: "AI Chat", icon: MessageSquare },
+      { to: "/venice", label: "Venice AI", icon: Bot },
+    ],
+  },
+  {
+    label: "Tools",
+    links: [
+      { to: "/speed-test", label: "Speed Test", icon: Activity },
+      { to: "/cloudflare-analytics", label: "Cloudflare Analytics", icon: BarChart3 },
+      { to: "/free-fire", label: "Free Fire Lookup", icon: CircleUserRound },
+    ],
+  },
+  {
+    label: "Other",
+    links: [
+      { to: "/store", label: "Store", icon: Package },
+      { to: "/contact", label: "Contact Us", icon: MessageSquare },
+      { to: "/settings", label: "Settings", icon: Settings },
+    ],
+  },
+];
+
+const FACEBOOK_URL = "https://www.facebook.com/SeroCatzAep/";
+
+export function AppShell() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur lg:hidden">
+        <button
+          type="button"
+          aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen((open) => !open)}
+          className="rounded-lg p-2 hover:bg-muted focus-visible:outline focus-visible:outline-2"
+        >
+          {mobileOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
+        <span className="font-semibold tracking-tight">ArchiverPlaceOxo</span>
+      </header>
+
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation overlay"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+        />
+      )}
+
+      <aside
+        aria-label="Main navigation"
+        className={`fixed inset-y-0 left-0 z-40 flex w-[min(84vw,280px)] flex-col border-r bg-background transition-transform lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        } ${collapsed ? "lg:w-[76px]" : "lg:w-[260px]"}`}
+      >
+        <div className="flex h-16 items-center justify-between border-b px-4">
+          <span className={`font-bold tracking-tight ${collapsed ? "lg:hidden" : ""}`}>ArchiverPlaceOxo</span>
+          <button
+            type="button"
+            onClick={() => setCollapsed((value) => !value)}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="hidden rounded-lg p-2 hover:bg-muted lg:inline-flex"
+          >
+            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-5 overflow-y-auto p-3">
+          {groups.map((group) => (
+            <section key={group.label} aria-label={group.label}>
+              {(!collapsed || mobileOpen) && (
+                <h2 className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {group.label}
+                </h2>
+              )}
+              <div className="space-y-1">
+                {group.links.map(({ to, label, icon: Icon, end }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={end}
+                    title={collapsed ? label : undefined}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 ${
+                        isActive
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      }`
+                    }
+                  >
+                    <Icon size={19} aria-hidden="true" />
+                    <span className={collapsed ? "lg:hidden" : ""}>{label}</span>
+                  </NavLink>
+                ))}
+              </div>
+            </section>
+          ))}
+        </nav>
+
+        <div className="border-t p-3">
+          <p className={`px-3 pb-2 text-xs text-muted-foreground ${collapsed ? "lg:hidden" : ""}`}>Need help?</p>
+          <a
+            href={FACEBOOK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Contact on Facebook"
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <MessageSquare size={19} aria-hidden="true" />
+            <span className={collapsed ? "lg:hidden" : ""}>Contact on Facebook</span>
+          </a>
+          <div className="mt-2 flex items-center gap-2 px-3 text-xs text-muted-foreground">
+            <ShieldCheck size={14} />
+            <span className={collapsed ? "lg:hidden" : ""}>ArchiverPlaceOxo</span>
+          </div>
+        </div>
+      </aside>
+
+      <main className={`min-h-screen pt-0 transition-[margin] lg:pt-0 ${collapsed ? "lg:ml-[76px]" : "lg:ml-[260px]"}`}>
+        <div className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  );
+}
+```
+
+Use `AppShell` as a parent route with child routes. Keep navigation state accessible and test the drawer on a real small screen.
+
+## 4. Router configuration example
+
+```tsx
+import { createBrowserRouter } from "react-router-dom";
+import { AppShell } from "./components/AppShell";
+import HomePage from "./pages/HomePage";
+import ServicesPage from "./pages/ServicesPage";
+import ChatPage from "./pages/ChatPage";
+import VenicePage from "./pages/VenicePage";
+import SpeedTestPage from "./pages/SpeedTestPage";
+import CloudflareAnalyticsPage from "./pages/CloudflareAnalyticsPage";
+import FreeFirePage from "./pages/FreeFirePage";
+import StorePage from "./pages/StorePage";
+import ContactPage from "./pages/ContactPage";
+import SettingsPage from "./pages/SettingsPage";
+import ThanksPage from "./pages/ThanksPage";
+import PrivacyPage from "./pages/PrivacyPage";
+import TermsPage from "./pages/TermsPage";
+import NotFoundPage from "./pages/NotFoundPage";
+
+export const router = createBrowserRouter([
+  {
+    element: <AppShell />,
+    children: [
+      { path: "/", element: <HomePage /> },
+      { path: "/services", element: <ServicesPage /> },
+      { path: "/chat", element: <ChatPage /> },
+      { path: "/venice", element: <VenicePage /> },
+      { path: "/speed-test", element: <SpeedTestPage /> },
+      { path: "/cloudflare-analytics", element: <CloudflareAnalyticsPage /> },
+      { path: "/free-fire", element: <FreeFirePage /> },
+      { path: "/store", element: <StorePage /> },
+      { path: "/contact", element: <ContactPage /> },
+      { path: "/settings", element: <SettingsPage /> },
+      { path: "/privacy", element: <PrivacyPage /> },
+      { path: "/terms", element: <TermsPage /> },
+    ],
+  },
+  { path: "/thanks", element: <ThanksPage /> },
+  { path: "*", element: <NotFoundPage /> },
+]);
+```
+
+Configure the hosting environment to serve the SPA entry point for deep links such as `/contact` and `/free-fire`.
+
+## 5. Contact page — exact Facebook link
+
+```tsx
+import { ExternalLink, Copy, MessageCircle } from "lucide-react";
+
+const FACEBOOK_URL = "https://www.facebook.com/SeroCatzAep/";
+
+export default function ContactPage() {
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(FACEBOOK_URL);
+      // Replace with the app's toast system.
+      window.alert("Facebook page link copied.");
+    } catch {
+      window.alert("Could not copy automatically. Please copy the link shown on this page.");
+    }
+  }
+
+  return (
+    <section className="mx-auto max-w-2xl space-y-6">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-semibold tracking-tight">Contact Us</h1>
+        <p className="text-muted-foreground">You can message us anytime.</p>
+      </header>
+      <div className="rounded-2xl border p-5 sm:p-7">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
+          <MessageCircle aria-hidden="true" />
+        </div>
+        <h2 className="text-lg font-semibold">Facebook</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Send us a message through our Facebook page.
+        </p>
+        <a
+          href={FACEBOOK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"
+        >
+          Contact us on Facebook <ExternalLink size={16} />
+        </a>
+        <p className="mt-4 break-all text-sm text-muted-foreground">{FACEBOOK_URL}</p>
+        <button type="button" onClick={copyLink} className="mt-3 inline-flex items-center gap-2 text-sm underline underline-offset-4">
+          <Copy size={15} /> Copy Facebook link
+        </button>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        Our contact page is available 24/7. Human response time depends on availability.
+      </p>
+    </section>
+  );
+}
+```
+
+In production, replace `window.alert` with the app's toast component. Clipboard API requires a secure context in most browsers.
+
+## 6. Server-only AI client setup
+
+Example `server/aiProviders.ts`:
+
+```ts
+import OpenAI from "openai";
+
+export type AIProvider = "openrouter" | "groq" | "venice";
+
+function getRequiredSecret(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not configured on the server.`);
+  return value;
+}
+
+export function createAIClient(provider: AIProvider): OpenAI {
+  if (provider === "openrouter") {
+    const headers: Record<string, string> = { "X-Title": "ArchiverPlaceOxo" };
+    const siteUrl = process.env.PUBLIC_SITE_URL;
+    if (siteUrl && siteUrl.startsWith("https://")) headers["HTTP-Referer"] = siteUrl;
+    return new OpenAI({ apiKey: getRequiredSecret("OPENROUTER_API_KEY"), baseURL: "https://openrouter.ai/api/v1", defaultHeaders: headers, timeout: 45_000, maxRetries: 0 });
+  }
+
+  if (provider === "groq") {
+    return new OpenAI({ apiKey: getRequiredSecret("GROQ_API_KEY"), baseURL: "https://api.groq.com/openai/v1", timeout: 45_000, maxRetries: 0 });
+  }
+
+  return new OpenAI({ apiKey: getRequiredSecret("VENICE_API_KEY"), baseURL: "https://api.venice.ai/api/v1", timeout: 45_000, maxRetries: 0 });
+}
+```
+
+For OpenRouter Auto use model ID `openrouter/auto`; for coding-specific routing, `openrouter/auto-code` may be offered when supported. Auto routing does not mean the request is free: the routed model's usage price applies. Manual model IDs must come from the live OpenRouter catalogue.
+
+## 7. Dynamic model catalogue request
+
+```ts
+const MODEL_URLS = {
+  openrouter: "https://openrouter.ai/api/v1/models",
+  groq: "https://api.groq.com/openai/v1/models",
+  venice: "https://api.venice.ai/api/v1/models?type=text",
+} as const;
+
+export async function getProviderModels(provider: keyof typeof MODEL_URLS) {
+  const envName = { openrouter: "OPENROUTER_API_KEY", groq: "GROQ_API_KEY", venice: "VENICE_API_KEY" }[provider];
+  const key = process.env[envName];
+  if (!key) throw new Error("Provider key is not configured.");
+
+  const response = await fetch(MODEL_URLS[provider], {
+    headers: { Authorization: `Bearer ${key}` },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`Model catalogue failed (${response.status}).`);
+  const body: unknown = await response.json();
+  if (!body || typeof body !== "object" || !Array.isArray((body as { data?: unknown }).data)) {
+    throw new Error("Provider returned an unexpected model catalogue.");
+  }
+  return (body as { data: unknown[] }).data;
+}
+```
+
+Sanitize catalogue fields before sending to the browser. Do not return credentials, request headers or raw provider metadata the UI does not need.
+
+## 8. Games Kinbo server-side proxy
+
+Official documented base: `https://api.gameskinbo.com`.
+
+```ts
+const SUPPORTED_REGIONS = new Set([
+  "BD", "IND", "BR", "US", "SAC", "NA", "TH", "ID", "SG", "PK",
+]);
+
+export async function lookupFreeFirePlayer(uidValue: string, regionValue = "BD") {
+  const uid = uidValue.trim();
+  const region = regionValue.trim().toUpperCase();
+  if (!/^\d{5,20}$/.test(uid)) throw new Error("Enter a valid numeric Free Fire UID.");
+  if (!SUPPORTED_REGIONS.has(region)) throw new Error("Choose a supported region.");
+
+  const apiKey = process.env.GAMESKINBO_API_KEY;
+  if (!apiKey) throw new Error("Games Kinbo is not configured on the server.");
+
+  const url = new URL("https://api.gameskinbo.com/ff-info/get");
+  url.searchParams.set("uid", uid);
+  url.searchParams.set("region", region);
+
+  const response = await fetch(url, {
+    headers: { "x-api-key": apiKey },
+    signal: AbortSignal.timeout(15_000),
+  });
+
+  if (response.status === 401) throw new Error("The Games Kinbo API key was rejected.");
+  if (response.status === 402) throw new Error("The UID was invalid or the provider could not complete this lookup.");
+  if (response.status === 429) throw new Error("Games Kinbo rate limit or monthly quota reached.");
+  if (!response.ok) throw new Error(`Games Kinbo request failed (${response.status}).`);
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) throw new Error("Games Kinbo returned an unexpected response.");
+  return await response.json();
+}
+```
+
+The response is not guaranteed to include every field. The frontend must map fields only after examining the actual returned JSON. Quota/usage belongs in a protected owner-only diagnostics route, never in a public endpoint.
+
+## 9. Cloudflare browser speed-test hook
+
+The library is browser-side and targets Cloudflare's edge. No Cloudflare account API key is required for this basic test.
+
+```tsx
+import { useEffect, useRef, useState } from "react";
+import SpeedTest from "@cloudflare/speedtest";
+
+type Metrics = {
+  downloadMbps: number | null;
+  uploadMbps: number | null;
+  latencyMs: number | null;
+  jitterMs: number | null;
+  downloadLoadedLatencyMs: number | null;
+  uploadLoadedLatencyMs: number | null;
+  durationMs: number | null;
+};
+
+const emptyMetrics: Metrics = {
+  downloadMbps: null,
+  uploadMbps: null,
+  latencyMs: null,
+  jitterMs: null,
+  downloadLoadedLatencyMs: null,
+  uploadLoadedLatencyMs: null,
+  durationMs: null,
+};
+
+function safeNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+export function useCloudflareSpeedTest() {
+  const engine = useRef<SpeedTest | null>(null);
+  const [status, setStatus] = useState<"idle" | "running" | "complete" | "error">("idle");
+  const [metrics, setMetrics] = useState<Metrics>(emptyMetrics);
+  const [warning, setWarning] = useState<string | null>(null);
+
+  function start() {
+    engine.current?.pause();
+    setMetrics(emptyMetrics);
+    setWarning(null);
+    setStatus("running");
+
+    const test = new SpeedTest({ autoStart: false });
+    engine.current = test;
+    test.onError = (message: string, httpStatus?: number) => {
+      setWarning(httpStatus ? `${message} (HTTP ${httpStatus})` : message);
+      // Cloudflare notes that many individual measurement errors do not stop the full test.
+    };
+    test.onFinish = (result) => {
+      setMetrics({
+        downloadMbps: safeNumber(result.getDownloadBandwidth() / 1_000_000),
+        uploadMbps: safeNumber(result.getUploadBandwidth() / 1_000_000),
+        latencyMs: safeNumber(result.getUnloadedLatency()),
+        jitterMs: safeNumber(result.getUnloadedJitter()),
+        downloadLoadedLatencyMs: safeNumber(result.getDownLoadedLatency()),
+        uploadLoadedLatencyMs: safeNumber(result.getUpLoadedLatency()),
+        durationMs: safeNumber(result.getTotalDurationMs()),
+      });
+      setStatus("complete");
+    };
+    test.play();
+  }
+
+  function stop() {
+    engine.current?.pause();
+    setStatus("idle");
+  }
+
+  useEffect(() => () => engine.current?.pause(), []);
+  return { status, metrics, warning, start, stop };
+}
+```
+
+Important: check installed package types and actual result methods when implementing. Display null values as “Not available”; do not coerce `null` to `0`. Loaded latency metrics require their respective measurements. Packet loss requires a separate configured TURN server and must otherwise display “Not configured”.
+
+## 10. Store handoff without taking payment
+
+A seller item must be owner-configured with an exact HTTPS URL. Do not accept arbitrary visitor-submitted URLs.
+
+```ts
+type PurchaseIntent = {
+  reference: string;
+  sellerId: string;
+  productId: string;
+  packageId: string;
+  createdAt: string;
+};
+
+const STORAGE_KEY = "apoxo_purchase_intent";
+
+export function prepareExternalHandoff(
+  intent: PurchaseIntent,
+  sellerProductUrl: string,
+  allowedHosts: string[],
+) {
+  const url = new URL(sellerProductUrl);
+  if (url.protocol !== "https:") throw new Error("Seller link must use HTTPS.");
+  if (!allowedHosts.includes(url.hostname)) throw new Error("Seller domain is not approved.");
+
+  // This records navigation intent only. It proves no payment.
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(intent));
+  window.location.assign(url.toString());
+}
+
+export function readPurchaseIntent(): PurchaseIntent | null {
+  const raw = sessionStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as PurchaseIntent;
+    if (!parsed.reference || !parsed.sellerId || !parsed.productId || !parsed.packageId) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+```
+
+On `/thanks`, show “Thank you for visiting ArchiverPlaceOxo. Your return does not verify payment. Please check your order directly with the seller.” Only display “Payment verified” after a signed, server-verified seller callback is implemented and tested.
+
+## 11. Health route — never return secret data
+
+```ts
+export function getPublicHealth() {
+  return {
+    openrouterConfigured: Boolean(process.env.OPENROUTER_API_KEY),
+    groqConfigured: Boolean(process.env.GROQ_API_KEY),
+    veniceConfigured: Boolean(process.env.VENICE_API_KEY),
+    gamesKinboConfigured: Boolean(process.env.GAMESKINBO_API_KEY),
+    cloudflareAnalyticsConfigured: Boolean(process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ZONE_ID),
+  };
+}
+```
+
+This is configuration presence only, not a promise that a provider is online, funded or healthy. Do not expose any secret value, even a masked prefix.
+
+## 12. Manual seller review checklist
+
+Before enabling a listing, the site owner should check the exact seller product page, current price, payment options, legal business/contact details, payment recipient name, refund terms, fulfilment conditions, delivery claims, order-tracking support and any official return/callback capability. Record review date. Keep the listing disabled if any of these remain unclear. A public product listing alone is not evidence that the seller is safe or officially endorsed by a game publisher.
+
+
+
+========================================================================================
+SECTION 3 — PROVIDER AND SELLER RESEARCH
+========================================================================================
+
+# ArchiverPlaceOxo — Provider and Seller Research
+
+Research checked on **23 November 2026**. External pages, prices, models, quotas and seller terms can change. Recheck them before launch.
+
+## 1. Google AI Studio
+
+Official Build mode documentation: https://ai.google.dev/gemini-api/docs/aistudio-build-mode
+
+The official documentation describes full-stack web apps with a React frontend and Node.js server runtime, npm packages, server-side Secrets, and Cloud Run deployment. Deployment may incur Google Cloud charges. App sharing and API calls may count toward provider usage limits. See the linked documentation before launch.
+
+## 2. OpenRouter — primary AI service
+
+API documentation/home: https://openrouter.ai/docs
+
+Keys: https://openrouter.ai/settings/keys
+
+Relevant API endpoints:
+
+- `GET https://openrouter.ai/api/v1/models`
+- `POST https://openrouter.ai/api/v1/chat/completions`
+
+Auto model router:
+
+- General automatic routing: `openrouter/auto`
+- Coding-focused routing: `openrouter/auto-code` (offer only if available/appropriate for the app)
+
+The live OpenRouter Auto documentation describes its router as automatically selecting models using task signals, model quality, cost and provider availability. Its own router does not mean the model response is free: the routed model's usage price applies. The API response reports the actual model. Use a live model catalogue for manual selection rather than hardcoding a static model list.
+
+Sources:
+
+- https://openrouter.ai/openrouter/auto
+- https://openrouter.ai/blog/auto-and-auto-code-routers/
+- https://openrouter.ai/docs
+
+## 3. Groq — additional direct AI provider
+
+API key console: https://console.groq.com/keys
+
+Official API reference: https://console.groq.com/docs/api-reference
+
+Official model list: https://console.groq.com/docs/models
+
+Base URL: `https://api.groq.com/openai/v1`
+
+Relevant endpoints: `GET /models` and `POST /chat/completions`. Groq documents an OpenAI-compatible Chat Completions endpoint. Model availability, feature support, pricing and rate limits change; fetch the current model catalogue from the server and do not hardcode IDs or promise unlimited/free use. Keep `GROQ_API_KEY` server-side. Groq is a direct provider option in the main chat; OpenRouter remains the official general Auto router.
+
+Sources: https://console.groq.com/docs/quickstart, https://console.groq.com/docs/api-reference, https://console.groq.com/docs/models
+
+## 4. Venice AI — separate assistant
+
+API key management: https://venice.ai/settings/api
+
+API overview: https://venice.ai/venice-api
+
+API documentation: https://docs.venice.ai/guides/overview
+
+Base URL: `https://api.venice.ai/api/v1`
+
+Venice advertises an OpenAI-compatible API for supported features. Its current API surface includes text/chat and several other media capabilities; the first ArchiverPlaceOxo version should implement chat only unless image/audio/video is separately requested and tested. Load text models from Venice's current models endpoint and do not hardcode a stale model ID.
+
+The Venice site currently advertises a free tier, but also lists pay-as-you-go and paid plans. Free use is subject to current availability/limits and must not be represented as unlimited. Show model-specific or usage pricing only when verified from the provider.
+
+Sources:
+
+- https://venice.ai/venice-api
+- https://docs.venice.ai/guides/overview
+- https://docs.venice.ai/api-reference/endpoint/chat/completions
+
+## 5. Cloudflare Speed Test
+
+Official repository: https://github.com/cloudflare/speedtest
+
+Package: https://www.npmjs.com/package/@cloudflare/speedtest
+
+Install:
+
+```bash
+npm install @cloudflare/speedtest
+```
+
+The library measures network quality using Cloudflare's edge network and browser timing. Its result object provides actual metrics including download/upload bandwidth, unloaded latency/jitter, loaded latency/jitter when enabled, detailed points, total duration and packet loss only when configured.
+
+**No Cloudflare account API key is needed for the ordinary client speed test.** A Cloudflare account token is not a substitute speed-test engine.
+
+Packet loss is optional and requires a real TURN server configuration and credentials. Do not show 0% when packet loss was not measured. The repository also notes that measurements are collected by Cloudflare to calculate aggregated insights.
+
+Source: https://github.com/cloudflare/speedtest
+
+### Separate Cloudflare account analytics (optional)
+
+If the owner wants analytics about their own Cloudflare-managed domain, use the Cloudflare GraphQL Analytics API: `https://api.cloudflare.com/client/v4/graphql`. Use an API Token with least privilege, typically Zone → Analytics → Read for a selected zone. Cloudflare's current permission reference documents zone-level `Analytics Read`; the token must have access to the selected zone. The optional page needs a real `CLOUDFLARE_ZONE_ID`, and account-level queries may additionally need an account ID and Account Analytics Read. A site running only on a temporary AI Studio preview URL will not automatically have Cloudflare zone analytics. Never use a Global API Key.
+
+Sources: https://developers.cloudflare.com/analytics/graphql-api/ , https://developers.cloudflare.com/fundamentals/api/reference/permissions/
+
+## 6. Games Kinbo — Free Fire player information
+
+Official API site: https://api.gameskinbo.com/
+
+Documentation: https://api.gameskinbo.com/documentation
+
+Base URL: `https://api.gameskinbo.com`
+
+Documented player endpoint:
+
+```http
+GET /ff-info/get?uid=PLAYER_UID&region=BD
+x-api-key: YOUR_GAMESKINBO_API_KEY
+```
+
+The region is optional; documentation lists BD, IND, BR, US, SAC, NA, TH, ID, SG and PK. The documented response contains nested account information and profile/rank fields; it also describes guild information and further data. The UI must map actual JSON fields defensively because every field will not exist for every player.
+
+Documented usage endpoint:
+
+```http
+GET /api/usage
+x-api-key: YOUR_GAMESKINBO_API_KEY
+```
+
+The current documentation reports free plan limits of 50 calls/month and 5 requests/minute, Basic at 3,000 calls/month and 30 requests/minute, and Pro at 10,000 calls/month with no per-minute limit. Treat the live provider dashboard/docs as authoritative if values change. Do not expose the owner's usage endpoint publicly; keep it behind owner/admin access.
+
+Games Kinbo documents a Free Fire player information lookup API. It does not document a Guild Glory Bot order endpoint or delivery integration. Do not represent it as a bot seller.
+
+Source: https://api.gameskinbo.com/documentation
+
+## 7. External Guild Glory Bot seller candidates
+
+These are live product pages found during research. They are **not independently certified, endorsed, or verified**. A public product page is not proof of secure payment, reliable fulfilment, refund handling, authorization by Garena, or acceptable customer support. Do not enable these in ArchiverPlaceOxo until the owner completes manual checks.
+
+| Seller | Product page | Visible details during research | Important qualification |
+|---|---|---|---|
+| AKRTopUp | https://akrtopup.com/product/guild-glory-bot | Listed standard and VIP packages. The indexed product content says normal bot delivery can yield variable Glory and does not guarantee a fixed amount. | Search result and accessible page content were not sufficient to independently establish delivery reliability or merchant identity. Owner verification required. |
+| FF TopUp House | https://fftopuphouse.com/product/guild-glory-bot | Listed several bot package sizes and asks for guild UID and a WhatsApp number. | Product page says order at the user's own risk. Do not present this as guaranteed. |
+| RDS TopUp Shop | https://rdstopupshop.com/topup/ff-guild-glory-bot | Listed several package sizes, Guild ID, wallet/instant-pay options and instructions. Its page says manual delivery and estimates completion time. | Manual delivery is not instant delivery. It asks for game guild setup changes; users should assess risk. Merchant verification required. |
+
+Sources reviewed:
+
+- AKRTopUp product listing: https://akrtopup.com/product/guild-glory-bot
+- FF TopUp House product listing: https://fftopuphouse.com/product/guild-glory-bot
+- RDS TopUp Shop product listing: https://rdstopupshop.com/topup/ff-guild-glory-bot
+
+I did not find evidence that these sellers accept every payment method or that they all support automatic return to a third-party referring site. Only display current payment methods after checking the actual checkout page. Never claim “accepts every payment.”
+
+## 8. Garena / Free Fire guild and game security context
+
+Garena's guild FAQ says guild Glory can be accumulated through game activity and diamond top-ups, with conditions and caps. This is official game information, not an endorsement of third-party Glory Bot services.
+
+Garena's Game Security FAQ defines cheating to include unauthorized third-party programs not released by Garena, modified clients and tools that defeat protections. It says unauthorized tools can lead to bans. The policy text does not specifically identify the sellers listed above; do not claim it does. Customers should review Garena's current rules and accept the risks before using third-party services.
+
+Sources:
+
+- Guild FAQ: https://support-freefiresg.garena.com/bd/articles/bd_guilds_faq
+- Free Fire Game Security FAQ: https://ffsupport.garena.com/hc/en-us/articles/4412920960922-Free-Fire-Game-Security-FAQ
+- Garena Anti-Hack FAQ: https://ffsupport.garena.com/hc/en-us/articles/4412913831194-Anti-Hack-FAQ
+
+## 9. External checkout and return behaviour
+
+Required business process:
+
+**ArchiverPlaceOxo selection → seller site payment and fulfilment → ArchiverPlaceOxo thanks/return page.**
+
+A third-party site cannot be forced to redirect customers back to ArchiverPlaceOxo. An automatic return requires support from the seller (a configured return URL, affiliate/partner feature or documented API). Do not assume an ordinary product link will carry a callback parameter. Otherwise provide a manual return button and let the customer navigate back.
+
+A browser return is not payment evidence. The `/thanks` page must not say “Payment successful” unless the seller sends an authenticated, signed callback/webhook and the ArchiverPlaceOxo server verifies it against the seller's official API/documentation. If the seller has no such interface, display a neutral thank-you and say payment status is unverified.
+
+## 10. Free vs paid — honest cost model
+
+Potentially free to start:
+
+- Google AI Studio Build mode to generate and preview the app, subject to current quotas and access.
+- Cloudflare speed-test JavaScript library; no account key for basic testing.
+- Games Kinbo free API tier with a very small monthly quota, subject to change.
+- Venice free tier as currently advertised, subject to current limits and model availability.
+- OpenRouter can have free model offerings, but not every model or Auto-routed answer is free.
+
+Potential/actual costs:
+
+- OpenRouter paid model usage, including the model selected by Auto Router.
+- Venice paid model usage/paid plans when the free tier is exhausted or unavailable.
+- Games Kinbo over-quota/paid plans.
+- Cloud hosting/deployment (including Cloud Run) depending on usage.
+- Custom domain, database, email or TURN server if later added.
+
+It is not possible to promise unlimited production service, no provider errors or lifetime-zero cost. Build free-first, display real quota/configuration states, set model cost guardrails, and avoid unnecessary API calls.
+
+
+
+========================================================================================
+SECTION 4 — OWNER SETUP CHECKLIST
+========================================================================================
+
+# ArchiverPlaceOxo — Owner Setup Checklist
+
+Use this checklist after you paste the master prompt into Google AI Studio.
+
+## A. Open the builder
+
+- [ ] Open https://aistudio.google.com/
+- [ ] Choose Build / Build mode.
+- [ ] Start a web application.
+- [ ] Paste the entire contents of `GOOGLE_AI_STUDIO_MASTER_PROMPT.md`.
+- [ ] Ask the builder to create the actual app files, start the preview and fix compile/runtime errors.
+- [ ] Confirm the sidebar opens and every item goes to a distinct route.
+
+## B. Create provider API keys
+
+Open the official provider accounts and create your own API keys:
+
+| Provider | Account / key page | Secret name in AI Studio |
+|---|---|---|
+| OpenRouter | https://openrouter.ai/settings/keys | `OPENROUTER_API_KEY` |
+| Groq | https://console.groq.com/keys | `GROQ_API_KEY` |
+| Venice AI | https://venice.ai/settings/api | `VENICE_API_KEY` |
+| Games Kinbo | https://api.gameskinbo.com/ | `GAMESKINBO_API_KEY` |
+| Cloudflare (optional analytics only) | https://dash.cloudflare.com/profile/api-tokens | `CLOUDFLARE_API_TOKEN` |
+
+For Games Kinbo, sign in to its official site and create/copy an API key from its account dashboard. Review your current plan and quota.
+
+## C. Add secrets safely
+
+- [ ] In the AI Studio project, open Settings → Secrets.
+- [ ] Add `OPENROUTER_API_KEY` and paste your private key value.
+- [ ] Add `GROQ_API_KEY` and paste your private key value.
+- [ ] Add `VENICE_API_KEY` and paste your private key value.
+- [ ] Add `GAMESKINBO_API_KEY` and paste your private key value.
+- [ ] Optionally add `CLOUDFLARE_API_TOKEN` only if you want the separate Cloudflare Analytics page; also configure `CLOUDFLARE_ZONE_ID` and optionally `CLOUDFLARE_ACCOUNT_ID`. Use an API Token, not a Global API Key.
+- [ ] Optionally add `PUBLIC_SITE_URL` after you have a real HTTPS URL.
+- [ ] Save changes and restart/reload preview if required.
+
+Never paste real API keys into the master prompt or chat messages. Never place them in frontend source code, browser storage, screenshots or a public Git repository. If you accidentally expose a key, revoke/rotate it in that provider's dashboard.
+
+## D. Cloudflare speed test
+
+- [ ] Install/use `@cloudflare/speedtest` as specified in the prompt.
+- [ ] Do not enter a Cloudflare account API token for the basic speed test; it is not needed. If the AI Studio agent asks for a token to run `/speed-test`, correct the implementation.
+- [ ] If the separate Cloudflare Analytics page is enabled, confirm the token has least-privilege Analytics Read permission and the configured Zone ID is correct.
+- [ ] Run an actual test and confirm download, upload and latency are measured.
+- [ ] Confirm missing measurements display as unavailable rather than fake zeroes.
+- [ ] Keep packet loss as “Not configured” unless a real TURN server and credentials are configured and tested.
+- [ ] Show a short privacy notice that Cloudflare collects measurement results for aggregated insights.
+
+## E. Games Kinbo
+
+- [ ] Verify your API key works in its official documentation/dashboard.
+- [ ] Test one valid UID that you are allowed to look up.
+- [ ] Test an invalid UID.
+- [ ] Test an unsupported region.
+- [ ] Test what happens when the monthly quota/rate limit is reached.
+- [ ] Check the UI displays only fields returned by the API.
+- [ ] Confirm the website does not show Games Kinbo usage publicly.
+
+Games Kinbo's documentation currently lists a free plan of 50 requests per month and 5 requests per minute. Confirm the current dashboard because plans/limits can change.
+
+## F. AI chat providers
+
+- [ ] Confirm OpenRouter model list loads dynamically.
+- [ ] Confirm Groq model list loads dynamically from its official `/models` endpoint and direct chat completions work.
+- [ ] Confirm OpenRouter Auto uses `openrouter/auto` rather than a made-up router.
+- [ ] If enabled, confirm `openrouter/auto-code` is selectable only when supported.
+- [ ] Confirm the app reports the model that actually generated the response.
+- [ ] Confirm manual model selection uses current available models.
+- [ ] Confirm Venice uses its own key, endpoint and separate conversation history.
+- [ ] Confirm Smart Auto visibly identifies whether OpenRouter or Groq handled the request; any fallback is announced and actual model metadata is shown.
+- [ ] Test streaming, stop, retry, copy and new chat.
+- [ ] Test missing key, invalid key, quota exhausted, timeout and provider outage states.
+- [ ] Set reasonable spend/usage limits in provider dashboards where supported.
+
+## G. Contact Us / sidebar
+
+- [ ] Confirm desktop sidebar is visible and has Home, Our Services, AI Chat, Venice AI, Speed Test, Free Fire Lookup, Store, Contact Us and Settings.
+- [ ] Confirm each item opens its own URL/page.
+- [ ] Confirm on mobile the hamburger opens the sidebar drawer.
+- [ ] Confirm the drawer closes when a route is selected, the Escape key is pressed or the overlay is tapped.
+- [ ] Confirm Contact Us opens the exact page: https://www.facebook.com/SeroCatzAep/
+- [ ] Confirm the Copy Link button works.
+- [ ] Confirm the copy says “Message us anytime” but does not promise instant human replies.
+
+## H. Seller pages / external payment handoff
+
+Candidate listing pages found during research (all need your own verification):
+
+- AKRTopUp: https://akrtopup.com/product/guild-glory-bot
+- FF TopUp House: https://fftopuphouse.com/product/guild-glory-bot
+- RDS TopUp Shop: https://rdstopupshop.com/topup/ff-guild-glory-bot
+
+Before enabling any listing:
+
+- [ ] Open the product page directly and ensure it is still live.
+- [ ] Confirm seller identity and payment recipient name.
+- [ ] Check exact package details and price.
+- [ ] Verify payment methods visible in the current checkout.
+- [ ] Check refund/cancellation/dispute terms.
+- [ ] Check delivery conditions, fulfilment time and support contact.
+- [ ] Check if seller officially supports a return URL or partner callback.
+- [ ] Save an exact HTTPS product URL in the seller configuration.
+- [ ] Enter an owner review date and the actual verification status.
+- [ ] Keep listing `enabled: false` until the checks are completed.
+
+The seller pages are not certified by this project. Some pages make variable-delivery or “at your own risk” statements. Never say a seller accepts every payment or guarantees delivery unless the current seller documentation supports that statement.
+
+The website's job is only:
+
+**ArchiverPlaceOxo → external seller checkout → ArchiverPlaceOxo thanks page.**
+
+Do not add a payment form or collect money. The seller must independently support automatic redirection to ArchiverPlaceOxo. Otherwise, the buyer returns manually. A visit to `/thanks` does not prove the order was paid.
+
+## I. Final testing before public release
+
+- [ ] Visit `/`, `/services`, `/chat`, `/venice`, `/speed-test`, `/cloudflare-analytics`, `/free-fire`, `/store`, `/contact`, `/settings`, `/privacy`, `/terms` and `/thanks` directly.
+- [ ] Refresh each deep route; make sure it does not 404.
+- [ ] Test browser Back and Forward.
+- [ ] Test 320px-wide mobile, tablet and desktop.
+- [ ] Test light and dark mode.
+- [ ] Search browser DevTools Network/Source/Storage for leaked API keys. None should appear.
+- [ ] Confirm user-facing errors do not reveal provider stack traces or secret data.
+- [ ] Confirm payment status is always “unverified” unless there is a verified server-side callback.
+- [ ] Check the live deployment's cost, free quota and billing alerts.
+
+## J. Know what “free” means
+
+You can build and prototype at no cost if your accounts and quotas permit. Unlimited production traffic, all paid AI models, all Games Kinbo requests, custom domains, and hosting are not guaranteed to be free. Do not launch a public service without checking current prices and usage caps.
+
+
+
+========================================================================================
+SECTION 5 — SECOND-PASS BUILD FIX AND AUDIT PROMPT
+========================================================================================
+
+# Google AI Studio — second-pass build repair and audit prompt
+
+Paste this into the existing ArchiverPlaceOxo project **after** the first build. This is a second-pass prompt, not a replacement for the master prompt.
+
+---
+
+Audit the entire existing ArchiverPlaceOxo project and implement any missing requirements. Do not redesign or remove working features unnecessarily.
+
+1. Run the application and inspect the actual generated files. Fix every TypeScript, dependency, compile, lint, runtime, route-loading and browser-console error you can reproduce.
+2. Verify that `/`, `/services`, `/chat`, `/venice`, `/speed-test`, `/cloudflare-analytics`, `/free-fire`, `/store`, `/contact`, `/settings`, `/privacy`, `/terms` and `/thanks` each load as distinct pages, including on direct URL refresh and browser Back/Forward.
+3. Verify the desktop left sidebar, collapsed sidebar and mobile hamburger drawer. Each item must navigate to its own route. The drawer must close after route navigation, Escape and overlay click. Ensure mobile labels remain visible even if the desktop sidebar was collapsed before resizing.
+4. Verify that Contact Us and the sidebar Facebook link open exactly `https://www.facebook.com/SeroCatzAep/` in a safe new tab. Verify the copy-link button. Never invent contact methods or guarantee an instant human response.
+5. Verify all secrets are read only on the server: `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `VENICE_API_KEY`, `GAMESKINBO_API_KEY`, and optional `CLOUDFLARE_API_TOKEN`. Search browser bundles, source maps, requests, local/session storage and logs for leaked secrets. Fix any leak.
+6. Verify OpenRouter live model discovery and `openrouter/auto`. Verify the actual model used is shown. Verify Groq direct model discovery and direct chat completion via the Groq base URL; ensure Smart Auto and fallback are transparent. Manual model IDs must be from the current catalogue. Do not label paid routed models as free.
+7. Verify Venice is separate from OpenRouter, uses its own secret and live model catalogue, and never silently forwards chats to another provider.
+8. Verify Cloudflare speed test is real and works with NO Cloudflare dashboard token. Check metrics and units. Do not display packet loss unless a real TURN configuration is present and measurement succeeds. If optional Cloudflare Analytics is enabled, separately verify the scoped API token, Zone ID, read permissions and owner-only access.
+9. Verify Games Kinbo lookup goes through the backend, validates UID and region, handles missing fields safely, and does not expose private usage quotas to public visitors.
+10. Verify Store redirects only to exact owner-approved HTTPS seller URLs. No internal payment form may exist. No arbitrary visitor URL may be opened. A return to `/thanks` must be marked payment-unverified unless a real seller callback was authenticated and tested.
+11. Verify missing keys, invalid keys, quota errors, 429 rate limit, provider timeout, offline network, malformed responses and missing data render useful errors and never crash the rest of the site.
+12. Verify no fake example records, prices, online badges, seller verification badges, ratings or uptime claims appear as real data.
+13. Test at narrow phone width, tablet and desktop. Fix overflow, inaccessible focus, unlabeled buttons and any control that does nothing.
+14. Provide a final test report that separates: (a) features tested successfully, (b) features requiring the owner's API keys, (c) unverified seller items, (d) optional features not configured, and (e) possible external charges.
+
+Do not say a test passed if it was not run. Do not hide a failure with mock data. Make the code changes now, rerun checks, and summarize only the verified result.
+
+
+
+========================================================================================
+SECTION 6 — SERVER-SIDE SECRET NAMES
+========================================================================================
+
+ARCHIVERPLACEOXO — SERVER-SIDE SECRET NAMES
+
+Add these names and their real values using Google AI Studio project Settings → Secrets (or the supported server-side secret configuration for your generated project):
+
+OPENROUTER_API_KEY=
+GROQ_API_KEY=
+VENICE_API_KEY=
+GAMESKINBO_API_KEY=
+CLOUDFLARE_API_TOKEN=
+CLOUDFLARE_ZONE_ID=
+CLOUDFLARE_ACCOUNT_ID=
+PUBLIC_SITE_URL=
+
+SECURITY RULES
+- Do not put real values in prompt text, frontend code, public repositories, screenshots, browser localStorage, sessionStorage or query strings.
+- Do not prefix secret names with VITE_ or another client-exposed prefix.
+- Never return key values from health/configuration endpoints.
+- PUBLIC_SITE_URL is a non-secret configuration value; only set it to your deployed canonical HTTPS site origin when known.
+- A Cloudflare dashboard API token is not required for the normal @cloudflare/speedtest browser feature. Do not invent a Cloudflare key requirement. If using Cloudflare account analytics, use a scoped API Token (not a Global API Key) with read-only Analytics permission and the relevant Zone ID/account ID.
+
+
+========================================================================================
+FINAL ADDITION — GROQ + CLOUDFLARE TOKEN CLARIFICATION
+========================================================================================
+
+The owner has already added OpenRouter, Groq, Venice and Games Kinbo secrets in Google AI Studio. Confirm the exact server-side secret names: `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `VENICE_API_KEY`, and `GAMESKINBO_API_KEY`. Never ask the owner to paste actual secret values into the chat or source code.
+
+CLOUDFLARE: The visitor speed test MUST run with `@cloudflare/speedtest` in the browser and MUST NOT require any Cloudflare account API Token. If the current project asks for a Cloudflare API key to start the speed test, remove that dependency. The token the owner generated is optional for a completely separate Cloudflare account analytics page. For that page only, use `CLOUDFLARE_API_TOKEN` plus a real `CLOUDFLARE_ZONE_ID`; `CLOUDFLARE_ACCOUNT_ID` is only needed for supported account-level queries. The token must be a least-privilege API Token with Analytics Read permissions on the relevant zone/account. Do not use a Global API Key. If there is no Cloudflare-managed domain/zone, keep this analytics page disabled and explain why; do not block the speed test.
+
+GROQ: Implement Groq as an actual selectable provider in the main `/chat` workspace, using `GROQ_API_KEY`, base URL `https://api.groq.com/openai/v1`, dynamic `GET /models`, and `POST /chat/completions`. OpenRouter remains the official `openrouter/auto` router. Clearly show the selected/actual provider and model for every response, and clearly tell users when a fallback switches providers. Do not silently route the separate Venice chat through Groq or OpenRouter.
+
+Official provider references for implementation (check current docs at build time):
+- Groq API reference: https://console.groq.com/docs/api-reference
+- Groq model catalogue: https://console.groq.com/docs/models
+- Groq API keys: https://console.groq.com/keys
+- OpenRouter Auto: https://openrouter.ai/openrouter/auto
+- Venice API: https://venice.ai/venice-api and https://docs.venice.ai/
+- Cloudflare speed test package: https://github.com/cloudflare/speedtest
+- Cloudflare Analytics GraphQL: https://developers.cloudflare.com/analytics/graphql-api/
+- Cloudflare token permission reference: https://developers.cloudflare.com/fundamentals/api/reference/permissions/
+
+Do not claim the finished site is error-free until you actually run the app and test every feature and route. Report verified results, owner setup still needed, external provider quotas/prices and anything that could not be tested.
+
+
+======================================================================
+FINAL OVERRIDE — READ THIS BEFORE MAKING ANY CHANGE
+======================================================================
+
+THIS IS AN EXISTING-PROJECT EDIT TASK. DO NOT CREATE A NEW SITE. DO NOT RESET OR REPLACE THE CURRENT APP. Keep the current project, preserve all working code and visual design, and implement the attached requirements as incremental, testable modifications. Reuse the secrets already saved in Google AI Studio. The Cloudflare credential must not be discarded: inspect its current name and credential type, preserve it, and use it only for official Cloudflare account APIs it is authorized to call. The normal Cloudflare browser speed test is implemented with the official @cloudflare/speedtest library and does not require an account token; the current Speed Test page must still be fixed and made genuinely functional.
+
+Before finishing, run the existing application, test the pages and integrations, fix the reproducible errors, and report accurately what passed and what still needs configuration. Never claim zero possible errors or successful payment/provider behavior that you did not verify.
+
+END OF COMBINED CURRENT-PROJECT UPDATE PACKAGE

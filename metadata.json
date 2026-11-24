@@ -1,0 +1,6 @@
+{
+  "name": "ArchiverPlaceOxo",
+  "description": "Multi-service web workspace with Groq AI chat, Cloudflare Speed Test, Free Fire player lookup, and external seller catalogue.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

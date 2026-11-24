@@ -1,0 +1,323 @@
+ARCHIVERPLACEOXO — FINAL EXISTING-SITE UPDATE PROMPT
+GROQ + VENICE ONLY | NO OPENROUTER | NO LOGIN | NO CLOUDFLARE ACCOUNT KEY FOR SPEED TEST
+Plain UTF-8 TXT. Use this as the final update instruction in the EXISTING Google AI Studio Build project.
+
+======================================================================
+MOST IMPORTANT: UPDATE THE EXISTING PROJECT, DO NOT REBUILD
+======================================================================
+
+My ArchiverPlaceOxo website already exists in this Google AI Studio project. Google AI Studio has already inspected and updated it, and its previous report says the production build, TypeScript checks, 12 public routes, Groq streaming, Games Kinbo validation, server-side secrets, no-login structure and most security checks passed.
+
+Continue from the CURRENT project and latest checkpoint. Do not create a new project, scaffold a second app, rebuild from zero, delete working code, replace the design unnecessarily, or repeat work that already passed. Inspect the actual current files and the latest project state first. Preserve working features. Make only necessary changes, fixes and completion work.
+
+Read and follow all earlier ArchiverPlaceOxo TXT specifications attached or available in this conversation, especially the final NO-LOGIN existing-site specification and the latest Google AI Studio test report pasted by the owner. This prompt is the latest priority correction where older instructions conflict.
+
+Before editing:
+1. Inspect the current project tree, package.json, server.ts, server/routes, server/services, middleware, environment-variable references, AppShell, all page components, and current SpeedTestPage.
+2. Inspect the latest project checkpoint/working tree. Do not overwrite working files blindly.
+3. Check the actual existing Google AI Studio server-side secret names without printing any secret values.
+4. Compare the current implementation to this prompt and previous specifications. Make a concise checklist of passed, partly complete, failed and pending items.
+5. Preserve a recoverable checkpoint before significant edits if version history is available.
+6. Continue implementation immediately after inspection. Do not stop at a plan.
+
+======================================================================
+PART 1 — FINAL PROVIDER CONFIGURATION (IMPORTANT CORRECTION)
+======================================================================
+
+The owner has CANCELLED OpenRouter. The site must NOT use OpenRouter anymore.
+
+MAIN AI CHAT:
+- Groq is the ONLY provider for the main `/chat` service.
+- Reuse the already configured server-side secret `GROQ_API_KEY`.
+- Do not request an OpenRouter key.
+- Remove OpenRouter from the main chat provider list, model catalogue, Smart Auto, fallback code, environment checks, readiness indicators, README setup and UI. Remove obsolete OpenRouter integrations safely without breaking the rest of the app.
+- Do not silently route main chat requests to Venice. Venice is a separate service/page.
+
+GROQ IMPLEMENTATION:
+- Base URL: `https://api.groq.com/openai/v1`.
+- Use Groq's official current API docs: https://console.groq.com/docs/api-reference
+- Use the live model catalogue: `GET https://api.groq.com/openai/v1/models`.
+- Use chat completions: `POST https://api.groq.com/openai/v1/chat/completions`.
+- Fetch available models dynamically. Do not hardcode old model IDs or assume all models have the same capabilities.
+- Keep an Auto mode inside the Groq provider. This is ArchiverPlaceOxo's own task-aware model selection, NOT an official Groq router. Choose a currently available, chat-capable Groq model using the live catalogue and safe feature/capability metadata. Use a deterministic lightweight task classifier for coding, reasoning/math and general writing/chat. Do not make an extra paid AI call just to classify the task. If a suitable model cannot be determined, use a configured/default currently available Groq chat model and clearly identify it.
+- Provide manual model selection from the live Groq model list.
+- Show the exact actual model ID returned by Groq for each answer. Do not guess model names or claim a model was used when another model responded.
+- Check current model limits/features before sending parameters. Avoid unsupported OpenAI fields and values.
+- Preserve streaming, Markdown rendering with raw HTML disabled/sanitized, copy answer, copy code, stop/cancel, retry, regenerate, clear chat, new conversation, and locally stored conversation history (browser/device only).
+- Respect the owner's existing `AI_MAX_COMPLETION_TOKENS` value. Do not exceed it.
+- Handle Groq quota/rate limit, invalid key, model unavailable, model overload, timeout, network disconnect, bad request and empty response with useful messages.
+
+SEPARATE VENICE AI PAGE:
+- Preserve `/venice` as a distinct Venice AI chat experience.
+- Use the server-side secret name `VENICE_API_KEY`.
+- The owner has generated a Venice inference API key, but its value was shared in a chat. Treat that exposed value as compromised. DO NOT copy it into source code, prompt text, logs, generated files or UI. The owner must revoke/delete that exposed key and generate a new Inference Only key in the Venice API dashboard, then manually replace the value of the existing `VENICE_API_KEY` secret in Google AI Studio → Settings → Secrets. Do not create a secret whose name is the raw key string. Do not ask the owner to paste the replacement key into chat.
+- Venice key dashboard: https://venice.ai/settings/api
+- Official API docs: https://docs.venice.ai/ and https://github.com/veniceai/api-docs
+- Base URL: `https://api.venice.ai/api/v1`.
+- Use the current documented model-list endpoint and `POST /chat/completions`. Fetch current text models dynamically. Do not hardcode old models.
+- Keep Venice separate from Groq. Do not use Venice as a silent fallback for Groq, and do not use Groq as a silent fallback for Venice. The user chooses the Venice page intentionally.
+- Preserve model selection, stream, stop, retry, copy, clear chat and local-only history.
+- Handle Venice 401 invalid key, 402 insufficient balance or per-key spend cap, 403 model/key restriction, 404 unavailable model, 429 rate limit and 5xx errors separately. The previous live test returned `402 INSUFFICIENT_CREDITS`. A newly generated API key does NOT automatically add credits. Check the Venice dashboard's spendable USD/DIEM balance and the key's consumption limit. Never auto-top-up, purchase credits, stake tokens, or spend money automatically. If there is no balance, display a friendly “Venice API balance or key spending limit is insufficient” message and keep the rest of the site functional.
+- Venice API account and funding information: https://venice.ai/settings/api and https://learn.venice.ai/guides/getting-started-with-the-venice-api-staking-keys-and-pricing
+- Use only the required inference key permissions. Do not request an Admin key for ordinary inference.
+
+GAMES KINBO:
+- Reuse the existing server-side `GAMESKINBO_API_KEY` already configured in the project. Do not ask the owner to paste it again.
+- Preserve the working validation and usage protections already reported as passed.
+
+EXISTING NUMERIC LIMIT SETTINGS:
+The owner already entered the numeric application limits. Reuse the exact existing settings; do not ask the owner to generate keys or duplicate variables, and do not overwrite correctly configured values.
+- `AI_CHAT_RATE_LIMIT_RPM`
+- `AI_CONCURRENCY_PER_IP` (one variable only; it was listed twice before)
+- `GAMESKINBO_RATE_LIMIT_RPM`
+- `AI_MAX_COMPLETION_TOKENS`
+- `AI_DAILY_REQUEST_CAP`
+- `GAMESKINBO_DAILY_REQUEST_CAP`
+The last known fallback values in the project report were 5 / 1 / 4 / 1024 / 50 / 1 respectively. Keep existing saved values if present; use those fallbacks only if a setting is genuinely missing. Do not reset or silently increase quotas.
+
+The owner's currently intended provider secrets are:
+- `GROQ_API_KEY` — main AI only.
+- `VENICE_API_KEY` — separate Venice AI only.
+- `GAMESKINBO_API_KEY` — Free Fire player lookup.
+No OpenRouter key is required. The owner has cancelled OpenRouter.
+
+======================================================================
+PART 2 — CLOUDFLARE SPEED TEST CORRECTION
+======================================================================
+
+The owner wants the real internet speed test on the existing `/speed-test` page. Do not require a Cloudflare account API key to run it.
+
+Use the official Cloudflare browser package:
+- npm package: `@cloudflare/speedtest`
+- Official repo/docs: https://github.com/cloudflare/speedtest
+- Public reference test: https://speed.cloudflare.com/
+
+The package runs in the visitor's browser and measures the visitor's current connection by sending measurement requests to Cloudflare's edge network. Normal use of the package does not require a Cloudflare account Global API Key, API Token, Zone ID, Account ID, diagnostic token or user login.
+
+The owner accidentally shared a Cloudflare credential beginning with `cfk_`. Cloudflare's current documentation identifies `cfk_` as a Global API Key tied to the user account and described as full access. It is exposed and must be considered compromised. The owner must change/revoke it from the Cloudflare dashboard and remove the exposed old value from Google AI Studio Secrets. Never copy it into code, send it to the package, or ask the owner to post a replacement. Cloudflare documentation: https://developers.cloudflare.com/fundamentals/api/get-started/token-formats/ .
+
+IMPORTANT:
+- Do not use the Cloudflare Global API Key for the speed test.
+- Do not create `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_API_KEY` or any other Cloudflare account secret requirement for `/speed-test`.
+- Do not add Cloudflare Analytics, Page Speed API, account dashboard, zone dashboard or diagnostics; the owner did not ask for these.
+- Do not use an invented endpoint that claims to return a visitor's real-time broadband speed.
+- Remove any existing speed-test logic that blocks the test because a Cloudflare account key/Zone ID is missing.
+- Keep the current page/design but repair the implementation in place.
+- Inspect the installed `@cloudflare/speedtest` version and TypeScript declarations. Use actual exported methods/options supported by that installed version; do not assume stale methods from an old snippet.
+
+Speed-test UI and measurements:
+- Start Test, progress/running indicator, result state, Run Again/Retry, Stop/Cancel only if supported.
+- Real download speed (Mbps), upload speed (Mbps), unloaded latency (ms), unloaded jitter (ms), total duration and any other available measurements returned by the actual package.
+- Loaded latency/jitter only if the measurement is configured and returned.
+- Packet loss only if a real TURN server/credentials and a supported measurement are configured. Otherwise show “Not configured” (never fake 0%).
+- Never display fake sample values or replace failed measurements with zero.
+- Distinguish unsupported, unavailable, failed and not configured.
+- Handle browser restrictions, failed measurement requests, offline network, interruption and timeouts.
+- The test must work in browser preview without any Cloudflare account credentials.
+
+======================================================================
+PART 3 — NO LOGIN, NO ACCOUNTS, PUBLIC ACCESS
+======================================================================
+
+Absolutely no login or account system anywhere. No Firebase, Firestore, Google Sign-In, email/password, registration, OAuth, Supabase Auth, Clerk, Auth0, user profiles, account pages, password reset, email verification, protected user routes, user sessions for authentication, admin login or any other sign-in provider.
+
+Every visitor must be able to use all public pages/services without signing in. Do not create new accounts or ask for personal data. Do not make AI chat, Venice, Speed Test, Free Fire lookup, Store or Contact Us require a login.
+
+Protect a public no-login application using server-only secrets, validation, strict request-size limits, per-IP rate limiting, concurrency limits, server timeouts, same-origin restrictions, output sanitization, no-open-proxy rules, and cost/quota guardrails. Do not expose a private admin dashboard or private API usage data to visitors. Keep all owner configuration inside Google AI Studio server-side Secrets/environment settings or source configuration.
+
+Chat history, if already implemented, stays in the visitor's current browser/device only. Add clear history. Do not create cloud accounts, central user history storage or profiles.
+
+======================================================================
+PART 4 — COMPLETE WEBSITE REQUIREMENTS TO PRESERVE
+======================================================================
+
+Brand: ArchiverPlaceOxo.
+Design: clean, modern, professional, aesthetic, easy for beginner users, minimal extra text, mobile responsive, desktop/tablet support, consistent colors/spacing, proper focus states, accessible form labels and no broken buttons.
+
+Persistent desktop sidebar and mobile hamburger drawer. Each item must open a separate working route/page. Keep the current design if it already exists and works.
+
+Required public routes:
+- `/` Home.
+- `/services` Our Services.
+- `/chat` Main AI Chat — Groq only.
+- `/venice` Separate Venice AI.
+- `/speed-test` Real Cloudflare visitor speed test.
+- `/free-fire` Games Kinbo Free Fire lookup.
+- `/store` External seller/service catalogue.
+- `/contact` Contact Us.
+- `/settings` Public appearance/settings and clear-history options only; do not display secret values or provide public secret-editing forms.
+- `/privacy` Privacy.
+- `/terms` Terms.
+- `/thanks` External seller return/thank-you page.
+- Friendly 404 page for unknown routes.
+
+Sidebar includes Home, Our Services, AI Chat, Venice AI, Speed Test, Free Fire Lookup, Store, Contact Us, Settings, and footer Privacy/Terms. Keep active route highlighting. Mobile hamburger opens drawer and closes when route selected, Escape pressed or overlay tapped. Test at 320px width and avoid horizontal overflow.
+
+HOME:
+- Short ArchiverPlaceOxo welcome heading.
+- Cards linking to each actual service page.
+- Real configuration states only, not fake online or health badges.
+- No API usage calls just to render home page.
+
+OUR SERVICES:
+- Distinct cards and routes for Groq-powered AI chat, Venice AI, Cloudflare Speed Test, Games Kinbo Free Fire lookup and External Store.
+- Clearly state Games Kinbo provides player/profile information, not Guild Glory Bot ordering.
+
+MAIN AI CHAT `/chat` — GROQ ONLY:
+- Use `GROQ_API_KEY` server-side.
+- Base URL `https://api.groq.com/openai/v1`.
+- Live model discovery from `/models`; real chat completions from `/chat/completions`.
+- Auto task-aware Groq model selection (ArchiverPlaceOxo's own internal selector over currently available Groq models) and manual model picker.
+- Task-aware logic for coding, reasoning/math and general writing/chat; only select a model actually present and available in current Groq catalogue and capable of the task. If uncertain, default to a real general chat model and explain which model was used. Do not call it Groq's official router.
+- Show actual model ID returned from Groq.
+- Streaming; stop/cancel; retry before any partial answer; regenerate; copy answer/code; clear; new conversation; Markdown/code rendering safely.
+- Do not offer OpenRouter or any OpenRouter Auto option. Do not call OpenRouter. Do not require `OPENROUTER_API_KEY`. Remove stale OpenRouter UI/status/fallback/model catalog references.
+- Never route Groq chat to Venice silently.
+
+VENICE `/venice`:
+- Separate UI, endpoint, model catalogue and local history.
+- New rotated inference-only Venice key stored under secret name `VENICE_API_KEY`.
+- Do not paste key into prompt/code. If the current value is the exposed key, owner must revoke it and manually replace it through AI Studio Secrets.
+- Dynamic model catalogue. Correct 401/402/403/404/429/5xx handling.
+- `402` means insufficient spendable balance or key spend limit; do not claim that creating a new key itself adds credits. Display a clear message and keep all other services available.
+- No automatic purchases, top-ups or wallet/staking actions.
+
+FREE FIRE LOOKUP `/free-fire` — GAMES KINBO:
+- Use `GAMESKINBO_API_KEY` on server only.
+- Official API base `https://api.gameskinbo.com`.
+- Documented player endpoint `GET /ff-info/get?uid=...` with supported region when available; header `x-api-key`.
+- Keep UID field, region selection (BD default if supported), search, clear, loading, error, result display.
+- Show only fields present in the actual response. Missing fields display “Not available” or are omitted; never fabricate profile, level, rank, guild, items or statistics.
+- Handle bad UID, unsupported region, 401, 402, 429, quota, timeout and unexpected response.
+- Owner's current project previously tested invalid UID/region validation and chose not to spend quota on a real lookup. Preserve this protection. Do not make unnecessary paid/quota-consuming tests.
+- Keep Games Kinbo daily request cap/rate limit as already configured.
+- No passwords, OTP, account logins, account modifications, game automation or bot service execution.
+
+STORE `/store`:
+- External seller catalogue only. ArchiverPlaceOxo does not collect or process payments.
+- Keep candidate Guild Glory Bot sellers disabled/unverified until owner independently reviews the current seller page, seller identity, payment recipient, price, payment methods, refund terms, delivery, support and actual reputation.
+- Do not label sellers verified without evidence. Do not claim every payment method is accepted.
+- Only owner-configured exact HTTPS URLs and allowlisted seller hosts may be opened. Reject arbitrary visitor-provided URLs.
+- Display package details/prices/payment methods only when checked and current; otherwise direct visitor to seller's current listing.
+- Purchase flow: ArchiverPlaceOxo chooses package and collects only necessary non-payment details -> external seller page handles checkout/payment/fulfilment -> customer returns to ArchiverPlaceOxo.
+- Do not collect card data, wallet PIN, OTP, passwords or payment information.
+- Automatic return is possible only if seller officially supports a return URL/callback. Otherwise provide instructions/manual return button.
+- `/thanks` must say payment is unverified unless a real signed seller callback has been validated server-side. A browser visit to thanks is never proof of payment.
+- Keep seller records/config owner-controlled in code/settings, not publicly editable.
+
+CONTACT `/contact`:
+- Exact Facebook page: https://www.facebook.com/SeroCatzAep/
+- Button opens the exact link in a new tab safely with `noopener noreferrer`.
+- Show “Message us anytime; response time depends on availability.”
+- Include a working copy-link button.
+- The page is available 24/7; do not claim a human will reply instantly or is always online.
+- No invented email, phone, WhatsApp or contact method.
+
+SETTINGS `/settings`:
+- Public appearance/theme and chat history clear controls only.
+- Do not display or let visitors edit API keys/secrets.
+- May show only non-sensitive configured/not configured state for Groq, Venice and Games Kinbo without exposing key prefixes/values.
+- Do not show OpenRouter configuration.
+- Do not show Cloudflare account credentials or account analytics.
+- Do not add login, account or admin features.
+
+PRIVACY AND TERMS:
+- Briefly explain that prompts are sent to Groq or Venice according to the chosen page/provider; player UID is sent to Games Kinbo; speed-test measurements are sent to Cloudflare's edge measurement service; purchases occur on external seller sites.
+- Do not imply the site stores user profiles or account information.
+- Explain local-only chat history if used and how visitors clear it.
+
+======================================================================
+PART 5 — SECURITY AND USAGE LIMITS
+======================================================================
+
+Reuse existing server-side settings exactly. They have already been added by the owner:
+- `AI_CHAT_RATE_LIMIT_RPM`
+- `AI_CONCURRENCY_PER_IP` (one setting only)
+- `GAMESKINBO_RATE_LIMIT_RPM`
+- `AI_MAX_COMPLETION_TOKENS`
+- `AI_DAILY_REQUEST_CAP`
+- `GAMESKINBO_DAILY_REQUEST_CAP`
+
+The previous project report listed fallback values 5, 1, 4, 1024, 50 and 1 in that order. Preserve current saved values; use those fallback values only if the relevant setting is absent. Do not ask the owner for these again, do not create duplicate settings, and do not silently alter them.
+
+Security rules:
+- Never leak any secret into client JS bundles, HTML, source maps, browser storage, query strings, public responses, screenshots or logs.
+- Never expose raw upstream provider errors, stack traces, prompt text or keys.
+- Validate provider enum, model IDs against live Groq/Venice catalogues, message roles/content/length, body size, UID and region.
+- Use timeouts and AbortController, correct SSE streaming, cancellation, safe error mapping, safe one-time retry before streaming output only.
+- Same-origin API restrictions and narrow CORS. Do not trust arbitrary X-Forwarded-For unless supplied by the trusted hosting proxy.
+- Per-IP rate/concurrency limits; do not trust visitor-supplied IP headers. Do not create an open proxy or URL fetch endpoint.
+- Prevent XSS; render Markdown safely and disable/sanitize raw HTML.
+- Respect provider model limits and owner token/daily caps. Provider quota/billing controls should also be set in provider dashboards where available.
+- Do not log chat message contents or unnecessary UIDs.
+- Error messages must distinguish not configured, invalid key, insufficient balance, quota exceeded, rate limited, unsupported model, timeout and temporary provider outage.
+- A failing Venice key/balance must not break Groq, Speed Test, Games Kinbo or Store.
+- No login/authentication middleware, Firebase, account system or public admin endpoints.
+
+======================================================================
+PART 6 — REQUIRED TESTS AND FINAL REPORT
+======================================================================
+
+The last Google AI Studio report says:
+- TypeScript and production build passed.
+- All 12 existing public routes served HTTP 200.
+- Groq model discovery and live Groq streaming chat worked.
+- OpenRouter was cancelled by the owner and must now be removed from the project.
+- Venice model discovery worked but the old request returned 402 insufficient credits.
+- Games Kinbo key was configured; invalid UID and region validation passed; valid lookup was not run to save quota.
+- Cloudflare Speed Test package/types were checked; browser click test was not performed in that container.
+- Store is correctly disabled/unverified by default; thanks page says payment unverified.
+- Cross-origin API request was blocked and client bundle leak scan passed.
+
+Do not repeat or invalidate prior passing tests without reason. After edits:
+1. Run TypeScript check and production build.
+2. Check all routes remain working: `/`, `/services`, `/chat`, `/venice`, `/speed-test`, `/free-fire`, `/store`, `/contact`, `/settings`, `/privacy`, `/terms`, `/thanks`.
+3. Confirm no OpenRouter provider, key requirement, router, UI option or network call remains.
+4. Confirm Groq live model list, direct streaming and actual returned model metadata. Do not consume unnecessary tokens.
+5. Confirm Venice uses only `VENICE_API_KEY`. If it still returns 402, report that the key needs a funded spendable balance or higher per-key cap; do not auto-fund. A safe small test may be made only if it will not incur unapproved cost; otherwise report not re-tested.
+6. Confirm Speed Test runs in actual browser preview without Cloudflare account key/IDs. Test Start, finish, retry/cancel if supported and responsive layout. Do not claim browser test passed if it was not performed.
+7. Preserve Games Kinbo validation and limits. Avoid burning its quota; no real UID test unless necessary and permitted by existing test process.
+8. Test the mobile hamburger at 320px, Facebook link and copy button, store external handoff allowlist and neutral `/thanks` page.
+9. Verify that no API keys appear in browser bundles, local/session storage or public APIs.
+10. Test missing/invalid secrets and provider quota errors without crashing the whole app.
+11. Fix all reproducible TypeScript/build/runtime/route/UI problems. Do not hide failures using mock data.
+
+After work, give a concise but specific report:
+- Existing files inspected and modified.
+- Features preserved.
+- Features fixed/completed.
+- Groq real test result.
+- Venice real test result or precise remaining 402 requirement.
+- Cloudflare browser test result.
+- Games Kinbo test status/quota preserved.
+- Route/build/security test results.
+- Remaining manual steps and any external cost/credit issue.
+Do not claim “zero errors” or “fully verified” for tests that were not actually run.
+
+======================================================================
+PART 7 — OWNER ACTIONS OUTSIDE GOOGLE AI STUDIO
+======================================================================
+
+IMPORTANT: The owner has pasted a Venice API key into chat. That particular key must be treated as exposed. Revoke/delete it from the Venice API dashboard, generate a fresh **Inference Only** key, then manually replace the value of the existing `VENICE_API_KEY` secret in Google AI Studio Settings → Secrets. Never paste the replacement key into chat or into the prompt. Use an inference-only key, not an Admin key. A new key does not itself provide credits. If Venice returned `402 INSUFFICIENT_CREDITS`, check the account's spendable USD/DIEM balance and any per-key consumption limit. Venice's current API docs say ordinary API inference needs available balance/usage allowance. Do not top up unless the owner chooses to.
+
+IMPORTANT: The owner also pasted a Cloudflare credential starting with `cfk_`. Cloudflare documents `cfk_` as a Global API Key tied to the user's account with full access. It is compromised. Immediately change/revoke it from Cloudflare, then remove the old value from Google AI Studio Secrets. Do not use it in this website or paste a replacement into chat. This key is NOT required for the Cloudflare browser Speed Test. Do not replace it with another Cloudflare key for this feature.
+
+The Groq API key and Games Kinbo key are already configured in the project. Reuse their existing server-side secrets. Do not print or request them.
+
+Useful official links:
+- Groq API keys: https://console.groq.com/keys
+- Groq API reference: https://console.groq.com/docs/api-reference
+- Groq OpenAI compatibility: https://console.groq.com/docs/openai
+- Venice API settings: https://venice.ai/settings/api
+- Venice API docs: https://docs.venice.ai/
+- Cloudflare token formats and Global API Key warning: https://developers.cloudflare.com/fundamentals/api/get-started/token-formats/
+- Cloudflare Speed Test package: https://github.com/cloudflare/speedtest
+- Games Kinbo API: https://api.gameskinbo.com/
+- Google AI Studio Build: https://aistudio.google.com/
+- Facebook Contact page: https://www.facebook.com/SeroCatzAep/
+
+======================================================================
+FINAL ACTION
+======================================================================
+
+Now continue in the CURRENT ArchiverPlaceOxo project. Inspect first, preserve working code, apply only the updates required by this final configuration, run the available checks and browser tests, repair reproducible errors, and provide the honest final test report. Do not ask for credentials already present. Do not ask for OpenRouter. Do not add login. Do not ask for Cloudflare credentials for Speed Test. Do not create a new project.
