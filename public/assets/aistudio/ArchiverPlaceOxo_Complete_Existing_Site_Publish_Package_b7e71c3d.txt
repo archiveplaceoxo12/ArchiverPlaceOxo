@@ -1,0 +1,809 @@
+ARCHIVERPLACEOXO — COMPLETE EXISTING-SITE IMPLEMENTATION & PUBLISH PACKAGE
+Prepared: 29 November 2026
+Purpose: Finish the existing website to sell FF GLORY Instant Likes and Guild Glory Bot.
+
+============================================================
+READ THIS FIRST — THE CORRECT CUSTOMER / OWNER AUTH MODEL
+============================================================
+
+You said:
+- Customers must NOT create accounts or sign in.
+- Only your own Gmail account may access /owner and approve orders.
+- Anonymous Authentication may be disabled.
+- You do NOT want Neon, Cloud SQL, a paid Google Cloud upgrade, service-account JSON keys, or a new website.
+- The existing Firestore project was provisioned by Google AI Studio:
+  Project ID: gen-lang-client-0505350227
+  Database ID: ai-studio-archiverplaceoxo-01618792-2a98-424c-917d-08ddccba13a7
+
+Important technical correction:
+Firebase Anonymous Authentication is NOT required for this design. Firestore Security Rules can authorize selected unauthenticated requests (`request.auth == null`). The Firestore REST API also supports unauthenticated requests, which are evaluated by Security Rules. Therefore, a tightly restricted guest checkout is possible in principle without Anonymous Auth, provided the rules allow only narrowly scoped creates and exact tracking-document gets.
+
+The intended model is:
+1. Customers make limited unauthenticated Firestore requests. They cannot list orders, read private orders, read payment submissions, or update fulfillment/payment statuses.
+2. At checkout the browser generates a cryptographically random 256-bit tracking secret. It stores only a SHA-256-derived tracking document ID in Firestore and shows the original secret to the customer once. The customer later derives the same document ID to fetch one safe tracking document. This is a bearer credential: anyone who obtains it can view that one limited tracking record.
+3. Only the pre-approved owner Gmail signs in with Firebase Google Sign-In. The owner can list/read private orders and payment submissions through owner-only Firestore rules.
+4. The owner calls the Node.js backend with a fresh Firebase ID token. The backend verifies token signature, issuer, audience, expiry, exact email and verified-email claim before any privileged owner action.
+5. The backend keeps FF_GLORY_API_KEY private and sends a supplier order only after the owner explicitly approves a payment that the owner independently confirmed in the wallet app.
+6. Where the backend must update Firestore after an FF GLORY response, it must use an authenticated owner Firebase ID token with Firestore REST (so Rules still apply), NOT a service-account/IAM credential. Never let a customer trigger this path.
+
+This is not “public database access”. It is limited public CREATE access to two narrowly validated intake paths plus GET of an exact unguessable tracking document. All other unspecified access is denied. Nevertheless, public create endpoints can be abused for spam or quota exhaustion. App Check (preferably reCAPTCHA Enterprise or reCAPTCHA v3) and conservative controls should be configured and monitored before live paid orders. App Check setup may require registering a web app and key in Firebase Console; do not claim it is enforced until actual Firebase App Check enforcement is enabled and tested.
+
+Official references:
+- Firestore rules / request.auth / validation / getAfter: https://firebase.google.com/docs/firestore/security/rules-conditions
+- Firestore REST authentication (Firebase ID token and unauthenticated requests use Security Rules): https://firebase.google.com/docs/firestore/use-rest-api
+- Firestore rules starter / deny-all examples: https://firebase.google.com/docs/firestore/security/get-started
+- Firebase Google Sign-In; redirect preferred on mobile: https://firebase.google.com/docs/auth/web/google-signin
+- Firebase App Check web reCAPTCHA: https://firebase.google.com/docs/app-check/web/recaptcha-provider
+- AI Studio Build mode and Cloud Run deployment: https://ai.google.dev/gemini-api/docs/aistudio-build-mode
+- AI Studio deployment overview: https://ai.google.dev/gemini-api/docs/aistudio-deploying
+
+No source repository was provided in this chat. Consequently the code below is reference implementation guidance; the AI Studio agent must inspect and adapt it to the actual files and existing route conventions. It must not blindly overwrite the project with snippets.
+
+============================================================
+PART 1 — MASTER PROMPT (PASTE INTO EXISTING GOOGLE AI STUDIO PROJECT)
+============================================================
+
+PROJECT: ArchiverPlaceOxo — additive repair and production launch
+
+MY OBJECTIVE
+Finish my EXISTING ArchiverPlaceOxo website so customers can genuinely purchase:
+A. Free Fire Instant Likes from FF GLORY.
+B. Free Fire Guild Glory Bot from FF GLORY.
+
+This is NOT a new website request. Work in the existing AI Studio project only. I use Android and do not have a PC. Keep configuration inside the existing project/AI Studio UI wherever possible. Do not ask me to download source code or run local terminal commands.
+
+NON-NEGOTIABLE PRESERVATION RULES
+1. Before editing, inspect the complete existing source tree, package.json, backend, routes, middleware, pages, components, database modules, Firebase config/rules, owner auth, settings, environment-secret names and current tests.
+2. Make small additive changes only. Do not regenerate, replace or redesign the app. Do not rename the brand. Do not remove routes, pages, integrations, API keys, limits, or existing settings.
+3. Preserve all current services exactly:
+   - Groq-only AI Chat at /chat; existing GROQ_API_KEY; current Groq model list and routing; streaming/SSE; abort/retry/copy and local history.
+   - Games Kinbo at /free-fire; GAMESKINBO_API_KEY; existing UID/region validation and configured rate/daily caps. Do not consume the daily lookup quota for tests.
+   - Cloudflare speed test at /speed-test using the existing client-side @cloudflare/speedtest. Do not add Cloudflare account secrets or Zone IDs.
+   - Legacy store at /store and its existing /thanks flow, using the separate legacy FFGLORY_API_KEY and legacy host. Do not merge it with the new reseller integration.
+   - Existing homepage, Services, Contact, Settings, Privacy, Terms, Thanks, navigation/sidebar/hamburger, visual design, links, responsive behavior and not-found handling.
+   - All existing non-FF APIs, model limits, request caps, rate limits and customer privacy behavior.
+4. New FF GLORY Likes and Guild Glory must share exactly one existing server secret named FF_GLORY_API_KEY. Keep legacy FFGLORY_API_KEY separate.
+5. Do not enable Neon, Cloud SQL, paid Cloud Billing, a new database, service-account JSON keys, or customer Anonymous Authentication. Do not create a fake DATABASE_URL. Do not weaken Firestore rules to `allow read, write: if true`.
+6. Do not print, reveal, copy into source, commit, or expose any secret values. Check secret presence as booleans only.
+7. Do not claim a feature works without running the corresponding real test.
+
+A. EXISTING FIRESTORE PROJECT
+Reuse the already provisioned Firestore project/database:
+PROJECT_ID = gen-lang-client-0505350227
+DATABASE_ID = ai-studio-archiverplaceoxo-01618792-2a98-424c-917d-08ddccba13a7
+Do not create another project/database. Do not reset, delete, recreate, or overwrite existing collections/data. First inspect current collections and rules safely.
+Use the actual database ID in every Firestore REST path; do not accidentally use `(default)`.
+
+B. AUTH MODEL — NO CUSTOMER LOGIN; ONE OWNER GMAIL ONLY
+Customers:
+- No customer email/password, Firebase login, Google Sign-In, registration, or Anonymous Auth screen.
+- Public customers can submit only the validated order-intake and payment-intake operations permitted by Firestore rules.
+- Customers can GET only their exact tracking document using a 256-bit random tracking secret. They cannot list tracking documents, list orders, or read payment/order-private data.
+- Generate tracking secret with crypto.getRandomValues (32 bytes). Convert to base64url for the customer. Compute SHA-256 of the secret with Web Crypto and use the lowercase 64-character hex digest as tracking document ID. Never store the plaintext secret. Show it exactly once, provide Copy buttons, and tell the customer to save it.
+- This token is a bearer capability. Anyone who obtains it can read that one safe tracking document. Do not include sender phone, TrxID, private costs, supplier balance, or private notes in the tracking document.
+
+Owner:
+- Use Firebase Google Sign-In only for the owner dashboard at /owner (keep /admin alias if it already exists).
+- On Android/mobile prefer signInWithRedirect; process redirect result correctly.
+- Exact owner Gmail address must be configured as OWNER_EMAIL and used identically by backend validation and Firestore Rules. If it is not already known in existing project settings, ASK ME ONCE in the AI Studio conversation to enter my exact Gmail address. Do not guess it, do not infer it from AI Studio's account unless I confirm it, and do not create an open first-user-wins owner claim.
+- The email address is an allowlist identifier, not a password. The owner still must pass real Google/Firebase sign-in and email_verified=true.
+- Only the exact allowlisted Gmail may read/list private orders and payment submissions, change settings, approve/reject, reconcile, or call supplier-dispatch routes.
+- Reject any other Google account both in frontend UX and independently on the server.
+- Do not rely on a frontend email comparison alone.
+- Verify Firebase ID tokens server-side using Firebase Secure Token public JWKs (for example jose createRemoteJWKSet + jwtVerify), checking signature, issuer `https://securetoken.google.com/${PROJECT_ID}`, audience `PROJECT_ID`, expiry, `email`, and `email_verified === true`.
+- Do not use Google OAuth access tokens where Firebase ID tokens are required. The frontend must call currentUser.getIdToken() and send that Firebase ID token as `Authorization: Bearer <token>` to owner backend routes.
+- Never store an owner password/hash in the browser. Preserve current secure owner auth only if compatible; do not keep two competing owner auth systems.
+
+C. FIRESTORE ACCESS DESIGN
+Use Firebase Web SDK for browser customer and owner operations. Use Firestore REST with a Firebase user ID token only where the backend must access Firestore on behalf of the authenticated owner. Firebase ID-token Firestore REST calls are evaluated by Firestore Security Rules. Do NOT use Firebase Admin SDK or a service account for Firestore access in this Starter Tier project.
+
+Collections (inspect current names first; adapt consistently, do not duplicate old collections):
+- publicConfig/catalog: public service labels, current BDT retail prices, supported region lists, enabled flags, and display-safe payment receiving numbers. Public GET only; owner-only changes.
+- orders/{orderId}: private order record. Customers may CREATE only with strict validated initial fields; only owner may GET/LIST/UPDATE; customers may never read/list it.
+- tracking/{trackingHash}: safe public status record. Anyone may GET only one exact 64-hex document ID; LIST denied. Customer creates it only in the same atomic batch as its matching order if rules validate the pair. Owner may update it with actual provider results.
+- paymentSubmissions/{trackingHash}: private payment sender/TrxID record. Customer may CREATE once for the matching tracking/order; only owner may GET/LIST/UPDATE/DELETE. No public reads.
+- paymentTrxClaims/{claimId}: private deterministic unique claim for wallet method + normalized TrxID. Customer can create only if absent and atomically linked to paymentSubmissions using getAfter; only owner can read. Do not allow public list/get.
+- ownerAudit/{auditId}: owner-only append-only audit records.
+- appSettings/private: owner-only price, toggles, supplier cost/rate and operational settings.
+
+Customer order creation must be an atomic Firestore writeBatch that creates orders/{randomOrderId} and tracking/{sha256(trackingSecret)} together. Rules must use getAfter() to verify that both documents point to each other and the order's trackingHash equals the tracking document ID. Use serverTimestamp for createdAt. No public order GET/LIST.
+
+For payment submission:
+- Browser computes a deterministic `claimId` from normalized paymentMethod and normalizedTrxId, using a safe restricted alphabet; e.g. `BKASH_TXID123` (uppercase method + `_` + uppercase TrxID). Validate ID length/characters and ensure it has no slash.
+- In one atomic batch create paymentTrxClaims/{claimId} and paymentSubmissions/{trackingHash}. Rules require the claim document not already exist, require claimId to match the stored method/TrxID fields exactly, require the payment document to refer to an existing exact tracking document and matching order, and use getAfter() to require both writes to occur together.
+- Public cannot get/list claims or payment documents. This prevents reuse of the same deterministic method+TrxID claim if correctly implemented. If a payment is rejected and customer must resubmit, owner must perform an audited release/delete of the old claim and payment submission only after investigation. Do not silently clear claims.
+- If Security Rules cannot safely enforce these linked atomic writes and deterministic claim semantics, STOP and report the limitation. Do not implement a fake duplicate guarantee.
+
+Firestore REST path format:
+`https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/${DATABASE_ID}/documents/...`
+Use Firebase ID token Bearer headers for owner operations. Unauthenticated client requests are allowed only where the Security Rules explicitly grant the narrowly validated operation. All unspecified paths deny.
+
+D. FIRESTORE SECURITY RULES — REQUIRED BEHAVIOR
+Generate a complete, syntactically valid firestore.rules file matched exactly to the data model above. Run Rules tests in the Firebase Rules emulator if available. Do not deploy untested rules.
+
+Rule helpers:
+- isOwner(): request.auth != null AND request.auth.token.email equals the exact confirmed OWNER_EMAIL AND request.auth.token.email_verified == true.
+- isGuest(): request.auth == null.
+- Public catalog: exact-document get only; no collection list; only owner can change it.
+
+Orders:
+- Public guest may CREATE only (never GET, LIST, UPDATE, DELETE), with exact allowed fields and no extra fields.
+- Initial paymentStatus must be AWAITING_PAYMENT.
+- Initial fulfillmentStatus must be NOT_SUBMITTED.
+- currency must be BDT.
+- service must be LIKES or GUILD.
+- UID, region, price, target, timestamps and lengths must be validated.
+- Price must equal the corresponding price from publicConfig/catalog, not a client-supplied arbitrary amount.
+- Use getAfter() to bind the order to a tracking document written in the same batch.
+- Owner may GET/LIST/UPDATE; owner updates must use allowed fields/types and preserve immutable customer/service/price fields unless a separate audited owner setting change legitimately applies. Owner may delete only for audited exceptional cleanup if absolutely needed.
+
+Tracking:
+- ID must match `^[a-f0-9]{64}$`.
+- Public may GET only the exact document; LIST denied.
+- Public CREATE only as part of the atomic matching order+tracking batch; no public updates/deletes.
+- Owner may read/list/update with safe status/actual result fields.
+- Tracking must never contain sender phone, TrxID, supplier costs, API secrets, wallet balance, owner notes, or private error stacks.
+
+Payment submissions:
+- Public guest CREATE only for a matching existing tracking/order path, with sender phone and TrxID format validation, method restricted to BKASH/NAGAD/UPAY, initial state SUBMITTED, and exact allowed fields only.
+- Public GET/LIST/UPDATE/DELETE denied.
+- Owner GET/LIST/UPDATE with restricted schemas.
+
+Payment claims:
+- Public CREATE only when deterministic claim ID matches the method+normalized TrxID, document does not already exist, and paired payment submission is created in the same batch (getAfter).
+- Public GET/LIST/UPDATE/DELETE denied.
+- Owner GET/LIST; audited owner-only deletion for rejected-payment resubmission only.
+
+Owner settings/audit/private records:
+- only isOwner().
+
+Every unspecified collection/path:
+- deny read/write.
+
+Do not use permissive wildcard allow. Remember Firestore Rules are not filters: queries must be owner-only and must satisfy rules. Ensure exact tracking gets do not allow collection listing.
+
+E. APP CHECK / SPAM CONTROLS
+Public guest writes create an unavoidable abuse surface. Implement Firebase App Check for the web app with a supported reCAPTCHA provider if project access permits. First inspect if App Check is already configured. If not:
+- Generate the client integration using the public reCAPTCHA site key only if a valid configured key is provided by Firebase Console.
+- Never place a reCAPTCHA secret key in browser code.
+- Monitor App Check metrics first; enforce Firestore only after successful tests.
+- Do not claim App Check is enforced unless Firebase reports enforcement enabled and actual tests confirm it.
+- If Firebase Console requires me to register the web app or create/enter a reCAPTCHA key, give me the exact single setting and wait for that one action; do not pretend to have completed it.
+Add client-side honeypot, input length restrictions, per-session cooldown, and server-side throttling where possible. Explain that Firestore rules alone cannot reliably rate-limit by IP. Keep owner approval mandatory so spam orders never trigger supplier spending.
+
+F. SERVICE DETAILS AND PRICING
+Preserve existing values unless I have already deliberately changed them in the project:
+- FF_GLORY_LIKES_PRICE_BDT=130
+- FF_GLORY_GUILD_PRICE_BDT=160
+- FF_GLORY_INR_TO_BDT_RATE=1.35 (private accounting only)
+- FF_GLORY_LIKES_ENABLED=true
+- FF_GLORY_GUILD_ENABLED=true
+Currency: BDT (৳). Customer never sees supplier INR costs, supplier wallet balance, exchange rate, profit, or margin.
+
+Instant Likes:
+- Card: FREE FIRE INSTANT LIKES.
+- Player UID: numeric digits only, length 5–24.
+- Supported regions: IND, BD, PK, SG, ME, BR.
+- Provider endpoint: POST https://ff-glory.xyz/api/v1/likes/instant
+- JSON body: { "uid": "PLAYER_UID", "region": "BD" }
+- Show player name and likes_added only if returned by actual provider response. Do not invent any amount of likes.
+
+Guild Glory:
+- Card: FREE FIRE GUILD GLORY BOT.
+- Guild UID: numeric characters only; apply exact provider documented length if available.
+- Supported regions ONLY: IND, BD, PK, SG.
+- Provider endpoint: POST https://ff-glory.xyz/api/v1/guild/launch
+- JSON body: { "guild_uid": "GUILD_ID", "region": "BD" }
+- Show guild name/level/member count/glory points/bot count only when actually returned.
+- Initial provider status running must display Running, never Completed.
+
+Do not hardcode any homepage promotional cost. Preserve owner-configurable retail price controls and service toggles.
+
+G. PAYMENT INSTRUCTIONS — MANUAL ONLY
+Use existing server secrets for configured receiving numbers. Previously supplied payment destinations are:
+- bKash: 01799920201
+- Nagad: 01799920201
+- Upay: 01799920201
+Existing environment names:
+PAYMENT_BKASH_NUMBER
+PAYMENT_NAGAD_NUMBER
+PAYMENT_UPAY_NUMBER
+Do not hardcode fallback numbers; if an existing secret is missing, show that payment method as unavailable and flag owner diagnostics. These numbers may be shown as intended receiving instructions, but never use them as proof of payment.
+
+Customer steps:
+1. Pick one service.
+2. Enter Player UID/Guild UID and supported region.
+3. See exact BDT selling price.
+4. Choose configured wallet method.
+5. Copy receiver number and amount, then pay in the wallet app.
+6. Submit sender phone and TrxID.
+7. See “Payment submitted — waiting for owner verification.”
+
+There is NO automatic bKash/Nagad/Upay verification API configured. Do not fake automatic payment success. Owner manually checks the actual wallet transaction then marks it verified. Only owner approval may trigger supplier dispatch.
+
+H. OWNER DASHBOARD
+Routes: preserve /owner and /admin alias if present.
+Google Sign-In only for the one exact owner Gmail. Use redirect flow on Android/mobile.
+Dashboard cards:
+- Provider connection status (safe status only).
+- Supplier balance and currency (owner only).
+- Total real orders; Likes; Guild; payment submitted; verified; running; completed; failed; under review.
+- Search/filter order IDs, service, customer ID, UID/Guild, method, date and status.
+- Payment method, sender number, TrxID (owner-only).
+- Approve & Process; Reject; Under Review; Reconcile.
+- Actual provider order IDs and actual provider response.
+- Private supplier costs, exchange rate, profit estimate only when actual supplier charge exists.
+- Edit selling prices and enable/disable services.
+- Owner audit history.
+- Firebase, owner auth, provider secret-presence and App Check diagnostics.
+
+Never expose /owner dashboard data to any other Google account. Add `X-Robots-Tag: noindex, nofollow` to owner/private pages and endpoints.
+
+I. SERVER-SIDE SUPPLIER DISPATCH
+Use one server secret FF_GLORY_API_KEY for both services. Keep separate legacy FFGLORY_API_KEY for old store.
+Base URL exactly https://ff-glory.xyz. Use `redirect: 'error'` and Authorization Bearer header. Never call supplier from browser.
+
+Supplier endpoints:
+- GET /api/v1/balance (pre-flight; owner dashboard only)
+- GET /api/v1/account (owner only)
+- GET /api/v1/orders (owner reconciliation)
+- GET /api/v1/guild/groups (owner reconciliation)
+- POST /api/v1/likes/instant (only after owner approval)
+- POST /api/v1/guild/launch (only after owner approval)
+- POST /api/v1/guild/action (owner only; use only documented action schemas; destructive stop/restart/delete require a second confirmation)
+
+Flow:
+1. Customer order writes an initial AWAITING_PAYMENT / NOT_SUBMITTED order and linked safe tracking document. No supplier request.
+2. Customer writes payment submission + deterministic unique TrxID claim atomically. No supplier request.
+3. Owner checks actual wallet transaction manually.
+4. Owner clicks Approve & Process.
+5. Backend validates Firebase ID token and exact owner email.
+6. Backend obtains atomic Firestore dispatch lock using authenticated owner token / REST transaction or update precondition. One order can dispatch only once.
+7. Backend checks supplier balance.
+8. Backend sends exactly one supplier POST with FF_GLORY_API_KEY.
+9. Backend saves actual response to private order and safe tracking doc via Firestore REST authenticated with the owner's Firebase ID token, preserving Security Rules.
+10. If provider call times out or acceptance is uncertain, set SUPPLIER_UNKNOWN / UNDER_REVIEW and reconcile via GET endpoints. Never blindly resend POST.
+
+Do not assume the provider supports idempotency. Use at most 60 requests per minute across all FF GLORY endpoints, below provider's limit. Keep polling conservative. If multi-instance deployment makes global throttling impossible without a durable shared counter, state the limitation and implement conservative single-flight dispatch/owner action locking.
+
+Provider response fields may include:
+Likes: order_id, player_uid, player_name, likes_added, region, status, remaining_balance, request_id.
+Guild: order_id, guild_uid, guild_name, level, region, status, charged, remaining_balance, created_at, request_id.
+Only save/display fields genuinely returned. Never expose remaining_balance to customers.
+
+Error handling:
+401 invalid key -> pause dispatch, owner alert.
+402 insufficient provider balance -> stop dispatch, owner alert.
+422 invalid request -> safe validation message.
+429 rate limit -> backoff, no rapid retry.
+502/503/timeout -> uncertainty may exist; reconcile before any retry; set Under Review if unresolved.
+Do not automatically mark refund or promise refund without confirmed reversal.
+
+J. ORDER STATES
+Payment state and fulfilment state are separate.
+Payment: AWAITING_PAYMENT, PAYMENT_SUBMITTED, PAYMENT_VERIFIED, PAYMENT_REJECTED.
+Fulfilment: NOT_SUBMITTED, PROCESSING, RUNNING, COMPLETED, FAILED, SUPPLIER_UNKNOWN, UNDER_REVIEW.
+Customer labels: Awaiting Payment, Payment Verification, Paid, Processing, Running, Completed, Failed, Under Review.
+Guild provider running -> Running; never Completed without actual completed status.
+
+K. FIRESTORE CODE AND ROUTE REQUIREMENTS
+Use existing SDK versions and TypeScript style. Required browser functions:
+- initializeFirebase using existing config (do not duplicate app initialization).
+- createOrderAndTracking() uses crypto.getRandomValues(32), SHA-256, writeBatch, add order and tracking docs atomically; returns order/customer ID and plaintext tracking secret once.
+- submitPayment() creates `paymentTrxClaims/{method_trxid}` and `paymentSubmissions/{trackingHash}` in one writeBatch; no duplicate claim; do not let the browser write owner approval fields.
+- getTracking() hashes user-entered token and performs getDoc on exactly one `tracking/{hash}` document; never query/list tracking collection.
+Required owner functions:
+- signInOwner() uses GoogleAuthProvider and signInWithRedirect.
+- handle redirect result and verify exact owner email + verified email.
+- owner Firestore queries use authenticated Firestore client SDK; rules restrict owner-only.
+- ownerDispatch(orderId) obtains fresh Firebase ID token and POSTs to backend `/api/owner/orders/:id/approve-and-process` with Authorization Bearer token.
+Required backend:
+- verifyOwnerFirebaseToken middleware using Firebase Secure Token JWKS (not service-account keys).
+- FF GLORY API client using process.env.FF_GLORY_API_KEY only.
+- order approval/dispatch lock and supplier request flow above.
+- after response, use Firestore REST path with same owner Firebase ID token to update order and tracking docs; validate owner token again on every request.
+
+Do not create client route that proxies arbitrary URLs or accepts a client-supplied supplier endpoint. Hard-code provider base URL and endpoints.
+
+L. TESTING (REAL, NOT CLAIMED)
+Run and report:
+1. `npm test` (or actual existing test command).
+2. `npx tsc --noEmit` if TypeScript project.
+3. `npm run build` (or actual production build command).
+4. Firebase Rules emulator tests for guest access and owner rules if available.
+5. Real preview Firestore guest create batch (order+tracking), public exact tracking get, and denied order list/read.
+6. Real owner Google sign-in with my confirmed Gmail; deny another account.
+7. Payment submission batch and duplicate TrxID rejection.
+8. Deny customer attempts to set payment verified, provider status, provider order ID, prices, supplier cost, or admin role.
+9. Deny collection listing and cross-order/private payment reads.
+10. Check public config exposes only retail prices, enabled status, regions and configured payment destinations.
+11. Check FF_GLORY_API_KEY, legacy key, GROQ_API_KEY, GAMESKINBO_API_KEY and all private fields absent from frontend JS/bundle, HTML and public API outputs.
+12. Test supplier logic with mocks only. Do not call real supplier POST or spend supplier credits during automated testing.
+13. Test concurrent owner approval attempts; exactly one POST may occur.
+14. Test timeout -> SUPPLIER_UNKNOWN -> GET reconciliation; no blind repeat POST.
+15. Test all old routes/services and their existing limits.
+16. Test Android mobile layout at 320px, order flow, copy buttons, owner Google redirect, logout, and no horizontal overflow.
+17. Test deployed Cloud Run URL after Publish, not only preview.
+18. Check App Check metrics/enforcement if configured; report status precisely.
+
+If any essential security rule cannot be verified, leave live supplier dispatch disabled. Do not fabricate results.
+
+M. PUBLISHING
+When the actual preview tests pass:
+- Prepare production build and deploy the EXISTING app through AI Studio's Publish -> Get Started -> Publish App flow to Cloud Run.
+- Verify correct project selection and existing secrets/config in deployment.
+- Ask me only to confirm any required Google UI consent / publish dialog / billing prompt. Do not accept a paid upgrade or enable billing without my explicit approval.
+- Starter Tier may permit deployment limits; account eligibility and current console prompts govern. Do not promise permanent unlimited free hosting. Cloud Run usage/pricing may apply depending on account tier and actual use.
+- Verify the live URL returns the app and backend health route.
+- Run live smoke tests on public URL.
+- Do not enable live paid supplier dispatch until actual guest Firestore rules, owner Gmail auth, customer tracking, payment approval, and backend supplier safeguards pass.
+
+N. FINAL REPORT (REQUIRED)
+Give precise PASS/FAIL/NOT TESTED for:
+1. Existing features preserved, route by route.
+2. Files changed.
+3. Firestore project/database actually used.
+4. Rules deployed or not deployed; exact test results.
+5. Guest order creation (no customer login).
+6. Payment submission + deterministic duplicate TrxID behavior.
+7. Owner Gmail configured (print email only in private report if needed; never a secret) and owner-only dashboard test.
+8. Tracking privacy test.
+9. App Check setup/enforcement status.
+10. FF GLORY integration endpoint coverage; mock vs live clearly distinguished.
+11. Secret leak scan.
+12. Build/test outputs.
+13. Preview deployment status and public Cloud Run URL if actually deployed.
+14. Separate verdicts: WEBSITE PUBLISHED, CUSTOMER CHECKOUT READY, LIVE PAID ORDERS READY.
+
+Do not claim success unless the relevant live checks pass. If an App Check key, owner Gmail, Firebase console permission, Rules deployment action or Publish confirmation is needed, state exactly one remaining user action, not a long generic checklist.
+
+FINAL DIRECTIVE: Make the smallest safe changes in my existing ArchiverPlaceOxo project. Do not rebuild, redesign, delete, rename or break any existing feature or key. No Neon. No Cloud SQL. No customer login. One confirmed Gmail owner. Manual payment verification. Real FF GLORY dispatch only after owner approval.
+
+============================================================
+PART 2 — SHORT MESSAGE TO SEND WITH THE MASTER PROMPT
+============================================================
+
+Please implement the attached complete specification in my EXISTING ArchiverPlaceOxo project only. Customers must checkout and track orders without login. Only my confirmed Gmail may access /owner and approve payment/FF GLORY fulfilment. Do not use Neon, Cloud SQL, Anonymous Auth, paid IAM upgrades, or customer registration. Use restricted unauthenticated Firestore create-only rules plus exact secret tracking reads, and owner-only Google-authenticated access. Preserve all existing services, APIs, routes, prices, secrets and design. Test the real Firestore Rules and owner Gmail flow, then publish the existing site to Cloud Run if every required check passes. Do not claim anything works unless tested.
+
+============================================================
+PART 3 — CORE REFERENCE CODE (ADAPT TO ACTUAL PROJECT)
+============================================================
+
+The code snippets below are patterns, not drop-in replacements for the whole repository. The AI Studio agent must inspect existing files, Firebase initialization, dependency versions, TypeScript settings and route conventions before integrating them.
+
+3A. FIREBASE INITIALIZATION (BROWSER)
+
+```ts
+// src/lib/firebase.ts
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
+
+// Use the existing AI Studio-provisioned Firebase web config.
+// Firebase web config/API key is public application configuration, not a server secret.
+// Do not put FF_GLORY_API_KEY or other server secrets here.
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: 'gen-lang-client-0505350227',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+};
+
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+export const auth = getAuth(app);
+export const db = getFirestore(app, 'ai-studio-archiverplaceoxo-01618792-2a98-424c-917d-08ddccba13a7');
+```
+
+Important: Firebase JS SDK database initialization syntax can vary by SDK version. Confirm that the named database is supported by the installed SDK and use the official API for that SDK version; do not silently connect to `(default)` if this is a named Firestore database. The agent must verify the actual database ID in a real request.
+
+3B. GENERATE A RANDOM CUSTOMER TRACKING SECRET
+
+```ts
+// src/lib/trackingSecret.ts
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function createTrackingCredential() {
+  const random = new Uint8Array(32); // 256 bits
+  crypto.getRandomValues(random);
+  const secret = bytesToHex(random);
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(secret)
+  );
+  const trackingHash = bytesToHex(new Uint8Array(digest));
+  return { secret, trackingHash };
+}
+```
+
+Show `secret` only once; store only `trackingHash`. Anyone possessing the secret can access the corresponding limited tracking record. Never log it.
+
+3C. CREATE ORDER AND TRACKING DOCUMENT TOGETHER
+
+```ts
+// Illustrative; adapt field names and rules to project schema.
+import { collection, doc, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { db } from './firebase';
+import { createTrackingCredential } from './trackingSecret';
+
+export async function createGuestOrder(input: {
+  service: 'LIKES' | 'GUILD';
+  targetId: string;
+  region: string;
+  priceBdt: number;
+}) {
+  validateServiceInput(input); // Implement strict same validation on server/rules.
+
+  const orderRef = doc(collection(db, 'orders'));
+  const { secret, trackingHash } = await createTrackingCredential();
+  const customerId = `APO-${orderRef.id.slice(0, 10).toUpperCase()}`;
+  const trackingRef = doc(db, 'tracking', trackingHash);
+
+  const batch = writeBatch(db);
+  batch.set(orderRef, {
+    orderId: orderRef.id,
+    customerId,
+    service: input.service,
+    targetId: input.targetId,
+    region: input.region,
+    priceBdt: input.priceBdt,
+    currency: 'BDT',
+    trackingHash,
+    paymentStatus: 'AWAITING_PAYMENT',
+    fulfillmentStatus: 'NOT_SUBMITTED',
+    createdAt: serverTimestamp(),
+  });
+  batch.set(trackingRef, {
+    orderId: orderRef.id,
+    customerId,
+    service: input.service,
+    region: input.region,
+    paymentLabel: 'Awaiting Payment',
+    fulfillmentLabel: 'Not submitted',
+    createdAt: serverTimestamp(),
+  });
+  await batch.commit();
+  return { orderId: orderRef.id, customerId, trackingSecret: secret };
+}
+```
+
+The actual Firestore rules must verify the paired documents using getAfter(). The code must not trust priceBdt from the browser; it must load the current public catalog price and the Rules must validate the exact configured price. This example is not ready to paste without matching your existing project schema.
+
+3D. PAYMENT SUBMISSION + DETERMINISTIC TRXID CLAIM (REFERENCE)
+
+```ts
+import { doc, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { db } from './firebase';
+
+export async function submitPayment(input: {
+  trackingHash: string;
+  orderId: string;
+  method: 'BKASH' | 'NAGAD' | 'UPAY';
+  senderPhone: string;
+  trxId: string;
+}) {
+  const trxId = input.trxId.trim().toUpperCase();
+  if (!/^[A-Z0-9_-]{4,64}$/.test(trxId)) throw new Error('Invalid TrxID format');
+  if (!/^[a-f0-9]{64}$/.test(input.trackingHash)) throw new Error('Invalid tracking credential');
+
+  // The same wallet method + TrxID maps to exactly one deterministic claim path.
+  const claimId = `${input.method}_${trxId}`;
+  const claimRef = doc(db, 'paymentTrxClaims', claimId);
+  const paymentRef = doc(db, 'paymentSubmissions', input.trackingHash);
+  const batch = writeBatch(db);
+
+  batch.set(claimRef, {
+    claimId, trackingHash: input.trackingHash, orderId: input.orderId,
+    method: input.method, trxId, createdAt: serverTimestamp(),
+  });
+  batch.set(paymentRef, {
+    trackingHash: input.trackingHash, orderId: input.orderId,
+    method: input.method, senderPhone: input.senderPhone.trim(), trxId,
+    paymentStatus: 'SUBMITTED', createdAt: serverTimestamp(),
+  });
+  // Both writes must be validated atomically by Rules using existsAfter/getAfter.
+  // A duplicate claim must make the entire batch fail.
+  await batch.commit();
+}
+```
+
+This is only safe if Firestore Rules verify (a) the deterministic claim ID exactly matches method + normalized TrxID, (b) the claim document did not already exist, (c) the payment document refers to the matching existing order/tracking record, and (d) both are created in the same batch using getAfter(). The payment documents and claims must remain unreadable to public clients. Do not claim duplicate protection unless these Rules are deployed and tested under concurrent submissions.
+
+3E. LOOK UP ONE TRACKING RECORD ONLY
+
+```ts
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from './firebase';
+
+export async function lookupTracking(secret: string) {
+  if (!/^[a-f0-9]{64}$/i.test(secret)) {
+    throw new Error('Invalid tracking code');
+  }
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
+  const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  const snapshot = await getDoc(doc(db, 'tracking', hash));
+  if (!snapshot.exists()) throw new Error('Tracking record not found');
+  return snapshot.data(); // Must contain safe display fields only.
+}
+```
+
+The UI must not query the tracking collection or list all tracking records.
+
+3F. OWNER GOOGLE SIGN-IN (ANDROID-FRIENDLY REDIRECT)
+
+```ts
+import { GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
+import { auth } from './firebase';
+
+export async function startOwnerGoogleSignIn() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  await signInWithRedirect(auth, provider);
+}
+
+export async function finishOwnerRedirect() {
+  const result = await getRedirectResult(auth);
+  const user = result?.user ?? auth.currentUser;
+  if (!user) return null;
+  const email = (user.email ?? '').toLowerCase();
+  // UX check only; Firestore Rules AND server must also enforce OWNER_EMAIL.
+  if (!user.emailVerified || email !== OWNER_EMAIL.toLowerCase()) {
+    await auth.signOut();
+    throw new Error('This Google account is not authorized for the owner dashboard.');
+  }
+  return user;
+}
+```
+
+`OWNER_EMAIL` here is a confirmed, non-secret application allowlist value generated by the agent from the Gmail address you provide. Do not invent or guess it. Firebase provider configuration must have Google sign-in enabled. Redirect sign-in is recommended on mobile.
+
+3G. SEND FRESH FIREBASE ID TOKEN TO OWNER BACKEND
+
+```ts
+import { auth } from './firebase';
+
+export async function ownerApi(path: string, body: unknown) {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Owner sign-in required');
+  const idToken = await user.getIdToken();
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message ?? 'Owner operation failed');
+  return data;
+}
+```
+
+3H. VERIFY OWNER FIREBASE TOKEN IN NODE SERVER
+
+```ts
+// server/security/verifyOwnerFirebaseToken.ts
+import { createRemoteJWKSet, jwtVerify } from 'jose';
+
+const PROJECT_ID = 'gen-lang-client-0505350227';
+const ownerEmail = process.env.OWNER_EMAIL?.trim().toLowerCase();
+const jwks = createRemoteJWKSet(new URL(
+  'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
+));
+
+export async function verifyOwnerFirebaseToken(token: string) {
+  if (!ownerEmail) throw new Error('OWNER_EMAIL is not configured');
+  const { payload } = await jwtVerify(token, jwks, {
+    issuer: `https://securetoken.google.com/${PROJECT_ID}`,
+    audience: PROJECT_ID,
+  });
+  if (
+    typeof payload.email !== 'string' ||
+    payload.email.toLowerCase() !== ownerEmail ||
+    payload.email_verified !== true ||
+    typeof payload.sub !== 'string' ||
+    !payload.sub
+  ) {
+    throw new Error('Owner access denied');
+  }
+  return payload;
+}
+```
+
+Do not rely only on this backend check: Firestore rules must independently check the owner email and verified-email claim. The backend must validate the token on every protected route. Never log the token.
+
+3I. SERVER-ONLY FF GLORY CLIENT
+
+```ts
+// server/services/ffGloryClient.ts
+const BASE = 'https://ff-glory.xyz';
+
+export async function submitLikes(uid: string, region: string) {
+  const key = process.env.FF_GLORY_API_KEY;
+  if (!key) throw new Error('FF_GLORY_API_KEY is not configured');
+  const response = await fetch(`${BASE}/api/v1/likes/instant`, {
+    method: 'POST',
+    redirect: 'error',
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ uid, region }),
+  });
+  const raw = await response.json().catch(() => null);
+  if (!response.ok) {
+    // Map status to safe application error; do not include key or full raw internals.
+    throw mapSupplierError(response.status, raw);
+  }
+  validateLikesResponse(raw); // Require a real order reference when docs require it.
+  return raw;
+}
+
+export async function submitGuild(guildUid: string, region: string) {
+  const key = process.env.FF_GLORY_API_KEY;
+  if (!key) throw new Error('FF_GLORY_API_KEY is not configured');
+  const response = await fetch(`${BASE}/api/v1/guild/launch`, {
+    method: 'POST',
+    redirect: 'error',
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ guild_uid: guildUid, region }),
+  });
+  const raw = await response.json().catch(() => null);
+  if (!response.ok) throw mapSupplierError(response.status, raw);
+  validateGuildResponse(raw);
+  return raw;
+}
+```
+
+This is a reference pattern. Implement the existing provider schema, timeouts, safe response mapping, rate limit and reconciliation in the actual project. No supplier POST may occur on order creation or payment submission.
+
+3J. SERVER DISPATCH ROUTE SHAPE
+
+```ts
+// Pseudocode outline — use the existing Express route/middleware structure.
+app.post('/api/owner/orders/:id/approve-and-process', async (req, res) => {
+  const bearer = readBearerToken(req);
+  const owner = await verifyOwnerFirebaseToken(bearer);
+  const { orderId } = req.params;
+
+  // 1. Read/claim this exact order through Firestore REST using the same owner ID token.
+  // 2. Atomically require paymentStatus === PAYMENT_VERIFIED and fulfillmentStatus === NOT_SUBMITTED.
+  // 3. Set a durable submission lock / PROCESSING state with a write precondition.
+  // 4. Commit lock before any network supplier call.
+  // 5. Check supplier balance.
+  // 6. Send one matching supplier POST.
+  // 7. Write actual response to orders and safe tracking doc using Firestore REST + owner ID token.
+  // 8. If timeout or uncertain response, mark SUPPLIER_UNKNOWN / UNDER_REVIEW and reconcile by GET.
+  // 9. Never repeat a supplier POST automatically.
+});
+```
+
+Critical: Firestore REST transactions and commit APIs must be implemented correctly for the exact database ID. Do not leave a race-prone read-then-write sequence. Do not hold a database transaction open while waiting for FF GLORY network response. The durable lock is committed first; then perform the provider request exactly once.
+
+3K. SAMPLE OWNER RULE HELPER
+
+```javascript
+function isOwner() {
+  return request.auth != null
+    && request.auth.token.email == 'THE_CONFIRMED_OWNER_GMAIL'
+    && request.auth.token.email_verified == true;
+}
+```
+
+Replace the placeholder only after I provide the exact Gmail address to AI Studio. The email is not a secret. It must match the server OWNER_EMAIL setting exactly. Do not use a first-user-wins owner claim.
+
+A complete Rules file must include exact collection matches, field allowlists, types, sizes, service/region/price/state validation, getAfter() binding for paired order+tracking writes, deterministic TrxID-claim linking, owner-only reads/lists, tracking get-only, and a final deny-all wildcard. Do not paste a partial rule file into production and claim it is secure.
+
+============================================================
+PART 4 — EXACT CUSTOMER FLOW / OWNER FLOW
+============================================================
+
+CUSTOMER FLOW
+1. Open /free-fire-services.
+2. Choose Instant Likes or Guild Glory Bot.
+3. Enter numeric Player UID or Guild UID.
+4. Choose only a valid region for that service.
+5. See the correct BDT price.
+6. Press Place Order.
+7. Browser creates an order and tracking record together using a random secret.
+8. Customer sees Customer/Order ID and private tracking code ONCE. Provide copy buttons.
+9. Customer copies the bKash/Nagad/Upay receiver number and amount; makes payment in wallet app.
+10. Customer submits wallet method, sender phone, and TrxID.
+11. UI displays Payment Submitted — Waiting for Owner Verification.
+12. Customer visits /track-orders and enters tracking code. Only one limited tracking document is fetched.
+
+OWNER FLOW
+1. Open /owner.
+2. Tap Continue with Google.
+3. Google redirect sign-in; only exact OWNER_EMAIL is accepted.
+4. Owner sees private order queue.
+5. Owner checks real payment received in wallet app.
+6. Owner marks payment verified.
+7. Owner presses Approve & Process and confirms.
+8. Server validates owner ID token; claims durable order lock; checks supplier balance; sends exactly one FF GLORY POST.
+9. Server persists actual result and safe tracking status.
+10. Customer sees real status/result via tracking code.
+
+PAYMENT IS MANUAL. A TrxID submission is not payment verification. Never show Payment Successful until owner independently verifies receipt.
+
+============================================================
+PART 5 — EXISTING CONFIGURATION TO PRESERVE
+============================================================
+
+Keep these current values/settings if they still match current AI Studio Secrets/config:
+FF_GLORY_LIKES_PRICE_BDT=130
+FF_GLORY_GUILD_PRICE_BDT=160
+FF_GLORY_INR_TO_BDT_RATE=1.35
+FF_GLORY_LIKES_ENABLED=true
+FF_GLORY_GUILD_ENABLED=true
+
+Existing secrets that must remain separate and intact:
+GROQ_API_KEY
+GAMESKINBO_API_KEY
+FFGLORY_API_KEY       (legacy external store)
+FF_GLORY_API_KEY      (new reseller Likes + Guild, one shared key)
+PAYMENT_BKASH_NUMBER
+PAYMENT_NAGAD_NUMBER
+PAYMENT_UPAY_NUMBER
+OWNER_EMAIL           (exact Gmail allowlist; configure after owner tells AI Studio)
+
+Do not ask me to paste existing API keys into source code or the prompt. The payment numbers previously supplied are 01799920201 for bKash, Nagad and Upay; continue to read the server-side settings/secret values rather than hardcoding a fallback into the frontend.
+
+============================================================
+PART 6 — PUBLISHING IN AI STUDIO
+============================================================
+
+Google AI Studio Build mode supports a full-stack web app with React/frontend and Node.js backend. The app can be deployed to Cloud Run from the AI Studio Publish flow. Google documentation describes Publish -> Get Started -> Publish App; depending on account eligibility and tier, deployment limits, billing prompts, or project setup may appear. Do not promise permanent free hosting or accept a paid billing upgrade without my explicit approval.
+
+After all live verification passes:
+1. In existing AI Studio project, inspect Preview at desktop/mobile width.
+2. Run build and tests; fix failures.
+3. Verify all existing service routes and APIs still work.
+4. Verify Firestore Rules are actually deployed, not just saved in a local file.
+5. Verify guest order+tracking creation and payment proof path in the real Firestore database.
+6. Verify owner-only Gmail access and denied other-account access.
+7. Verify real backend supplier-key presence but DO NOT place a real supplier order in automated tests.
+8. Keep live supplier dispatch disabled until all checks pass and owner intentionally approves first genuine test order.
+9. Tap Publish in AI Studio, choose the existing intended project, review any billing notice. Do not accept paid upgrade without consent.
+10. When deployment finishes, capture and test the actual Cloud Run public URL. Do not invent a URL.
+11. Run smoke tests against the live URL: home, /free-fire-services, /track-orders, /owner, /chat, /free-fire, /speed-test, /store, /contact, /privacy, /terms.
+12. Give separate honest verdicts: PREVIEW READY / WEBSITE PUBLISHED / LIVE PAID ORDERS READY.
+
+I cannot click the AI Studio Publish button or change its account/billing confirmation from this ChatGPT conversation. AI Studio must perform deployment in its own UI, and I may need to confirm the final Publish button or any account prompt on Android.
+
+============================================================
+PART 7 — IMPORTANT SECURITY AND LIMITATIONS
+============================================================
+
+1. Public unauthenticated Firestore create-only access has a spam/quota-exhaustion risk. Strict Rules prevent public reads and privileged writes, but Rules do not provide robust IP rate limiting. App Check should be registered and enforced after testing. Owner approval prevents spam from spending reseller funds, but spam can still consume Firestore quota.
+2. Tracking code is a bearer secret. Whoever has it can access the corresponding safe tracking doc. Never include private payment details or supplier metadata there.
+3. Do not place API secrets in browser code. Firebase web config is public; FF_GLORY_API_KEY, GROQ_API_KEY, GAMESKINBO_API_KEY and legacy FFGLORY_API_KEY are private server secrets.
+4. Owner Google sign-in must be restricted by exact Gmail in BOTH Firestore Rules and backend token verification. A frontend-only email check is not security.
+5. If the AI Studio Starter Tier backend cannot run the Node.js server or cannot access its configured server secrets, stop and explain. Do not proxy the FF GLORY key through the browser.
+6. Do not let customers set price, paid=true, paymentStatus=verified, fulfilmentStatus=completed, provider order IDs, provider response, supplier cost, owner UID or admin privileges.
+7. Firestore Rules are not filters. An owner query must be designed so the Rules allow the entire query; public clients must never query whole private collections.
+8. Deterministic TrxID claim IDs and payment-submission docs must be committed atomically and rules must verify both writes with getAfter(). If rules do not prove the claim link, do not claim duplicate prevention.
+9. The public web app can be published even while live paid orders are disabled. Do not equate a public URL with a verified payment/fulfilment system.
+10. Personal wallet numbers do not create direct payment API checkout. Manual owner verification remains the real payment mechanism.
+
+============================================================
+SHORT STATUS MESSAGE TO EXPECT FROM AI STUDIO
+============================================================
+
+Do not answer “completed” until the real checks pass. Return a short summary with:
+- Existing routes preserved: PASS/FAIL.
+- Firestore Rules deployed: PASS/FAIL and actual rules test result.
+- Guest order + tracking creation: PASS/FAIL.
+- Payment submission + duplicate TrxID claim: PASS/FAIL.
+- Owner Gmail-only dashboard: PASS/FAIL.
+- Server-side FF GLORY key: configured/missing (never print value).
+- Supplier mocked tests: pass/fail; real POST not run.
+- Public deployment URL: actual URL only if deployed.
+- Live paid orders: READY / NOT READY with exact reason.
+
+END OF PACKAGE

@@ -1,0 +1,13 @@
+FINAL EXECUTION REQUEST — ARCHIVERPLACEOXO
+
+I have already added the required secrets/environment variables. Read and follow the attached file: ARCHIVERPLACEOXO_MASTER_GOOGLE_AI_STUDIO_EXECUTION_PROMPT.txt.
+
+Now inspect and UPDATE MY EXISTING WEBSITE IN PLACE. Do not rebuild it, redesign it, remove existing pages, or break Groq chat, Games Kinbo, Cloudflare Speed Test, the old FFGlory Store, or any configured limits.
+
+Finish the complete manual bKash/Nagad/Upay payment flow, Neon PostgreSQL persistence, private owner-only admin dashboard, Customer ID + private access code tracking (no customer login), and the one shared FF_GLORY_API_KEY integration for Likes (৳130) and Guild Glory (৳160). Use the already configured secrets; check their presence without printing or exposing their values. Never ask me to paste secrets into chat or source code.
+
+IMPORTANT: Customer TrxID submission is NOT payment verification. Do not send a supplier order until I manually verify the actual incoming transfer in my wallet and click APPROVE & PROCESS in the authenticated owner dashboard. Block duplicate TrxIDs and concurrent approvals. If a supplier POST times out and its outcome is uncertain, mark it SUPPLIER_UNKNOWN and do not blindly retry.
+
+Use a mock provider for tests. Never send real Likes/Guild orders or spend supplier balance during testing. Verify the exact https://ff-glory.xyz host and documented API paths before sending credentials or enabling live dispatch. Never substitute .pro for .xyz. Keep the old FFGLORY_API_KEY integration separate.
+
+Implement the actual code, database migrations, frontend, backend routes, validation, security, tests, and deployment compatibility. Run build/type/lint/tests that are available, fix real errors, and give me the exact truthful PASS / FAIL / NOT RUN report plus only the remaining setup steps. Do not claim success for anything you did not verify.

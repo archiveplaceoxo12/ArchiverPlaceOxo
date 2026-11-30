@@ -1,0 +1,570 @@
+ARCHIVERPLACEOXO — ADD FF GLORY INSTANT LIKES + GUILD GLORY SERVICES
+Complete Existing-Project Integration Specification for Google AI Studio Build
+
+PURPOSE
+Add two new customer-facing Free Fire services to the CURRENT existing website:
+1. Free Fire Instant Likes
+2. Free Fire Guild Glory Bot
+
+This is an additive integration. It is NOT a new-site request, redesign, migration, or replacement of existing services. Read this entire file before editing. Keep the existing project working and preserve every unrelated feature.
+
+================================================================================
+PART 0 — HIGHEST-PRIORITY PROJECT PRESERVATION RULES
+================================================================================
+
+0.1 WORK IN THE CURRENT PROJECT ONLY
+- The existing website in this conversation is ArchiverPlaceOxo. An older supplied template mentions SeroAllInOne; do not rename the actual current project to SeroAllInOne. Inspect the project actually open in Google AI Studio and preserve its existing brand/title.
+- Do NOT create a new project, fresh scaffold, second app, new framework or replacement UI.
+- Do NOT rebuild from scratch.
+- Do NOT delete, rename, replace, or break any existing working page, route, component, design system, API integration, navigation item, configuration or database.
+- Make additive changes only, with a recoverable checkpoint/version first if available.
+- Inspect the current app before editing: package.json, lockfile, routes, sidebar, design tokens, React components, server entry point, server routes, middleware, database, authentication if any, existing payment system if any, all current environment-variable NAMES, existing Store, existing FFGlory integration, Games Kinbo, Groq chat and Cloudflare Speed Test.
+- Read all project files already attached to this Google AI Studio conversation. Preserve their non-conflicting instructions. This document defines the new Instant Likes/Guild Glory feature and overrides only conflicting requirements for this new feature.
+- After implementation, run real build and tests. Do not merely create a plan or visual mock-up.
+
+0.2 PRESERVE EXISTING ARCHITECTURE AND BRAND
+- Keep the existing ArchiverPlaceOxo branding, color palette, typography, buttons, cards, sidebar/hamburger, responsive breakpoints and layout.
+- Keep Groq as the ONLY AI provider. Do not reintroduce OpenRouter, Venice, NEAR AI or any other AI provider.
+- Keep the existing Games Kinbo Free Fire player/profile lookup at its current route, likely `/free-fire`. Do not replace it with the new FF GLORY services.
+- Keep the existing FFGlory reseller integration/Store if it is already working. The new API is a separate integration unless the owner explicitly approves migration. Do not overwrite or confuse existing `FFGLORY_API_KEY` with the new `FF_GLORY_API_KEY`.
+- Keep the Cloudflare browser Speed Test using `@cloudflare/speedtest`. Do not move the website hosting to Cloudflare and do not add Cloudflare account keys/Zone IDs for this speed test.
+- Keep all other existing routes, settings, privacy/terms, contact and thank-you pages.
+- Preserve current no-login behavior: the last verified ArchiverPlaceOxo build has no customer login, Firebase, registration, user accounts or admin dashboard. Do not add Firebase or a new customer-authentication provider. If the actual open project already contains a secure authentication/admin system, preserve and reuse it; do not replace it.
+- Preserve existing numeric rate limits, daily caps, token limits, concurrency values, provider secrets and current configuration exactly. Do not ask the owner for duplicate keys or numeric settings.
+
+0.3 ADD ONE NEW SECTION, NOT TWO PROVIDER INTEGRATIONS
+Create one new navigation section/page named `FREE FIRE SERVICES` with two product/service choices:
+- `FREE FIRE INSTANT LIKES`
+- `FREE FIRE GUILD GLORY BOT`
+
+Both services use ONE FF GLORY reseller API integration, ONE new API key secret name (`FF_GLORY_API_KEY`), one backend provider client and two operation methods/endpoints. Do not ask the owner for a separate Likes key and Guild key. Do not create two independent provider integrations.
+
+Recommended route: `/free-fire-services`. Keep `/free-fire` for the existing Games Kinbo lookup. Add a new sidebar entry without removing any existing entry. Either show two cards/tabs under `/free-fire-services` or separate child routes if that fits the existing routing conventions. Do not change the existing `/store` route unless needed for a link to this new section.
+
+================================================================================
+PART 1 — PROVIDER DOMAIN AND DOCUMENTATION VERIFICATION (CRITICAL)
+================================================================================
+
+OWNER-SUPPLIED PROVIDER DETAILS:
+- API base URL: `https://ff-glory.xyz`
+- Documentation URL: `https://ff-glory.xyz/docs`
+- Secret name: `FF_GLORY_API_KEY`
+- Authentication: `Authorization: Bearer <token>`
+- Content type: `application/json`
+- Provider rate limit stated by owner: 60 requests per minute.
+
+DOMAIN MISMATCH THAT MUST BE RESOLVED BEFORE LIVE CALLS:
+The owner supplied `.xyz` URLs. However, a searchable public documentation result containing the same endpoint paths and Bearer authentication was found at `https://ff-glory.pro/docs` — a different hostname. The legacy integration in the current website used another host, `https://www.ffglory.pro`. These hosts must not be assumed to be the same API or share credentials.
+
+MANDATORY RULES:
+1. First attempt to fetch and inspect the exact owner-supplied `https://ff-glory.xyz/docs` from the Google AI Studio/runtime environment.
+2. Confirm the `.xyz` domain's TLS/HTTPS identity, official provider ownership, API base URL, docs content, endpoint paths, auth method, response schemas and rate limit.
+3. Compare it with any `.pro` documentation only to identify the mismatch. Do NOT silently switch the `.xyz` host to `.pro` or `www.ffglory.pro`.
+4. Never send the owner's Bearer token to `.pro` or the older `ffglory.pro` host unless the owner/provider explicitly confirms that hostname is the correct official endpoint for this new API key.
+5. If `.xyz` docs cannot be retrieved or do not confirm the supplied API contract, keep the new live purchase endpoints disabled and report exactly what provider confirmation is required. You may still build the UI and mock-mode tests, but do not send real credentials or billable requests to an unverified host.
+6. Do not invent endpoint paths, response properties, request fields, pricing, advertised Likes quantities, order status meanings or callbacks. Use the owner's supplied contract only as a proposed schema until verified by the correct `.xyz` documentation.
+
+REFERENCE RESULTS FOR COMPARISON ONLY:
+- A search-indexed page at `https://ff-glory.pro/docs` contains `POST /api/v1/likes/instant`, `POST /api/v1/guild/launch`, `GET /api/v1/orders`, `GET /api/v1/guild/groups`, `POST /api/v1/guild/action`, Bearer authentication and a 60 req/min limit.
+- This is not proof that the `.xyz` host is identical.
+- Legacy `https://www.ffglory.pro/api-docs` also belongs to the previous reseller integration and must not be mixed with the new one.
+
+================================================================================
+PART 2 — NEW FF GLORY API CREDENTIAL AND SERVER-ONLY SECURITY
+================================================================================
+
+New secret name: `FF_GLORY_API_KEY`.
+
+This is separate from any existing legacy secret named `FFGLORY_API_KEY` (without the underscore between FF and GLORY). Do not overwrite, rename or reuse the old secret for this new provider unless the owner explicitly confirms they are the same key and same API.
+
+Authentication as supplied by the owner:
+`Authorization: Bearer ${FF_GLORY_API_KEY}`
+`Content-Type: application/json`
+
+SECURITY RULES:
+- Store the new key only in Google AI Studio server-side Secrets / server environment.
+- Never put the token in frontend React, HTML, browser JavaScript, public settings, query strings, client network requests, localStorage, sessionStorage, GitHub, logs, screenshots, error responses or source maps.
+- Browser must call same-origin ArchiverPlaceOxo routes only. Backend makes requests to the verified provider host.
+- Do not accept a caller-supplied API base URL or arbitrary upstream URL. Hardcode the confirmed provider base URL in server-side provider configuration.
+- Redact Authorization headers and any token fragments from logs, errors, traces and analytics.
+- Do not print the key, partial key, prefix, suffix or environment value in diagnostics.
+- Do not use a public “test API key” field.
+- If the secret is absent, display a safe configured/not-configured state and report only the missing secret NAME. Never ask the owner to paste the key into chat.
+- If the key has previously been shared/exposed, instruct the owner to revoke/refresh it with the provider before production.
+- All billable operations must be executed server-to-server only.
+
+Provider limit stated by owner: maximum 60 requests per minute. Apply a global provider request limiter across both Likes and Guild Glory operations, balance/account checks, status polling and order reconciliation. Also keep per-IP/per-order submission limits. Never exceed 60 total requests/minute. If the current hosting is multi-instance, in-memory limits are not global; inspect current storage and state the limitation rather than claiming a global guarantee.
+
+================================================================================
+PART 3 — SERVICE ONE: FREE FIRE INSTANT LIKES
+================================================================================
+
+Product title: `FREE FIRE INSTANT LIKES`.
+
+Owner-supplied endpoint (use only after `.xyz` host verification):
+`POST https://ff-glory.xyz/api/v1/likes/instant`
+
+Headers:
+- `Authorization: Bearer ${FF_GLORY_API_KEY}`
+- `Content-Type: application/json`
+
+Request body:
+```json
+{
+  "uid": "PLAYER_UID",
+  "region": "BD"
+}
+```
+
+Input contract supplied by owner:
+- `uid`: required string, digits only, 5–24 digits.
+- `region`: optional; if omitted, use the provider's verified documented default.
+- Likes service region list supplied by owner: `IND`, `BD`, `PK`, `SG`, `ME`, `BR`.
+- Verify exact list/default in the actual `.xyz` documentation before exposing choices.
+- Keep UID as a string; do not parse as JavaScript Number because long numeric identifiers can lose precision.
+
+FRONTEND FORM:
+- Service card named `FREE FIRE INSTANT LIKES`.
+- Free Fire Player UID input.
+- Server Region dropdown populated from provider-confirmed supported regions.
+- Show actual provider-advertised Likes quantity only if live docs/product metadata confirms it. Do not assume 220+ or any other quantity without verification.
+- Show owner-configured retail price in Bangladeshi Taka (BDT, ৳). Do not show supplier cost or profit to customers.
+- Order review/confirmation screen with service, target UID, region, retail price and terms.
+- Payment status and provider order status.
+- Clear validation, loading, disabled, pending, failed and under-review states.
+- Show actual provider response fields only; no fake player names, order IDs, delivery messages or likes count.
+
+ORDER WORKFLOW:
+1. Validate the UID and selected region server-side.
+2. Confirm the service is enabled by owner configuration.
+3. Calculate the retail price server-side. Ignore any price passed by the browser.
+4. Create an internal order record in the existing persistent database if one exists, with status `AWAITING_PAYMENT`.
+5. Verify the customer's payment using an existing real payment system if one is already integrated. A browser redirect, customer-entered transaction reference, screenshot or “I paid” button alone is not proof.
+6. Before the supplier POST, check the supplier balance using the correct documented account/balance endpoint and verify it is sufficient. Keep private supplier balance hidden from customers.
+7. Only after genuine payment verification and sufficient supplier balance, submit the server-side Likes request.
+8. Parse the actual response and store the actual provider order ID/request ID, player UID, player name if returned, Likes added, region, provider status and supplier charge if documented.
+9. Show the actual result to the customer. Do not say delivered/completed unless the actual provider response/status confirms that.
+10. Protect against double-click, page refresh, client retries and concurrent submissions. One internal order must not create multiple supplier orders.
+11. If a billable request times out after being sent, do not blindly resubmit. Reconcile through the documented supplier orders endpoint first. If the outcome remains ambiguous, mark `UNDER_REVIEW`.
+
+Owner-supplied possible successful response fields:
+- `order_id`
+- `player_uid`
+- `player_name`
+- `likes_added`
+- `region`
+- `status`
+- `remaining_balance`
+- `request_id`
+
+Use only fields actually returned by the verified API. `remaining_balance` is private supplier account data; never show it in the customer response. Do not assume every response includes all fields.
+
+================================================================================
+PART 4 — SERVICE TWO: FREE FIRE GUILD GLORY BOT
+================================================================================
+
+Product title: `FREE FIRE GUILD GLORY BOT`.
+
+Owner-supplied endpoint (use only after `.xyz` host verification):
+`POST https://ff-glory.xyz/api/v1/guild/launch`
+
+Headers:
+- `Authorization: Bearer ${FF_GLORY_API_KEY}`
+- `Content-Type: application/json`
+
+Request body:
+```json
+{
+  "guild_uid": "GUILD_ID",
+  "region": "BD"
+}
+```
+
+Input contract supplied by owner:
+- `guild_uid`: required string, numeric characters only. Confirm min/max length from the actual docs; do not invent the bound.
+- `region`: optional only if the provider documents a default.
+- Guild service regions supplied by owner: `IND`, `BD`, `PK`, `SG`.
+- Do not show Likes-only regions (`ME`, `BR`) in the Guild dropdown unless the Guild endpoint separately confirms them.
+
+FRONTEND FORM:
+- Separate card/form named `FREE FIRE GUILD GLORY BOT`.
+- Guild ID numeric-string input.
+- Server Region dropdown populated only from the Guild endpoint's verified region list.
+- Display real provider-defined service details only when the provider documents them.
+- Owner-configured retail price in BDT (৳), not supplier cost.
+- Order review, payment status, provider status and provider order reference.
+- Do not use static/fake group name, level, bot count or estimated completion time.
+
+ORDER WORKFLOW:
+1. Validate Guild ID and region server-side.
+2. Resolve retail price from server-owned configuration, never browser data.
+3. Create internal order with `AWAITING_PAYMENT` in existing persistent storage if available.
+4. Verify payment through the existing real payment flow before supplier submission.
+5. Check supplier balance before launch.
+6. Submit `POST /api/v1/guild/launch` from the backend only after verified payment and sufficient balance.
+7. Save actual response fields: order ID, Guild UID, Guild name if returned, level, region, status, charge, created_at and request ID when present.
+8. The initial status supplied by the owner may be `running`. Map it to `RUNNING`, not `COMPLETED`.
+9. Track progress via documented order/group endpoints. Only show fields actually returned.
+10. Duplicate submission lock and timeout reconciliation are mandatory; never blindly resubmit a launch.
+
+Owner-supplied response fields may include:
+- `order_id`
+- `guild_uid`
+- `guild_name`
+- `level`
+- `region`
+- `status`
+- `charged`
+- `remaining_balance`
+- `created_at`
+- `request_id`
+
+Keep remaining balance and supplier charge private from customers. If public display needs a customer retail price, show only the separately configured BDT price.
+
+================================================================================
+PART 5 — ORDER TRACKING AND GUILD MONITORING
+================================================================================
+
+Owner-supplied endpoints (verify exact host, auth, query parameters, pagination and response schema before use):
+- `GET /api/v1/orders`
+- `GET /api/v1/guild/groups`
+
+Use these to reconcile supplier orders and track active Guild jobs. Do not poll rapidly. Provider-wide request count, including polling and balance checks, must remain under 60 requests/minute.
+
+POSSIBLE CUSTOMER STATUS LABELS:
+- Awaiting Payment
+- Payment Verification
+- Paid
+- Processing
+- Running
+- Completed
+- Failed
+- Under Review
+
+Payment and provider fulfillment are two separate states. Do not mark a provider order Paid because payment returned, and do not mark an order Completed just because a group launch returned `running`.
+
+ORDER DATA TO STORE IF A PERSISTENT DATABASE EXISTS:
+- Internal order ID.
+- Customer account ID only if an existing secure customer-auth system already exists.
+- Service type (`INSTANT_LIKES` or `GUILD_GLORY`).
+- UID or Guild ID.
+- Region.
+- Customer retail price in BDT.
+- Payment state and verified payment reference.
+- Provider order ID and request ID.
+- Actual provider status.
+- Supplier charge/currency when known, private only.
+- Created time and last updated time.
+- Safe error code / review state.
+- Submission idempotency state.
+
+CURRENT SITE NO-LOGIN COMPATIBILITY:
+The current ArchiverPlaceOxo build was previously verified to have no login, no Firebase, no customer accounts and no admin dashboard. Preserve that unless the actual current project has since gained a secure auth/admin system.
+- If no customer login exists, do not create Firebase, Clerk, Supabase Auth or another auth provider just to implement orders.
+- If an existing persistent database exists, support no-login, single-order tracking with a cryptographically random, high-entropy tracking token (e.g. 256 bits). Store only a hash of the token. The token grants access to ONE order, not all customer orders. Never log the raw token. Do not place it in analytics or referrer URLs; use an opaque, carefully protected one-order link or POST-based token exchange.
+- If there is no persistent database, do not use localStorage, frontend state or in-memory arrays as permanent order history. Do not pretend order history is durable. Stop and report that a persistent database is required; ask the owner before adding a new provider/service or paid dependency.
+- Do not add a customer-account history page that requires login. A one-order tracking page is the no-login alternative only if durable storage exists.
+
+POLLING:
+- Use controlled server-side polling only for active orders and only if the provider docs permit it.
+- Use moderate polling intervals, such as 60–180 seconds, subject to provider guidance and remaining 60 req/min budget.
+- Stop polling terminal states.
+- Cache results and use backoff/Retry-After.
+- Do not call provider endpoints on every page render or from every open browser tab.
+- Do not reveal other customers' orders or supplier account groups.
+
+================================================================================
+PART 6 — ADMIN DASHBOARD AND CURRENT NO-LOGIN CONSTRAINT
+================================================================================
+
+Owner requested an `FF GLORY RESELLER MANAGEMENT` area with:
+- Provider connection/readiness.
+- Supplier wallet balance/currency.
+- Total submitted orders, Likes orders and Guild orders.
+- Success/failure and active Guild jobs.
+- Provider and internal order references.
+- Private supplier transaction/order history.
+- Admin-only stop/restart/delete/get-glory/get-clan-info operations.
+
+PROTECTION RULE:
+The current ArchiverPlaceOxo version was previously verified to have NO customer login, NO Firebase, NO user accounts and NO admin dashboard. Do not create an open `/admin` route with a hidden button, static frontend password or public endpoint. Do not claim it is admin-only unless the server authenticates and authorizes the admin request.
+
+Conditional implementation:
+A. If the actual project has an existing secure admin authentication and server role-check system, add the FF GLORY management section inside that existing protected admin dashboard. Reuse it. Do not replace it or weaken it.
+B. If no secure admin authentication exists (the previously verified state), preserve the no-login public site. Do not expose balance, `/api/v1/account`, `/api/v1/orders`, `/api/v1/guild/groups`, transactions, coupons, group actions or manual payment-approval routes publicly. Leave these features owner-only/unavailable and explain that secure admin authorization must be approved before they can be added.
+C. Owner can inspect their supplier balance and private account details directly in the official provider dashboard until a secure existing admin channel exists.
+D. A hidden frontend route or obscure URL is NOT authentication.
+
+If admin auth is already present, ensure:
+- Server-side role/permission validation on every admin request.
+- CSRF protection if cookie sessions are used.
+- Audit logs for every price change and group action.
+- Confirm prompts for stop/restart/delete.
+- No normal customer can manage supplier groups or see supplier wallet/account data.
+- Do not use client-supplied `isAdmin`, role or account ID as proof.
+
+================================================================================
+PART 7 — SELLING PRICE AND PROFIT MANAGEMENT
+================================================================================
+
+Customer currency: BDT (৳).
+Supplier wallet/cost currency supplied by owner: INR (₹). Verify actual currency from provider response.
+
+Owner requested editable values:
+- Instant Likes retail price in BDT.
+- Guild Glory retail price in BDT.
+- Supplier cost.
+- INR → BDT exchange rate where needed.
+- Profit calculation.
+- Enable/disable each service.
+
+Rules:
+1. Do not hardcode promotional supplier prices or invent retail prices.
+2. Fetch provider supplier-cost/charge values from actual responses/orders when documented.
+3. For Likes, if immediate response does not include charged amount, reconcile through verified supplier `/api/v1/orders` or an owner-maintained private cost record. Never infer cost by subtracting balances if this cannot be safely attributed.
+4. For Guild Glory, save `charged` only when returned and validate currency.
+5. INR-to-BDT conversion must use an explicit owner-configured exchange rate and record its source and timestamp. Never invent a live conversion rate.
+6. Profit = customer BDT price − verified supplier cost converted to BDT − configured payment fee, if any. Explain calculation; admin/private only.
+7. Customer sees only retail price in BDT. Never show supplier wallet, supplier cost, profit margin, API token or another customer's order.
+8. If existing secure admin settings exist, make values editable there. If not, keep values in server-side owner configuration/environment and explain exactly how owner changes them. Do not create a public price-edit form.
+9. If retail price is not configured, disable checkout/order submission and show “Price not configured”; never invent a price.
+
+Suggested owner configuration names if the current project has no equivalent (do not overwrite existing settings):
+- `FF_GLORY_LIKES_PRICE_BDT`
+- `FF_GLORY_GUILD_PRICE_BDT`
+- `FF_GLORY_INR_TO_BDT_RATE`
+- `FF_GLORY_LIKES_ENABLED`
+- `FF_GLORY_GUILD_ENABLED`
+Use server-side values only. Do not expose supplier cost or rate settings to customers.
+
+================================================================================
+PART 8 — PAYMENT MANAGEMENT AND ORDER SUBMISSION GATE
+================================================================================
+
+Inspect the real existing payment system. Do not create a fake gateway.
+
+If an existing payment gateway and signed server-side callback/webhook are present:
+- Reuse the current payment provider and its official documented verification method.
+- Confirm amount, currency, internal order ID, merchant identity, final status and callback signature.
+- Enforce replay protection and unique payment transaction IDs.
+- Mark payment `PAID` only after verified provider confirmation.
+- Only then check supplier balance and submit FF GLORY order.
+
+If no existing payment system exists:
+- Do not invent a payment API or say a customer has paid based on a screenshot, message, transaction ID or redirect.
+- A manual payment verification workflow is possible only if a secure existing admin approval channel is already present.
+- If no secure admin system exists, do not expose a public “Approve payment” API or create a static password page. Preserve the existing no-login requirement and report the missing owner approval mechanism.
+- Keep new orders in `AWAITING_PAYMENT` / `AWAITING_VERIFICATION` and do not submit the supplier request until the payment can be genuinely confirmed.
+- Ask the owner before adding a new payment gateway, secure admin authentication system or persistent database.
+
+Supplier balance:
+- Check via provider-documented account/balance endpoint before accepting/processing an order and again immediately before submission if safe/available.
+- If balance is insufficient, stop supplier request and keep order pending/under review. Alert owner via the existing secure channel only; never expose supplier balance publicly.
+- Customer payment and supplier wallet balance are separate. Customer payment does not automatically fund the reseller wallet.
+
+Never submit the likes/guild supplier purchase before payment is genuinely verified. Never tell customer the payment is confirmed because they returned to the site.
+
+================================================================================
+PART 9 — DATABASE AND ORDER HISTORY
+================================================================================
+
+Inspect the current project's database/storage first. Do not invent a database integration or claim persistent history without one.
+
+If a persistent database exists, use additive migrations and preserve existing tables. Add appropriate order, payment and order-event tables/collections. Include unique internal order reference and unique provider order ID where possible. Keep secrets out of the DB. Ensure all reads/writes are server-side and validate all input.
+
+If the project has an existing customer-auth system, preserve it and use customer ID to restrict orders to the owner. Do not add another auth provider.
+
+If this existing ArchiverPlaceOxo no-login project has no customer auth, use single-order tracking token approach only if durable storage exists:
+- Generate cryptographically random 256-bit token for that order.
+- Store only a secure hash of token, not the raw token.
+- Customer can view only the one associated order.
+- Rate-limit attempts and responses.
+- Do not expose other orders or allow token enumeration.
+
+If no durable DB exists, do not pretend that browser localStorage/in-memory server maps are permanent. Report that persistent order history needs an owner-approved database/storage service. Do not add a new paid external service without owner approval.
+
+================================================================================
+PART 10 — ERROR HANDLING AND PROVIDER RESPONSES
+================================================================================
+
+Use actual provider error bodies and status codes after confirming the `.xyz` docs. Owner-supplied mapping:
+- 401: invalid/missing API key. Stop new provider submissions; notify owner safely.
+- 402: insufficient supplier balance. Stop submissions; order remains pending/under review; no automatic top-up.
+- 422: invalid UID/Guild ID/region/duration or validation fields. Return helpful field-specific validation error.
+- 429: provider rate limit. Respect Retry-After if present, wait/backoff, never exceed 60/minute.
+- 502: provider execution failure. Mark `UNDER_REVIEW` or exact provider-defined state. Do not promise refund; the provider may define some failures as non-refundable.
+- 503: maintenance/unavailable. Stop/reduce requests and show temporary service unavailable.
+- Network timeout after POST dispatched: ambiguous state. Reconcile with provider orders/groups before any retry. If cannot confirm, mark `UNDER_REVIEW`.
+- Other 4xx/5xx: map based on actual documentation; never assume all 4xx mean bad UID.
+
+Safe customer messages only. Do not expose upstream stack traces, raw response payloads, auth headers, supplier balance or keys. Never automatically mark an order Refunded or promise refund unless a real payment reversal/refund is confirmed.
+
+Response examples supplied by owner (confirm schemas before relying on them):
+Instant Likes may return `order_id`, `player_uid`, `player_name`, `likes_added`, `region`, `status`, `remaining_balance`, `request_id`.
+Guild Glory may return `order_id`, `guild_uid`, `guild_name`, `level`, `region`, `status`, `charged`, `remaining_balance`, `created_at`, `request_id`.
+Use actual returned fields only. `remaining_balance` is private supplier data.
+
+Guild status `running` means Running, not Completed. Only provider's verified terminal success status may become Completed.
+
+================================================================================
+PART 11 — API ENDPOINTS AND BACKEND IMPLEMENTATION
+================================================================================
+
+Implement only the endpoints verified in the correct provider `.xyz` docs. Owner-supplied endpoints:
+
+Customer operations:
+- `POST /api/v1/likes/instant` with `{ uid, region }`.
+- `POST /api/v1/guild/launch` with `{ guild_uid, region }`.
+
+Order monitoring:
+- `GET /api/v1/orders`.
+- `GET /api/v1/guild/groups`.
+
+Admin/account (verify exact documentation before use; never expose publicly):
+- `GET /api/v1/balance`.
+- `GET /api/v1/account`.
+- `POST /api/v1/guild/action` with `{ group_id, action }` and allowed actions `stop`, `restart`, `delete`, `get-glory`, `get-clan-info`.
+
+Suggested same-origin app routes, adapt to actual server conventions:
+- `GET /api/ff-glory/config` — public service availability/regions/products only; no secret/private info.
+- `POST /api/ff-glory/orders/likes` — validate, create pending order, payment gate, then billable provider call only after verified payment.
+- `POST /api/ff-glory/orders/guild` — same safe process.
+- `GET /api/ff-glory/orders/:orderId` — only authorized customer / secure one-order token access.
+- `GET /api/ff-glory/admin/account`, `/orders`, `/groups` — existing secure admin role only; do not expose in no-login site.
+- `POST /api/ff-glory/admin/guild-action` — existing secure admin auth only, exact allowlist, strong confirmation.
+
+No arbitrary proxy URLs. No endpoint should accept `apiBaseUrl`, headers or provider path from client. The backend selects only known fixed endpoints.
+
+Use request timeout and safe cancellation. A client cancellation after billable request dispatch does not prove provider did not receive it. Mark ambiguous and reconcile before retry.
+
+================================================================================
+PART 12 — DESIGN REQUIREMENTS
+================================================================================
+
+Additive UI inside existing Free Fire services design:
+- Section title: `FREE FIRE SERVICES`.
+- Service card 1: `FREE FIRE INSTANT LIKES`.
+- Service card 2: `FREE FIRE GUILD GLORY BOT`.
+- Keep styling consistent with ArchiverPlaceOxo current theme, fonts, colors, cards, borders, spacing, icons and mobile components.
+- Clean, modern, professional, cyber aesthetic but not cluttered.
+- Clear fields, region dropdowns, order summary, retail price in BDT, payment status, actual provider status and order reference.
+- Use real service quantity only when verified in provider docs (do not assume 220+ without checking the target `.xyz` docs).
+- Show loading, no data, validation, unavailable, awaiting payment, payment verification, processing, running, completed, failed and under-review states appropriately.
+- Responsive at 320px width and larger.
+- Avoid excessive animation, fake stats, fake timers, fake online indicators and generic new dashboard redesign.
+- Keep existing navbar/sidebar entries and add the new route; do not replace existing Free Fire lookup or Store.
+
+================================================================================
+PART 13 — TESTING REQUIREMENTS
+================================================================================
+
+Before enabling live purchases:
+1. Verify the target API host and docs. `.xyz` vs `.pro` must be resolved.
+2. Test frontend in mock mode with clearly identified mock fixtures only in tests, never presented as live data.
+3. Test valid and invalid UID formats (5–24 digits for Likes as owner supplied).
+4. Test invalid numeric Guild ID, min/max length from docs, unsupported regions for each service separately.
+5. Test missing/invalid FF_GLORY_API_KEY.
+6. Test 402 insufficient supplier balance; no purchase sent to provider.
+7. Test 422 field errors, 429 rate limit, 502 non-refundable provider failure and 503 maintenance.
+8. Test timeout after dispatch: order becomes Under Review and is reconciled before any retry.
+9. Test two simultaneous duplicate clicks: only one supplier operation can be submitted for the same internal order.
+10. Test payment webhook signature/replay verification if existing gateway supports it. Test manual approval only through existing secure admin auth.
+11. Test customer can view only own order or only the one order tied to a secure tracking token.
+12. Test admin-only account/balance/order/group/action endpoints are inaccessible to anonymous customers.
+13. Test polling stays below 60 provider requests/minute globally, including balance and tracking calls.
+14. Test order history is genuinely persistent if DB exists. If not, mark as blocked and ask before adding storage.
+15. Test live provider order tracking with non-billable GET endpoints only if safe and authorized.
+16. Do not submit a real Likes order or Guild launch during development/preview. These may consume supplier balance and may be non-refundable. Only make a billable test after owner explicitly approves a specific service, target, region and cost.
+17. Run TypeScript, lint, production build, route tests, API route tests, secret-leak scan, mobile responsive browser testing and no-login checks.
+18. Verify existing Groq chat, Games Kinbo, Cloudflare Speed Test, existing Store, FFGlory legacy integration (if present), contact, privacy, terms and thanks remain working.
+19. Do not claim success based only on HTTP 200 or a mock response.
+
+================================================================================
+PART 14 — FINAL REPORT REQUIRED FROM GOOGLE AI STUDIO
+================================================================================
+
+Return an accurate report with:
+- Project brand/name and confirmation it was edited in place.
+- Files inspected, added, modified and deleted.
+- Confirmation existing pages/features/integrations were preserved.
+- Confirmation there is ONE new FF GLORY API client and ONE `FF_GLORY_API_KEY` for both new services.
+- Verified API hostname and exact docs URL; clearly report whether `.xyz` was confirmed or still blocked by `.pro` mismatch.
+- Exact endpoints connected and their test status.
+- Secret configured boolean only; never print the value.
+- Likes input validation, endpoint response mapping and order workflow test status.
+- Guild validation, initial Running state mapping and tracking test status.
+- Actual customer payment system used; callback signature/test result; if no payment gateway, state that order submission remains blocked.
+- Database persistence and customer tracking implementation; if no DB, state this limitation.
+- Admin panel security basis; if no existing admin auth, state admin-only features remain unavailable.
+- Rate limit enforcement and concurrency/duplicate protection tests.
+- Supplier credit consumption tests; confirm no credits were spent during preview unless owner explicitly approved.
+- Build/type/lint/security/mobile browser test results.
+- Any exact remaining owner action/provider documentation required.
+
+Never say “fully working” if payment verification, database, admin authorization or provider host is not confirmed. Never create fake order, payment or delivery data.
+
+================================================================================
+PART 15 — PROVIDER SUPPORT QUESTIONS IF NEEDED
+================================================================================
+
+Send the provider this message if `.xyz` documentation or payment capability cannot be independently verified:
+
+Hello FF GLORY Support,
+
+I am integrating your Instant Likes and Guild Glory API into my website.
+
+Please confirm that the official API base URL is exactly `https://ff-glory.xyz` and that the correct documentation is `https://ff-glory.xyz/docs`. I have also found similar endpoint documentation at `https://ff-glory.pro/docs`; are these domains operated by the same provider, and which one must receive my Bearer API token?
+
+Please confirm the current schemas and region lists for:
+- POST /api/v1/likes/instant
+- POST /api/v1/guild/launch
+- GET /api/v1/orders
+- GET /api/v1/guild/groups
+- GET /api/v1/balance
+- GET /api/v1/account
+- POST /api/v1/guild/action
+
+Do you provide a customer-facing hosted checkout/payment URL, return URL, signed webhook/callback or order-verification API? My required customer flow is: website -> your hosted payment page -> return to my website with verifiable payment confirmation -> supplier order submission. Please provide official docs, webhook signature verification instructions, test/sandbox process, idempotency/duplicate-order support, refund/timeout rules and exact current region/product pricing.
+
+Thank you.
+
+================================================================================
+PART 16 — STRICT FINAL RULES
+================================================================================
+
+- Do not rebuild or redesign the existing website.
+- Do not change the current brand.
+- Add the new `FREE FIRE SERVICES` section only.
+- One FF GLORY reseller API integration, one `FF_GLORY_API_KEY`, two service operations.
+- Do not confuse this Bearer-token API with the existing legacy `FFGLORY_API_KEY` / `ffglory.pro` integration.
+- Do not send the Bearer token to an unverified host.
+- Keep Groq as the only AI provider.
+- Keep Games Kinbo and Cloudflare Speed Test.
+- Keep no-login behavior unless a secure auth system is already present in the actual project; do not add Firebase.
+- Preserve all existing numeric rate/token/daily limits.
+- Do not expose keys, supplier balances, supplier costs, margins, private group controls or other customer orders.
+- Do not process customer payment on the website unless an existing real payment gateway is already integrated.
+- Never call Likes/Guild billable endpoints before payment is genuinely verified.
+- Never blindly retry billable requests.
+- Never fabricate order IDs, player names, order statuses, group stats, prices, payment states or completion.
+- If a requirement depends on missing payment gateway, secure admin system, persistent DB or provider callback, report the blocker and ask before adding a new provider/service.
+
+END OF COMPLETE SPECIFICATION.
+
+REFERENCE URLS
+Owner-supplied provider:
+https://ff-glory.xyz
+https://ff-glory.xyz/docs
+
+Publicly indexed similar API documentation at a different domain (comparison only; do not substitute without owner/provider confirmation):
+https://ff-glory.pro/docs
+
+Existing legacy reseller integration (different host):
+https://www.ffglory.pro/api-docs
+
+Existing project references:
+https://aistudio.google.com/
+https://console.groq.com/docs/api-reference
+https://api.gameskinbo.com/documentation
+https://github.com/cloudflare/speedtest
+https://www.facebook.com/SeroCatzAep/

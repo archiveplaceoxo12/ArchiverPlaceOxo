@@ -4,7 +4,17 @@ export interface HealthStatus {
   groqConfigured: boolean;
   gamesKinboConfigured: boolean;
   ffgloryConfigured: boolean;
+  ffGloryV1Configured: boolean;
   cloudflareSpeedTestAvailable: boolean;
+  databaseConfigured?: boolean;
+  firestoreConfigured?: boolean;
+  manualPaymentConfigured?: boolean;
+  paymentBkashConfigured?: boolean;
+  paymentNagadConfigured?: boolean;
+  paymentUpayConfigured?: boolean;
+  ownerAuthConfigured?: boolean;
+  ownerAuthMode?: string;
+  appCheckConfigured?: boolean;
 }
 
 export interface AIModelInfo {
@@ -59,6 +69,140 @@ export interface FFGloryStatusResponse {
   reachable: boolean;
   authValid: boolean | null;
   checkedAt: string;
+}
+
+export interface FFGloryV1PublicConfig {
+  providerName: string;
+  apiBaseUrl: string;
+  docsUrl: string;
+  rateLimitPerMinute: number;
+  configured: boolean;
+  likes: {
+    title: string;
+    enabled: boolean;
+    regions: string[];
+    defaultRegion: string;
+    advertisedQuantityNote: string;
+    priceBdt: number | null;
+  };
+  guild: {
+    title: string;
+    enabled: boolean;
+    regions: string[];
+    defaultRegion: string;
+    advertisedServiceNote: string;
+    priceBdt: number | null;
+  };
+  gates: {
+    paymentGatewayConfigured: boolean;
+    manualPaymentConfigured?: boolean;
+    persistentDatabaseConfigured: boolean;
+    firestoreConfigured?: boolean;
+    firestoreCatalogSynced?: boolean;
+    adminAuthConfigured: boolean;
+    liveDispatchEnabled?: boolean;
+    providerAccountAvailable?: boolean;
+    supplierReachable?: boolean;
+    supplierAuthValid?: boolean | null;
+    balanceAvailable?: boolean;
+    supplierAvailable?: boolean;
+    orderSubmissionEnabled: boolean;
+  };
+}
+
+export type WalletMethod = 'BKASH' | 'NAGAD' | 'UPAY';
+export type ServiceType = 'INSTANT_LIKES' | 'GUILD_GLORY';
+
+export interface PublicWalletMethod {
+  id: WalletMethod;
+  name: string;
+  number: string;
+  enabled: boolean;
+  transferType: string;
+}
+
+export interface PublicPaymentConfigResponse {
+  currency: 'BDT';
+  configured: boolean;
+  allThreeConfigured?: boolean;
+  databaseConfigured: boolean;
+  wallets: PublicWalletMethod[];
+  unavailableMethods?: Array<{ id: WalletMethod; name: string }>;
+  disclaimer: string;
+}
+
+export interface OwnerSessionStatus {
+  configured: boolean;
+  authMode: 'firebase-google';
+  authenticated: boolean;
+  email?: string;
+  uid?: string;
+  firestoreConfigured: boolean;
+  databaseConfigured: boolean;
+  appCheckConfigured?: boolean;
+}
+
+export interface OwnerHealthDiagnosticsResponse {
+  envChecklist: Array<{
+    name: string;
+    category: string;
+    status: 'present' | 'missing' | 'format_issue';
+    note: string;
+  }>;
+  database: {
+    configured: boolean;
+    reachable: boolean;
+    mode?: string;
+  };
+  appCheck: {
+    configured: boolean;
+    enforced: boolean;
+  };
+  supplier: {
+    configured: boolean;
+    reachable: boolean;
+    authValid: boolean | null;
+    checkedAt: string;
+  };
+}
+
+export interface PrivateSupplierBalanceSnapshotResponse {
+  configured: boolean;
+  reachable: boolean;
+  authValid: boolean | null;
+  balanceAvailable: boolean;
+  balance: number | null;
+  currency: string | null;
+  diagnosticCode: string;
+  checkedAt: string;
+  lastSuccessAt: string | null;
+  error: string | null;
+}
+
+export interface OwnerSummaryResponse {
+  supplierWallet: PrivateSupplierBalanceSnapshotResponse;
+  planningRate: number;
+  counts: {
+    awaitingPayment: number;
+    paymentSubmitted: number;
+    paymentVerified: number;
+    awaitingSupplierCredit?: number;
+    rejected: number;
+    runningCount: number;
+    completedCount: number;
+    underReviewOrFailed: number;
+  };
+  financials: {
+    verifiedRevenueBdt: number;
+    confirmedSupplierCostBdt: number | null;
+    confirmedGrossProfitBdt: number | null;
+  };
+}
+
+export interface OwnerSupplierSnapshotResponse {
+  balance: { balance: number; currency: string } | null;
+  orders: unknown;
+  guildGroups: unknown;
 }
 
 export interface FreeFireLookupResult {
@@ -250,4 +394,260 @@ export async function fetchFFGloryStatus(signal?: AbortSignal): Promise<FFGloryS
     throw await parseErrorResponse(response);
   }
   return (await response.json()) as FFGloryStatusResponse;
+}
+
+export async function fetchFFGloryV1Config(signal?: AbortSignal): Promise<FFGloryV1PublicConfig> {
+  const response = await fetch('/api/ff-glory/config', { signal });
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+  return (await response.json()) as FFGloryV1PublicConfig;
+}
+
+export async function fetchPaymentConfig(signal?: AbortSignal): Promise<PublicPaymentConfigResponse> {
+  const response = await fetch('/api/payment/config', { signal });
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+  return (await response.json()) as PublicPaymentConfigResponse;
+}
+
+function ownerHeaders(idToken: string): HeadersInit {
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${idToken}`,
+  };
+}
+
+export async function fetchOwnerSessionBearer(idToken?: string): Promise<OwnerSessionStatus> {
+  const response = await fetch('/api/owner/session', {
+    headers: idToken ? { Authorization: `Bearer ${idToken}` } : undefined,
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+  return (await response.json()) as OwnerSessionStatus;
+}
+
+export async function syncOwnerCatalogBearer(idToken: string): Promise<{
+  catalog: {
+    likesPriceBdt: number;
+    guildPriceBdt: number;
+    likesEnabled: boolean;
+    guildEnabled: boolean;
+    bkashNumber: string;
+    nagadNumber: string;
+    upayNumber: string;
+    updatedAt: string;
+  };
+  settings: {
+    likesPriceBdt: number;
+    guildPriceBdt: number;
+    likesEnabled: boolean;
+    guildEnabled: boolean;
+    inrToBdtRate: number;
+    liveDispatchEnabled: boolean;
+    updatedAt: string;
+  };
+}> {
+  const response = await fetch('/api/owner/sync-catalog', {
+    method: 'POST',
+    headers: ownerHeaders(idToken),
+    body: JSON.stringify({}),
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function fetchOwnerHealthBearer(
+  idToken: string,
+): Promise<OwnerHealthDiagnosticsResponse> {
+  const response = await fetch('/api/owner/health', {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function fetchOwnerSummaryBearer(idToken: string): Promise<OwnerSummaryResponse> {
+  const response = await fetch('/api/owner/summary', {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function fetchOwnerSupplierBearer(
+  idToken: string,
+): Promise<OwnerSupplierSnapshotResponse> {
+  const response = await fetch('/api/owner/supplier', {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function refreshOwnerSupplierBalanceBearer(
+  idToken: string,
+): Promise<PrivateSupplierBalanceSnapshotResponse> {
+  const response = await fetch('/api/owner/supplier/refresh-balance', {
+    method: 'POST',
+    headers: ownerHeaders(idToken),
+    body: JSON.stringify({}),
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function verifyOwnerOrderPaymentBearer(
+  idToken: string,
+  orderId: string,
+  attestation: {
+    confirmedInWallet: boolean;
+    confirmedExactAmount: boolean;
+    confirmedTrxIdUnique: boolean;
+  },
+): Promise<{ order: Record<string, unknown>; tracking: Record<string, unknown> }> {
+  const response = await fetch(
+    `/api/owner/orders/${encodeURIComponent(orderId)}/verify-payment`,
+    {
+      method: 'POST',
+      headers: ownerHeaders(idToken),
+      body: JSON.stringify(attestation),
+    },
+  );
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function approveAndProcessOwnerOrderBearer(
+  idToken: string,
+  orderId: string,
+  attestation: {
+    confirmedInWallet?: boolean;
+    confirmedExactAmount?: boolean;
+    confirmedTrxIdUnique?: boolean;
+  } = {},
+): Promise<{ order: Record<string, unknown>; tracking: Record<string, unknown> }> {
+  const response = await fetch(
+    `/api/owner/orders/${encodeURIComponent(orderId)}/approve-and-process`,
+    {
+      method: 'POST',
+      headers: ownerHeaders(idToken),
+      body: JSON.stringify(attestation),
+    },
+  );
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function rejectOwnerOrderBearer(
+  idToken: string,
+  orderId: string,
+  reason: string,
+): Promise<{ order: Record<string, unknown> }> {
+  const response = await fetch(`/api/owner/orders/${encodeURIComponent(orderId)}/reject`, {
+    method: 'POST',
+    headers: ownerHeaders(idToken),
+    body: JSON.stringify({ reason }),
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function reviewOwnerOrderBearer(
+  idToken: string,
+  orderId: string,
+  note?: string,
+): Promise<{ order: Record<string, unknown> }> {
+  const response = await fetch(`/api/owner/orders/${encodeURIComponent(orderId)}/review`, {
+    method: 'POST',
+    headers: ownerHeaders(idToken),
+    body: JSON.stringify({ note }),
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function reconcileOwnerOrderBearer(
+  idToken: string,
+  orderId: string,
+): Promise<{ order: Record<string, unknown>; found: boolean }> {
+  const response = await fetch(`/api/owner/orders/${encodeURIComponent(orderId)}/reconcile`, {
+    method: 'POST',
+    headers: ownerHeaders(idToken),
+    body: JSON.stringify({}),
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function releaseTrxClaimBearer(
+  idToken: string,
+  orderId: string,
+  reason?: string,
+): Promise<{ releasedClaimId: string }> {
+  const response = await fetch(`/api/owner/orders/${encodeURIComponent(orderId)}/release-claim`, {
+    method: 'POST',
+    headers: ownerHeaders(idToken),
+    body: JSON.stringify({ reason }),
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function updateOwnerSettingsBearer(
+  idToken: string,
+  settings: {
+    likesPriceBdt: number;
+    guildPriceBdt: number;
+    likesEnabled: boolean;
+    guildEnabled: boolean;
+    inrToBdtRate: number;
+    liveDispatchEnabled: boolean;
+  },
+): Promise<{
+  catalog: Record<string, unknown>;
+  settings: Record<string, unknown>;
+}> {
+  const response = await fetch('/api/owner/settings', {
+    method: 'PUT',
+    headers: ownerHeaders(idToken),
+    body: JSON.stringify(settings),
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function performGuildActionBearer(
+  idToken: string,
+  payload: {
+    group_id?: string;
+    guild_uid?: string;
+    region?: 'IND' | 'BD' | 'PK' | 'SG';
+    action: 'stop' | 'pause' | 'resume' | 'restart' | 'status';
+  },
+): Promise<{ success: boolean; data: unknown }> {
+  const response = await fetch('/api/owner/guild/action', {
+    method: 'POST',
+    headers: ownerHeaders(idToken),
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+export async function verifyOwnerRestPocBearer(idToken: string): Promise<{
+  ok: true;
+  docPath: string;
+  readBackEmail: string | null;
+  deleted: true;
+}> {
+  const response = await fetch('/api/owner/poc-verify', {
+    method: 'POST',
+    headers: ownerHeaders(idToken),
+    body: JSON.stringify({}),
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
 }

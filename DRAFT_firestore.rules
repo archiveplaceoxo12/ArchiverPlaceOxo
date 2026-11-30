@@ -1,0 +1,485 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all unspecified paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'archiveplaceoxo@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isGuest() {
+      return request.auth == null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 4 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidTrackingHash(h) {
+      return h is string && h.size() == 64 && h.matches('^[a-f0-9]{64}$');
+    }
+
+    function isPositiveAmount(v) {
+      return (v is int || v is float) && v > 0 && v <= 100000;
+    }
+
+    function isOptionalNumber(v) {
+      return v is int || v is float;
+    }
+
+    function isValidServiceTargetRegion(svc, targetId, region) {
+      return (
+        svc == 'LIKES'
+        && targetId is string
+        && targetId.size() >= 5
+        && targetId.size() <= 24
+        && targetId.matches('^[0-9]{5,24}$')
+        && region in ['IND', 'BD', 'PK', 'SG', 'ME', 'BR']
+      ) || (
+        svc == 'GUILD'
+        && targetId is string
+        && targetId.size() >= 1
+        && targetId.size() <= 32
+        && targetId.matches('^[0-9]{1,32}$')
+        && region in ['IND', 'BD', 'PK', 'SG']
+      );
+    }
+
+    function isValidPublicCatalog(data) {
+      return data.keys().hasAll([
+        'likesPriceBdt', 'guildPriceBdt', 'likesEnabled', 'guildEnabled', 'liveDispatchEnabled',
+        'currency', 'bkashNumber', 'nagadNumber', 'upayNumber', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'likesPriceBdt', 'guildPriceBdt', 'likesEnabled', 'guildEnabled', 'liveDispatchEnabled',
+        'currency', 'bkashNumber', 'nagadNumber', 'upayNumber', 'updatedAt'
+      ])
+      && isPositiveAmount(data.likesPriceBdt)
+      && isPositiveAmount(data.guildPriceBdt)
+      && data.likesEnabled is bool
+      && data.guildEnabled is bool
+      && data.liveDispatchEnabled is bool
+      && data.currency == 'BDT'
+      && data.bkashNumber is string && data.bkashNumber.size() <= 16
+      && (data.bkashNumber == '' || data.bkashNumber.matches('^01[3-9][0-9]{8}$'))
+      && data.nagadNumber is string && data.nagadNumber.size() <= 16
+      && (data.nagadNumber == '' || data.nagadNumber.matches('^01[3-9][0-9]{8}$'))
+      && data.upayNumber is string && data.upayNumber.size() <= 16
+      && (data.upayNumber == '' || data.upayNumber.matches('^01[3-9][0-9]{8}$'))
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGuestOrderCreate(orderId, data) {
+      return data.keys().hasAll([
+        'orderId', 'orderCode', 'customerId', 'service', 'targetId', 'region',
+        'priceBdt', 'currency', 'walletMethod', 'receivingNumber', 'trackingHash',
+        'paymentStatus', 'fulfillmentStatus', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'orderId', 'orderCode', 'customerId', 'service', 'targetId', 'region',
+        'priceBdt', 'currency', 'walletMethod', 'receivingNumber', 'trackingHash',
+        'paymentStatus', 'fulfillmentStatus', 'createdAt', 'updatedAt'
+      ])
+      && data.orderId == orderId
+      && data.orderCode is string && data.orderCode.size() >= 8 && data.orderCode.size() <= 32
+      && data.orderCode.matches('^APO-ORD-[A-Z0-9]+$')
+      && data.customerId is string && data.customerId.size() >= 8 && data.customerId.size() <= 24
+      && data.customerId.matches('^APO-[A-Z0-9]+$')
+      && isValidServiceTargetRegion(data['service'], data.targetId, data.region)
+      && isPositiveAmount(data.priceBdt)
+      && data.currency == 'BDT'
+      && data.walletMethod in ['BKASH', 'NAGAD', 'UPAY']
+      && data.receivingNumber is string && data.receivingNumber.size() == 11
+      && data.receivingNumber.matches('^01[3-9][0-9]{8}$')
+      && isValidTrackingHash(data.trackingHash)
+      && data.paymentStatus == 'AWAITING_PAYMENT'
+      && data.fulfillmentStatus == 'NOT_SUBMITTED'
+      && data.createdAt == request.time
+      && data.updatedAt == request.time;
+    }
+
+    function guestOrderMatchesCatalog(data) {
+      let cat = get(/databases/$(database)/documents/publicConfig/catalog).data;
+      return (
+        (data['service'] == 'LIKES' && cat.likesEnabled == true && data.priceBdt == cat.likesPriceBdt)
+        || (data['service'] == 'GUILD' && cat.guildEnabled == true && data.priceBdt == cat.guildPriceBdt)
+      ) && (
+        (data.walletMethod == 'BKASH' && cat.bkashNumber != '' && data.receivingNumber == cat.bkashNumber)
+        || (data.walletMethod == 'NAGAD' && cat.nagadNumber != '' && data.receivingNumber == cat.nagadNumber)
+        || (data.walletMethod == 'UPAY' && cat.upayNumber != '' && data.receivingNumber == cat.upayNumber)
+      );
+    }
+
+    function guestOrderMatchesTrackingAfter(orderId, data) {
+      let trk = getAfter(/databases/$(database)/documents/tracking/$(data.trackingHash)).data;
+      return trk.orderId == orderId
+        && trk.orderCode == data.orderCode
+        && trk.customerId == data.customerId
+        && trk['service'] == data['service']
+        && trk.targetId == data.targetId
+        && trk.region == data.region
+        && trk.priceBdt == data.priceBdt;
+    }
+
+    function isValidOwnerOrderShape(orderId, data) {
+      return data.keys().hasAll([
+        'orderId', 'orderCode', 'customerId', 'service', 'targetId', 'region',
+        'priceBdt', 'currency', 'walletMethod', 'receivingNumber', 'trackingHash',
+        'paymentStatus', 'fulfillmentStatus', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'orderId', 'orderCode', 'customerId', 'service', 'targetId', 'region',
+        'priceBdt', 'currency', 'walletMethod', 'receivingNumber', 'trackingHash',
+        'paymentStatus', 'fulfillmentStatus', 'createdAt', 'updatedAt',
+        'senderPhone', 'trxId', 'customerNote', 'paymentSubmittedAt',
+        'paymentVerifiedBy', 'paymentVerifiedAt', 'approvedAt', 'providerSubmittedAt',
+        'providerOrderId', 'providerRequestId', 'providerStatus',
+        'playerName', 'likesAdded', 'guildName', 'guildLevel',
+        'supplierCostInr', 'supplierCurrency', 'exchangeRateUsed', 'privateProfitBdt',
+        'rejectionReason', 'reviewNote', 'safeErrorCode', 'safeErrorMessage', 'submissionLock'
+      ])
+      && data.orderId == orderId
+      && data.walletMethod in ['BKASH', 'NAGAD', 'UPAY']
+      && data.receivingNumber is string && data.receivingNumber.size() == 11
+      && data.paymentStatus in ['AWAITING_PAYMENT', 'PAYMENT_SUBMITTED', 'PAYMENT_VERIFIED', 'PAYMENT_REJECTED']
+      && data.fulfillmentStatus in ['NOT_SUBMITTED', 'AWAITING_SUPPLIER_CREDIT', 'PROCESSING', 'RUNNING', 'COMPLETED', 'FAILED', 'SUPPLIER_UNKNOWN', 'UNDER_REVIEW']
+      && (!('senderPhone' in data) || (data.senderPhone is string && data.senderPhone.size() <= 16))
+      && (!('trxId' in data) || (data.trxId is string && data.trxId.size() <= 64))
+      && (!('customerNote' in data) || (data.customerNote is string && data.customerNote.size() <= 200))
+      && (!('paymentVerifiedBy' in data) || (data.paymentVerifiedBy is string && data.paymentVerifiedBy.size() <= 128))
+      && (!('providerOrderId' in data) || (data.providerOrderId is string && data.providerOrderId.size() <= 128))
+      && (!('providerRequestId' in data) || (data.providerRequestId is string && data.providerRequestId.size() <= 128))
+      && (!('providerStatus' in data) || (data.providerStatus is string && data.providerStatus.size() <= 64))
+      && (!('playerName' in data) || (data.playerName is string && data.playerName.size() <= 128))
+      && (!('likesAdded' in data) || isOptionalNumber(data.likesAdded))
+      && (!('guildName' in data) || (data.guildName is string && data.guildName.size() <= 128))
+      && (!('guildLevel' in data) || isOptionalNumber(data.guildLevel))
+      && (!('supplierCostInr' in data) || isOptionalNumber(data.supplierCostInr))
+      && (!('supplierCurrency' in data) || (data.supplierCurrency is string && data.supplierCurrency.size() <= 16))
+      && (!('exchangeRateUsed' in data) || isOptionalNumber(data.exchangeRateUsed))
+      && (!('privateProfitBdt' in data) || isOptionalNumber(data.privateProfitBdt))
+      && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 300))
+      && (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 300))
+      && (!('safeErrorCode' in data) || (data.safeErrorCode is string && data.safeErrorCode.size() <= 64))
+      && (!('safeErrorMessage' in data) || (data.safeErrorMessage is string && data.safeErrorMessage.size() <= 300))
+      && (!('submissionLock' in data) || (data.submissionLock is string && data.submissionLock.size() <= 128))
+      && data.updatedAt is timestamp;
+    }
+
+    function orderImmutableFieldsPreserved() {
+      return incoming().orderId == existing().orderId
+        && incoming().orderCode == existing().orderCode
+        && incoming().customerId == existing().customerId
+        && incoming()['service'] == existing()['service']
+        && incoming().targetId == existing().targetId
+        && incoming().region == existing().region
+        && incoming().priceBdt == existing().priceBdt
+        && incoming().currency == existing().currency
+        && incoming().trackingHash == existing().trackingHash
+        && incoming().createdAt == existing().createdAt;
+    }
+
+    function isValidTrackingShape(data) {
+      return data.keys().hasAll([
+        'orderId', 'orderCode', 'customerId', 'service', 'targetId', 'region',
+        'priceBdt', 'currency', 'paymentLabel', 'fulfillmentLabel', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'orderId', 'orderCode', 'customerId', 'service', 'targetId', 'region',
+        'priceBdt', 'currency', 'paymentLabel', 'fulfillmentLabel', 'createdAt', 'updatedAt',
+        'providerOrderId', 'playerName', 'likesAdded', 'guildName', 'guildLevel',
+        'rejectionReason', 'safeErrorMessage'
+      ])
+      && isValidId(data.orderId)
+      && data.orderCode is string && data.orderCode.size() >= 8 && data.orderCode.size() <= 32
+      && data.customerId is string && data.customerId.size() >= 8 && data.customerId.size() <= 24
+      && isValidServiceTargetRegion(data['service'], data.targetId, data.region)
+      && isPositiveAmount(data.priceBdt)
+      && data.currency == 'BDT'
+      && data.paymentLabel in ['Awaiting Payment', 'Payment Verification', 'Paid', 'Rejected']
+      && data.fulfillmentLabel in ['Not submitted', 'Awaiting Supplier Credit', 'Processing', 'Running', 'Completed', 'Failed', 'Under Review']
+      && (!('providerOrderId' in data) || (data.providerOrderId is string && data.providerOrderId.size() <= 128))
+      && (!('playerName' in data) || (data.playerName is string && data.playerName.size() <= 128))
+      && (!('likesAdded' in data) || isOptionalNumber(data.likesAdded))
+      && (!('guildName' in data) || (data.guildName is string && data.guildName.size() <= 128))
+      && (!('guildLevel' in data) || isOptionalNumber(data.guildLevel))
+      && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 300))
+      && (!('safeErrorMessage' in data) || (data.safeErrorMessage is string && data.safeErrorMessage.size() <= 300))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGuestTrackingCreate(data) {
+      return isValidTrackingShape(data)
+        && data.keys().hasOnly([
+          'orderId', 'orderCode', 'customerId', 'service', 'targetId', 'region',
+          'priceBdt', 'currency', 'paymentLabel', 'fulfillmentLabel', 'createdAt', 'updatedAt'
+        ])
+        && data.paymentLabel == 'Awaiting Payment'
+        && data.fulfillmentLabel == 'Not submitted'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function guestTrackingMatchesOrderAfter(trackingHash, data) {
+      let ord = getAfter(/databases/$(database)/documents/orders/$(data.orderId)).data;
+      return ord.trackingHash == trackingHash
+        && ord.orderCode == data.orderCode
+        && ord.customerId == data.customerId
+        && ord['service'] == data['service']
+        && ord.targetId == data.targetId
+        && ord.region == data.region
+        && ord.priceBdt == data.priceBdt;
+    }
+
+    function trackingImmutableFieldsPreserved() {
+      return incoming().orderId == existing().orderId
+        && incoming().orderCode == existing().orderCode
+        && incoming().customerId == existing().customerId
+        && incoming()['service'] == existing()['service']
+        && incoming().targetId == existing().targetId
+        && incoming().region == existing().region
+        && incoming().priceBdt == existing().priceBdt
+        && incoming().currency == existing().currency
+        && incoming().createdAt == existing().createdAt;
+    }
+
+    function guestTrackingPaymentBatchValid(trackingHash, ordId) {
+      let subAfter = getAfter(/databases/$(database)/documents/paymentSubmissions/$(trackingHash)).data;
+      return !exists(/databases/$(database)/documents/paymentSubmissions/$(trackingHash))
+        && subAfter.orderId == ordId
+        && subAfter.paymentStatus == 'SUBMITTED';
+    }
+
+    function isValidPaymentSubmissionCreate(trackingHash, data) {
+      return data.keys().hasAll([
+        'trackingHash', 'orderId', 'method', 'senderPhone', 'trxId', 'note', 'paymentStatus', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'trackingHash', 'orderId', 'method', 'senderPhone', 'trxId', 'note', 'paymentStatus', 'createdAt'
+      ])
+      && data.trackingHash == trackingHash
+      && isValidId(data.orderId)
+      && data.method in ['BKASH', 'NAGAD', 'UPAY']
+      && data.senderPhone is string && data.senderPhone.size() == 11
+      && data.senderPhone.matches('^01[3-9][0-9]{8}$')
+      && data.trxId is string && data.trxId.size() >= 6 && data.trxId.size() <= 40
+      && data.trxId.matches('^[A-Z0-9_-]{6,40}$')
+      && data.note is string && data.note.size() <= 200
+      && data.paymentStatus == 'SUBMITTED'
+      && data.createdAt == request.time;
+    }
+
+    function guestPaymentSubmissionLinksValid(trackingHash, data) {
+      let trk = get(/databases/$(database)/documents/tracking/$(trackingHash)).data;
+      let trkAfter = getAfter(/databases/$(database)/documents/tracking/$(trackingHash)).data;
+      let claimAfter = getAfter(/databases/$(database)/documents/paymentTrxClaims/$(data.method + '_' + data.trxId)).data;
+      return !exists(/databases/$(database)/documents/paymentSubmissions/$(trackingHash))
+        && trk.orderId == data.orderId
+        && trk.paymentLabel == 'Awaiting Payment'
+        && trkAfter.paymentLabel == 'Payment Verification'
+        && claimAfter.trackingHash == trackingHash
+        && claimAfter.orderId == data.orderId;
+    }
+
+    function isValidPaymentSubmissionUpdate(trackingHash, data) {
+      return data.keys().hasAll([
+        'trackingHash', 'orderId', 'method', 'senderPhone', 'trxId', 'note', 'paymentStatus', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'trackingHash', 'orderId', 'method', 'senderPhone', 'trxId', 'note', 'paymentStatus', 'createdAt', 'updatedAt'
+      ])
+      && data.trackingHash == trackingHash
+      && data.paymentStatus in ['SUBMITTED', 'VERIFIED', 'REJECTED', 'UNDER_REVIEW'];
+    }
+
+    function isValidClaimId(claimId) {
+      return claimId is string
+        && claimId.size() >= 11
+        && claimId.size() <= 48
+        && claimId.matches('^(BKASH|NAGAD|UPAY)_[A-Z0-9_-]{6,40}$');
+    }
+
+    function isValidClaimCreate(claimId, data) {
+      return data.keys().hasAll(['claimId', 'trackingHash', 'orderId', 'method', 'trxId', 'createdAt'])
+        && data.keys().hasOnly(['claimId', 'trackingHash', 'orderId', 'method', 'trxId', 'createdAt'])
+        && data.claimId == claimId
+        && isValidTrackingHash(data.trackingHash)
+        && isValidId(data.orderId)
+        && data.method in ['BKASH', 'NAGAD', 'UPAY']
+        && data.trxId is string && data.trxId.size() >= 6 && data.trxId.size() <= 40
+        && data.trxId.matches('^[A-Z0-9_-]{6,40}$')
+        && claimId == data.method + '_' + data.trxId
+        && data.createdAt == request.time;
+    }
+
+    function guestClaimMatchesSubmissionAfter(data) {
+      let subAfter = getAfter(/databases/$(database)/documents/paymentSubmissions/$(data.trackingHash)).data;
+      return subAfter.orderId == data.orderId
+        && subAfter.method == data.method
+        && subAfter.trxId == data.trxId;
+    }
+
+    function isValidPrivateSettings(data) {
+      return data.keys().hasAll([
+        'likesPriceBdt', 'guildPriceBdt', 'likesEnabled', 'guildEnabled',
+        'inrToBdtRate', 'liveDispatchEnabled', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'likesPriceBdt', 'guildPriceBdt', 'likesEnabled', 'guildEnabled',
+        'inrToBdtRate', 'liveDispatchEnabled', 'updatedAt'
+      ])
+      && isPositiveAmount(data.likesPriceBdt)
+      && isPositiveAmount(data.guildPriceBdt)
+      && data.likesEnabled is bool
+      && data.guildEnabled is bool
+      && isPositiveAmount(data.inrToBdtRate)
+      && data.liveDispatchEnabled is bool
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditCreate(auditId, data) {
+      return data.keys().hasAll(['auditId', 'ownerEmail', 'action', 'orderId', 'safeNote', 'createdAt'])
+        && data.keys().hasOnly(['auditId', 'ownerEmail', 'action', 'orderId', 'safeNote', 'createdAt'])
+        && data.auditId == auditId
+        && data.ownerEmail == 'archiveplaceoxo@gmail.com'
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 64
+        && data.orderId is string && data.orderId.size() <= 128
+        && data.safeNote is string && data.safeNote.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Public Catalog: exact get only; owner-only changes
+    match /publicConfig/{docId} {
+      allow get: if docId == 'catalog';
+      allow list: if false;
+      allow create, update: if isOwner() && docId == 'catalog' && isValidPublicCatalog(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 2. Private Orders: guest atomic create paired with tracking; owner-only get/list/update/delete
+    match /orders/{orderId} {
+      allow get, list: if isOwner();
+      allow create: if isGuest()
+        && isValidId(orderId)
+        && isValidGuestOrderCreate(orderId, incoming())
+        && exists(/databases/$(database)/documents/publicConfig/catalog)
+        && guestOrderMatchesCatalog(incoming())
+        && guestOrderMatchesTrackingAfter(orderId, incoming());
+      allow update: if isOwner()
+        && isValidId(orderId)
+        && isValidOwnerOrderShape(orderId, incoming())
+        && orderImmutableFieldsPreserved()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'walletMethod', 'receivingNumber',
+          'paymentStatus', 'fulfillmentStatus', 'updatedAt',
+          'senderPhone', 'trxId', 'customerNote', 'paymentSubmittedAt',
+          'paymentVerifiedBy', 'paymentVerifiedAt', 'approvedAt', 'providerSubmittedAt',
+          'providerOrderId', 'providerRequestId', 'providerStatus',
+          'playerName', 'likesAdded', 'guildName', 'guildLevel',
+          'supplierCostInr', 'supplierCurrency', 'exchangeRateUsed', 'privateProfitBdt',
+          'rejectionReason', 'reviewNote', 'safeErrorCode', 'safeErrorMessage', 'submissionLock'
+        ]);
+      allow delete: if isOwner() && isValidId(orderId);
+    }
+
+    // 3. Display-safe Tracking Documents: exact 64-hex get only; paired create; owner or payment-batch status transition
+    match /tracking/{trackingHash} {
+      allow get: if isValidTrackingHash(trackingHash) || isOwner();
+      allow list: if isOwner();
+      allow create: if isGuest()
+        && isValidTrackingHash(trackingHash)
+        && isValidGuestTrackingCreate(incoming())
+        && guestTrackingMatchesOrderAfter(trackingHash, incoming());
+      allow update: if isValidTrackingHash(trackingHash)
+        && isValidTrackingShape(incoming())
+        && trackingImmutableFieldsPreserved()
+        && (
+          (
+            isOwner()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'paymentLabel', 'fulfillmentLabel', 'updatedAt',
+              'providerOrderId', 'playerName', 'likesAdded', 'guildName', 'guildLevel',
+              'rejectionReason', 'safeErrorMessage'
+            ])
+          )
+          ||
+          (
+            isGuest()
+            && existing().paymentLabel == 'Awaiting Payment'
+            && existing().fulfillmentLabel == 'Not submitted'
+            && incoming().paymentLabel == 'Payment Verification'
+            && incoming().fulfillmentLabel == 'Not submitted'
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['paymentLabel', 'updatedAt'])
+            && guestTrackingPaymentBatchValid(trackingHash, existing().orderId)
+          )
+        );
+      allow delete: if isOwner() && isValidTrackingHash(trackingHash);
+    }
+
+    // 4. Private Payment Submissions: write-once by guest atomically with TrxID claim; owner-only read/update/delete
+    match /paymentSubmissions/{trackingHash} {
+      allow get, list: if isOwner();
+      allow create: if isGuest()
+        && isValidTrackingHash(trackingHash)
+        && isValidPaymentSubmissionCreate(trackingHash, incoming())
+        && guestPaymentSubmissionLinksValid(trackingHash, incoming());
+      allow update: if isOwner()
+        && isValidTrackingHash(trackingHash)
+        && isValidPaymentSubmissionUpdate(trackingHash, incoming())
+        && incoming().trackingHash == existing().trackingHash
+        && incoming().orderId == existing().orderId
+        && incoming().method == existing().method
+        && incoming().senderPhone == existing().senderPhone
+        && incoming().trxId == existing().trxId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'updatedAt']);
+      allow delete: if isOwner() && isValidTrackingHash(trackingHash);
+    }
+
+    // 5. Unique TrxID Claims: write-once by guest paired with paymentSubmissions; owner-only read/delete
+    match /paymentTrxClaims/{claimId} {
+      allow get, list: if isOwner();
+      allow create: if isGuest()
+        && isValidClaimId(claimId)
+        && isValidClaimCreate(claimId, incoming())
+        && guestClaimMatchesSubmissionAfter(incoming());
+      allow update: if false;
+      allow delete: if isOwner() && isValidClaimId(claimId);
+    }
+
+    // 6. Owner Private Settings
+    match /appSettings/{settingId} {
+      allow get, list: if isOwner();
+      allow create, update: if isOwner() && isValidId(settingId) && isValidPrivateSettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 7. Owner Audit Log (append-only)
+    match /ownerAudit/{auditId} {
+      allow get, list: if isOwner();
+      allow create: if isOwner() && isValidId(auditId) && isValidAuditCreate(auditId, incoming()) && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 8. Owner-only verification/diagnostic collection (used by owner POC & health test)
+    match /_verify/{docId} {
+      allow read, write: if isOwner() && isValidId(docId);
+    }
+  }
+}

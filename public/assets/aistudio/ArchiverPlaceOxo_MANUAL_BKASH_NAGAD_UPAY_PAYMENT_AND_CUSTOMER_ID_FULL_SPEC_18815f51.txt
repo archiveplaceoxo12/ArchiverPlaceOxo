@@ -1,0 +1,609 @@
+ARCHIVERPLACEOXO — FINAL MANUAL MFS PAYMENT + CUSTOMER ID + FF GLORY ORDER FULFILMENT
+Google AI Studio Build prompt and implementation specification
+Existing website only • No customer login • One FF GLORY API key • Manual wallet confirmation • Automatic supplier submission after owner approval
+
+PURPOSE
+Add a working manual payment and order-fulfilment flow to the EXISTING ArchiverPlaceOxo website. Customers pay using the owner's bKash, Nagad or Upay receiving number, submit the payment sender number and TrxID, and wait for the owner to verify the actual incoming transaction in the wallet app. When the owner clicks Approve & Process, the backend submits the correct order to the existing FF GLORY reseller API. The customer gets a Customer ID and private access code to track their orders without a traditional login.
+
+This does NOT create an embedded payment gateway. Personal wallet numbers alone do not provide a website payment API. The website can display payment details, copy the number/amount, collect the TrxID and track the payment; the customer must make the transfer in their wallet app. Do not fake an automatic payment confirmation.
+
+================================================================================
+PART 0 — PRESERVE THE EXISTING WEBSITE
+================================================================================
+
+1. Edit the currently open ArchiverPlaceOxo project in place. Do not create a new project, rebuild from scratch, rename the site, redesign it or replace its architecture.
+2. First inspect the actual repository, pages, routing, components, server, middleware, database (if any), authentication (if any), current payment code (if any), API secrets by NAME only, and all existing service integrations.
+3. Preserve all existing working pages, components, branding, visual style, navigation, responsive layout, API routes, configuration and data.
+4. Preserve these services without regression:
+   - Groq-only AI Chat (/chat), Auto/manual selection, streaming, Stop, Retry, Copy, Markdown and browser-local history.
+   - Games Kinbo Free Fire lookup (/free-fire), its API key, validation and current rate/daily limits.
+   - Browser-side Cloudflare Speed Test (/speed-test), which does not need a Cloudflare account token, Zone ID or Account ID.
+   - Existing Store (/store) and legacy FFGlory integration using its existing `FFGLORY_API_KEY`/legacy host. Do not overwrite it.
+   - New Free Fire Services: Instant Likes and Guild Glory, using one separate `FF_GLORY_API_KEY`.
+   - Contact/Facebook link https://www.facebook.com/SeroCatzAep/ and all current pages such as Home, Services, Settings, Privacy, Terms and Thanks.
+5. No customer login, no customer registration, no Firebase, no Firestore, no Google Sign-In, no customer accounts/passwords. Do not add a customer identity provider.
+6. A private owner-only dashboard IS required for manual payment review, but it is separate from customer access. It must use server-side owner authentication and must not create customer accounts.
+7. Make additive changes only. Use a checkpoint/version before editing if available. Do not delete old integrations.
+8. Do not claim success merely because UI controls exist. Implement server routes and persistent records, then run tests.
+
+================================================================================
+PART 1 — THE OWNER'S PAYMENT NUMBERS AND PUBLIC PAYMENT CONFIGURATION
+================================================================================
+
+The owner supplied the same receiving number for all three wallet methods:
+
+bKash: 01799920201
+Nagad: 01799920201
+Upay: 01799920201
+
+These numbers are intended to be displayed on the payment instructions page. The owner understands that publicly displayed payment numbers can be seen by every visitor. Do not display any PIN, OTP, password, NID or wallet login credentials.
+
+Use these server-side configuration names (the phone numbers are public payment destinations, not API secrets):
+
+PAYMENT_BKASH_NUMBER=01799920201
+PAYMENT_NAGAD_NUMBER=01799920201
+PAYMENT_UPAY_NUMBER=01799920201
+
+Before production, include a configuration check that all three numbers are present and format-valid. Do not silently change one number to another.
+
+IMPORTANT ACCOUNT-TYPE/POLICY CHECK:
+- The owner currently describes these as personal wallet accounts.
+- Do not present the numbers as official merchant/payment-gateway accounts unless the wallet provider has confirmed that account type.
+- The website must label the method accurately as manual Send Money/payment instructions according to the wallet account type the owner actually has.
+- Confirm with each wallet provider that receiving customer payments for digital game services is permitted for the particular account type and complies with account limits/terms.
+- bKash publishes a separate Personal Retail Account for small businesses. Its official information says it is designed to receive customer payments, and that an already existing personal bKash account cannot simply be converted into a Personal Retail Account; a separate eligible number is required. Do not assume the owner's current personal number has PRA/merchant API privileges. Reference: https://www.bkash.com/en/page/personal-retail-account
+- Do not claim Nagad or Upay commercial-use permission is confirmed. Owner must check those providers' current rules/support.
+- Respect wallet transaction limits and fees. Do not add fees to the customer price unless the owner explicitly configures and discloses them.
+
+DIRECT PAYMENT LIMITATION:
+- With only personal wallet numbers and no merchant API credentials, do NOT pretend the website can charge the wallet inside the browser or automatically query the wallet transaction.
+- Implement an in-site payment instructions/checkout page with: chosen wallet, recipient number, exact amount, order reference, Copy Number, Copy Amount, payment instructions, sender-number field and TrxID field.
+- Customer then opens their own bKash/Nagad/Upay app or USSD and makes the transfer externally.
+- A wallet QR can be displayed only if the owner supplies the official QR image for that exact account. Never generate a fake QR.
+- Do not invent wallet-app deep links or claim the payment will open automatically. A simple link/button may copy the payment number and amount.
+- Do not label it “Pay directly on website” or “Instant payment” when payment happens in the separate wallet app.
+
+================================================================================
+PART 2 — OWNER'S FINAL SERVICE PRICES AND FF GLORY SETTINGS
+================================================================================
+
+Preserve these exact owner-selected values:
+
+```env
+FF_GLORY_LIKES_PRICE_BDT=130
+FF_GLORY_GUILD_PRICE_BDT=160
+FF_GLORY_INR_TO_BDT_RATE=1.35
+FF_GLORY_LIKES_ENABLED=true
+FF_GLORY_GUILD_ENABLED=true
+
+# The actual API key is already saved privately in Google AI Studio Secrets.
+# Never replace it with placeholder text or print its real value.
+# FF_GLORY_API_KEY=<existing server-side secret>
+
+PAYMENT_BKASH_NUMBER=01799920201
+PAYMENT_NAGAD_NUMBER=01799920201
+PAYMENT_UPAY_NUMBER=01799920201
+```
+
+Interpretation:
+- Instant Likes customer price: ৳130 for the provider-defined order unit confirmed in the existing integration.
+- Guild Glory customer price: ৳160 for the provider-defined order unit confirmed in the existing integration.
+- INR→BDT planning exchange setting: 1.35. This is owner-configured and editable, not a guaranteed bank or settlement rate.
+- Both service visibility/enabled flags are true.
+- Do not reset prices to zero or change them without owner approval.
+- Do not confuse retail price with supplier cost. Supplier charge and profit stay private.
+- Calculate supplier cost in BDT only when the provider's real charge is returned in INR: `supplier_cost_bdt = supplier_cost_inr * FF_GLORY_INR_TO_BDT_RATE`.
+- Gross profit is private: `retail_price_bdt - supplier_cost_bdt`. Net profit must account for actual fees if known.
+- Do not convert twice if the API already returns BDT.
+- Do not invent supplier charges, Likes quantities, Guild package quantities or regional price variations.
+- Before accepting an order, verify the existing API unit corresponds to the configured price. If the provider changes the product unit or charge, pause the affected product and report the mismatch.
+
+================================================================================
+PART 3 — CUSTOMER EXPERIENCE: NO LOGIN, CUSTOMER ID INSTEAD
+================================================================================
+
+The customer must not create a password-based account or sign in.
+
+Implement a simple account-free Customer ID system:
+- On the first order, generate a high-entropy private order access code (at least 256 bits, random from a cryptographic RNG) and a human-readable internal Order ID.
+- After the payment has been genuinely verified by the owner, issue a stable Customer ID to the customer (example format only: `APO-7K92X51`) and a separate private access code.
+- Customer ID is an identifier, NOT a secret. It must never alone grant access to orders.
+- Customer uses Customer ID + private access code to view their own order history. This is passwordless order access, not a conventional login/account system.
+- Store only a cryptographic hash of the access code, never the raw code. Show the code only once after generation; tell customer to save it.
+- If the customer loses the code, do not reveal it. A private owner-only recovery/reset action can issue a new code after verifying the customer/payment details.
+- If the project does not yet have persistent storage, do not issue fake permanent Customer IDs; complete the DB step in Part 8 first.
+
+For the initial pending order, provide an Order ID and a one-order tracking token so the customer can see Awaiting Payment / Payment Submitted. After payment verification, the order is linked to their stable Customer ID. Returning customers may enter Customer ID + access code to attach a new order to their existing customer record, without logging in.
+
+Collect only necessary details: game UID/Guild ID, region, chosen wallet, sender number, TrxID, and optional contact information if required for support. Do not request wallet PIN, OTP, password, card data, NID or login credentials.
+
+================================================================================
+PART 4 — CUSTOMER PAYMENT FLOW (MANUAL WALLET TRANSFER)
+================================================================================
+
+Customer flow:
+1. Customer opens FREE FIRE SERVICES.
+2. Selects one product:
+   - Instant Likes — ৳130.
+   - Guild Glory Bot — ৳160.
+3. Enters their Free Fire Player UID or Guild ID and chooses the appropriate supported region.
+4. Site validates the target/region and creates a unique pending order in the database with server-calculated amount.
+5. Site displays payment instructions:
+   - Choose bKash, Nagad or Upay.
+   - Display the corresponding owner-supplied receiving number (all three values currently the same).
+   - Display exact order amount.
+   - Display unique Order ID/reference.
+   - Include Copy Number and Copy Amount controls.
+   - Explain that the customer must complete the payment in their wallet app; the website itself cannot charge a personal wallet.
+6. Customer makes the transfer in their own wallet app/USSD using the exact transaction type supported by their recipient account (e.g. Send Money for an ordinary personal account; do not label as Merchant Payment unless that recipient account is enabled for merchant/PRA payment).
+7. Customer returns to the website and submits:
+   - Wallet method (bKash/Nagad/Upay).
+   - Sender wallet number.
+   - TrxID.
+   - Optional receipt screenshot only as supporting information, not as proof. If uploads are not currently supported, do not create uploads just for this; the TrxID is enough to enter the manual review queue.
+8. Server checks basic structure and duplicate TrxID use, then marks `PAYMENT_SUBMITTED` / `WAITING_FOR_OWNER_VERIFICATION`.
+9. Customer sees “Payment submitted — waiting for verification”. NEVER show “Payment Successful” at this stage.
+10. Owner opens private dashboard, checks the actual receiving wallet app/account transaction history and confirms recipient, received amount, sender, TrxID and timestamp.
+11. Owner clicks `Approve & Process` only after confirming the transaction actually arrived. Or clicks Reject with a reason.
+12. Server atomically marks payment verified, records the owner decision/audit event and starts the FF GLORY supplier operation once.
+13. If supplier order is accepted, show the real provider order ID and real status. For Guild status `running`, show Running, not Completed.
+14. Customer receives/uses Customer ID + private access code to track order status without login.
+
+Payment verification rules:
+- A screenshot, customer-provided TrxID, page return, browser parameter or “I paid” checkbox is NOT proof of payment.
+- Owner must verify the actual incoming transaction in the appropriate bKash/Nagad/Upay wallet app/statement.
+- Verify correct destination account, correct wallet method, exact received amount, sender number where shown, unique TrxID, and transaction time.
+- Do not accept a TrxID that has already been used for another order. Store a unique key by wallet method + normalized TrxID.
+- Do not approve a payment if the amount is short, destination wallet is wrong, TrxID is invalid/duplicate, or the payment is not visible in the actual receiving account.
+- Do not mark payment successful automatically just because customer submits proof.
+- Do not automatically refund or promise refund unless the owner has actually issued/confirmed the refund.
+- If customer paid the wrong amount or sent to the wrong wallet, keep Under Review and let owner resolve manually; do not send FF GLORY order.
+
+================================================================================
+PART 5 — OWNER-ONLY PRIVATE DASHBOARD (NO CUSTOMER LOGIN)
+================================================================================
+
+A private owner dashboard is needed to manually verify payments. It must not introduce customer login.
+
+Owner dashboard features:
+- Owner sign-in only; no public registration.
+- Pending payment submissions list.
+- Order detail: internal Order ID, service, game UID/Guild ID, region, price, chosen wallet, sender number, TrxID, submitted time.
+- Buttons: `Approve & Process`, `Reject`, `Place Under Review`.
+- After approval, show provider submission state, provider order ID, actual response status and errors.
+- Show supplier wallet balance or private supplier cost only if the provider documents the safe endpoint and only inside owner dashboard.
+- Display Likes/Guild order totals, failed/under-review items and audit logs.
+- Owner can change Likes/Guild retail price and enable/disable service only from private settings, but preserve current values by default.
+- Never expose the private dashboard or its APIs to ordinary customers.
+
+Owner authentication:
+- No hardcoded password or default PIN.
+- Use server-side env secrets such as `OWNER_ADMIN_USERNAME`, `OWNER_ADMIN_PASSWORD_HASH`, `OWNER_SESSION_SECRET`.
+- `OWNER_ADMIN_PASSWORD_HASH` should be a salted scrypt/Argon2 hash, not plain text. Add a local/admin setup utility that generates the hash securely without printing the entered password into build logs.
+- Use secure HttpOnly, Secure-in-production, SameSite cookies, short session lifetime, CSRF protection/Origin checking and login rate limiting.
+- Enforce owner authorization on EVERY owner API route at the server. Hiding buttons in React is not security.
+- No public admin registration.
+- Keep audit logs for approve/reject/price changes.
+- If owner credentials are not configured, return 403 and explain the missing variable names. Do not use a static password in source code.
+
+================================================================================
+PART 6 — FF GLORY AUTOMATIC FULFILMENT AFTER OWNER APPROVAL
+================================================================================
+
+There is ONE FF GLORY reseller API key for BOTH new services:
+`FF_GLORY_API_KEY` — server-side only.
+Do not request separate Likes and Guild keys.
+Keep any older legacy integration key `FFGLORY_API_KEY` separate and unchanged.
+
+The currently verified project integration uses the owner-confirmed new host `https://ff-glory.xyz` and Bearer authentication. Preserve the exact verified host/contracts in the existing server/services/ffGloryV1.ts client. Do not switch to the older `ffglory.pro` integration.
+
+Instant Likes:
+`POST https://ff-glory.xyz/api/v1/likes/instant`
+Headers:
+`Authorization: Bearer ${FF_GLORY_API_KEY}`
+`Content-Type: application/json`
+Body:
+```json
+{ "uid": "PLAYER_UID", "region": "BD" }
+```
+- UID: string, numeric digits only, 5–24 digits.
+- Allowed Likes regions from the verified integration: IND, BD, PK, SG, ME, BR (default IND).
+
+Guild Glory:
+`POST https://ff-glory.xyz/api/v1/guild/launch`
+Headers same shared Bearer key.
+Body:
+```json
+{ "guild_uid": "GUILD_ID", "region": "BD" }
+```
+- Guild ID: numeric string only, apply exact existing verified validation.
+- Allowed Guild regions: IND, BD, PK, SG (default IND).
+
+Use the existing one shared provider client and API service functions. Do not add a duplicate implementation.
+
+After owner approves payment:
+1. Reload order from database; never trust browser-sent price, payment status or service name.
+2. Confirm order is still awaiting owner review and not already submitted.
+3. Confirm payment was owner-verified with correct amount/wallet/TrxID.
+4. Check the payment TrxID has not been used for another order.
+5. Confirm service flag true and configured retail price still matches order snapshot.
+6. Check supplier balance using the existing verified non-billable provider endpoint if available; insufficient balance blocks submission.
+7. Acquire atomic DB lock/change state from `PAYMENT_VERIFIED` to `SUBMITTING` so two clicks cannot submit twice.
+8. Submit exactly one correct supplier API POST from backend.
+9. Save actual provider order/request ID and actual response/status. Remove `remaining_balance`, supplier cost and private fields from customer-facing response.
+10. For a timeout after POST dispatch, mark `UNDER_REVIEW`, reconcile using existing documented GET /api/v1/orders and do not blindly repeat a billable POST.
+11. If result says `running`, customer sees Running, not Completed. Only use Completed when provider gives documented final-success status.
+
+Provider-wide limit: maximum 60 requests/minute, including Likes, Guild, balance, tracking and reconciliations. Preserve current per-IP/concurrency settings. Do not increase any existing Groq/Games Kinbo limits.
+
+================================================================================
+PART 7 — CUSTOMER IDS, ORDER HISTORY AND TRACKING
+================================================================================
+
+A persistent database is required for reliable order records, customer IDs and duplicate payment/order prevention. Use the free Neon Postgres plan if the owner approves and if the existing Infrlo/Node hosting can connect to it. Neon documents its Free plan as $0/month with quota limits, including compute and storage; it is not unlimited and may scale to zero. Check current allowances before signup: https://neon.com/pricing and https://neon.com/docs/introduction/plans
+
+Required secret:
+`DATABASE_URL` — Neon Postgres connection string, stored only in server-side hosting secrets.
+
+No customer login is added. Customer ID + private access code is used only to access their own orders.
+
+Suggested PostgreSQL schema (adapt migrations to existing schema; never overwrite old tables):
+
+```sql
+CREATE TABLE IF NOT EXISTS apo_customers (
+  id BIGSERIAL PRIMARY KEY,
+  customer_id TEXT NOT NULL UNIQUE,
+  access_code_hash TEXT NOT NULL,
+  contact_phone TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS apo_orders (
+  id UUID PRIMARY KEY,
+  order_code TEXT NOT NULL UNIQUE,
+  customer_id TEXT REFERENCES apo_customers(customer_id),
+  service_type TEXT NOT NULL CHECK (service_type IN ('INSTANT_LIKES','GUILD_GLORY')),
+  target_id TEXT NOT NULL,
+  region TEXT NOT NULL,
+  retail_price_bdt NUMERIC(10,2) NOT NULL CHECK (retail_price_bdt > 0),
+  wallet_method TEXT CHECK (wallet_method IN ('BKASH','NAGAD','UPAY')),
+  receiving_number TEXT,
+  sender_number TEXT,
+  trx_id TEXT,
+  payment_status TEXT NOT NULL DEFAULT 'AWAITING_PAYMENT',
+  provider_status TEXT NOT NULL DEFAULT 'NOT_SUBMITTED',
+  provider_order_id TEXT,
+  provider_request_id TEXT,
+  supplier_cost NUMERIC(12,4),
+  supplier_currency TEXT,
+  payment_submitted_at TIMESTAMPTZ,
+  payment_verified_at TIMESTAMPTZ,
+  payment_verified_by TEXT,
+  provider_submitted_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  error_code TEXT,
+  error_message_safe TEXT,
+  submission_lock TEXT,
+  CHECK (trx_id IS NULL OR LENGTH(TRIM(trx_id)) > 0)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS apo_unique_wallet_trx
+ON apo_orders(wallet_method, UPPER(TRIM(trx_id)))
+WHERE trx_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS apo_order_access_tokens (
+  id BIGSERIAL PRIMARY KEY,
+  order_id UUID NOT NULL REFERENCES apo_orders(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS apo_owner_audit (
+  id BIGSERIAL PRIMARY KEY,
+  owner_username TEXT NOT NULL,
+  action TEXT NOT NULL,
+  order_id UUID,
+  safe_metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+
+Do not store raw customer access codes. Hash them using scrypt/Argon2. Store payment screenshots only if truly needed; avoid collecting unnecessary images or personal information. If uploads are enabled, private object storage, file type/size checks and access controls are mandatory.
+
+Customer ID issuance:
+- On first paid/approved customer, create a random human-readable customer ID.
+- Generate a separate long random access code; show it once to the customer after payment verification. Store only its hash.
+- If order is still pending, use Order ID + per-order private token for status viewing; do not make payment-dependent Customer ID appear as already paid.
+- Returning customers can enter Customer ID + access code to attach a new order and see their own order list. This is not a login account, but the access code must be kept private.
+- Never allow lookup by Customer ID alone.
+- Rate-limit tracking attempts and use constant-time hash verification.
+
+================================================================================
+PART 8 — BACKEND ROUTES AND IMPLEMENTATION LOGIC
+================================================================================
+
+Use existing Express/router conventions and current libraries. Do not add another server or duplicate API client.
+
+Public/customer routes:
+- `GET /api/payment/config` — return public enabled wallet methods and receiving numbers only. Do not return any secret.
+- `POST /api/orders` — validate service/target/region; calculate price on server (130 or 160); create pending order; return order ID, amount and a one-order tracking secret. Ignore client-supplied price/payment status.
+- `POST /api/orders/:orderCode/payment-submission` — accept wallet method, sender number and TrxID; validate and mark `PAYMENT_SUBMITTED` only. It must NOT approve payment or call FF GLORY.
+- `GET /api/orders/:orderCode/status` — require one-order tracking token and return only that order's safe status/details.
+- `POST /api/customer/access` — validate Customer ID + access code and return only that customer's order records via secure session/token. Never expose all users' orders.
+
+Private owner routes (require secure server-side owner session and CSRF/Origin checks):
+- `POST /api/owner/login`
+- `POST /api/owner/logout`
+- `GET /api/owner/orders?status=PAYMENT_SUBMITTED`
+- `GET /api/owner/orders/:id`
+- `POST /api/owner/orders/:id/approve-and-process`
+- `POST /api/owner/orders/:id/reject`
+- `GET /api/owner/summary`
+- `GET/PUT /api/owner/settings` (prices/enabled flags only)
+
+No owner API route can rely on the frontend hiding a button. Server must verify owner session for every request.
+
+Payment submission handling:
+- Parse TrxID safely and normalize case/whitespace according to wallet format (do not arbitrarily alter meaningful characters).
+- Check duplicate TrxID against other orders (wallet method + normalized TrxID).
+- Store the sender number and selected wallet.
+- Change only to `PAYMENT_SUBMITTED` / `WAITING_FOR_OWNER_VERIFICATION`.
+- Do not call supplier API.
+
+Owner approval sequence:
+- Require authenticated owner session + CSRF validation.
+- Atomically load order for update; only allow payment_status `PAYMENT_SUBMITTED`.
+- Owner attests they checked the actual wallet's received transaction.
+- Validate amount, chosen wallet, receiving number, sender, TrxID and timestamp against stored expected amount/order.
+- Verify duplicate TrxID uniqueness.
+- In DB transaction, mark `PAYMENT_VERIFIED`, `payment_verified_by`, `payment_verified_at`; write audit log.
+- After commit, execute supplier order through existing server/services/ffGloryV1.ts. Use DB-backed lock/transition to `SUBMITTING` to prevent double clicks.
+- Save provider order ID/request ID/status.
+- If supplier returns error or timeout, save exact internal safe error/status, never erase paid state, alert owner dashboard and mark `UNDER_REVIEW` where result is ambiguous.
+- If provider fails after customer payment has been accepted, do not falsely mark Completed or Refunded. Keep the order under review for owner resolution.
+
+================================================================================
+PART 9 — CODING EXAMPLES (ADAPT TO EXISTING CODE; DO NOT DUPLICATE LIBRARIES)
+================================================================================
+
+A. Server-side payment config (recipient numbers are intended to be public):
+
+```ts
+export function getPublicPaymentConfig() {
+  return {
+    wallets: [
+      { id: "BKASH", name: "bKash", number: process.env.PAYMENT_BKASH_NUMBER ?? "", enabled: Boolean(process.env.PAYMENT_BKASH_NUMBER) },
+      { id: "NAGAD", name: "Nagad", number: process.env.PAYMENT_NAGAD_NUMBER ?? "", enabled: Boolean(process.env.PAYMENT_NAGAD_NUMBER) },
+      { id: "UPAY", name: "Upay", number: process.env.PAYMENT_UPAY_NUMBER ?? "", enabled: Boolean(process.env.PAYMENT_UPAY_NUMBER) },
+    ].filter((w) => w.enabled),
+    currency: "BDT",
+  };
+}
+```
+
+B. Server-calculated retail price (never trust browser price):
+
+```ts
+export function getRetailPriceBdt(service: "INSTANT_LIKES" | "GUILD_GLORY"): number {
+  const key = service === "INSTANT_LIKES"
+    ? "FF_GLORY_LIKES_PRICE_BDT"
+    : "FF_GLORY_GUILD_PRICE_BDT";
+  const enabledKey = service === "INSTANT_LIKES"
+    ? "FF_GLORY_LIKES_ENABLED"
+    : "FF_GLORY_GUILD_ENABLED";
+  if (process.env[enabledKey] !== "true") throw new Error("SERVICE_DISABLED");
+  const price = Number(process.env[key]);
+  if (!Number.isFinite(price) || price <= 0) throw new Error("PRICE_NOT_CONFIGURED");
+  return Math.round(price * 100) / 100;
+}
+```
+
+C. Create order route outline:
+
+```ts
+// Pseudocode: use the actual existing Express router, DB pool and validation library.
+router.post("/api/orders", async (req, res) => {
+  const input = createOrderSchema.parse(req.body);
+  const price = getRetailPriceBdt(input.service); // authoritative server value
+  const walletConfig = getPublicPaymentConfig();
+  // Validate target ID and region against separate Likes/Guild schema.
+  // Generate crypto-random orderCode and per-order tracking secret.
+  // Persist row in PostgreSQL within a transaction.
+  // Return orderCode + amount + one-time tracking secret; never return FF GLORY key.
+  res.status(201).json({ orderCode: "...", amountBdt: price, paymentMethods: walletConfig.wallets });
+});
+```
+
+D. Payment submission route outline:
+
+```ts
+router.post("/api/orders/:orderCode/payment-submission", async (req, res) => {
+  const input = paymentSubmissionSchema.parse(req.body);
+  // Load order from DB; require AWAITING_PAYMENT.
+  // Check chosen wallet matches one of the configured payment methods.
+  // Check sender number and TrxID basic format.
+  // Store TrxID with unique constraint; duplicate -> 409.
+  // Mark PAYMENT_SUBMITTED, not PAID.
+  // Never call FF GLORY here.
+  res.status(202).json({ status: "WAITING_FOR_OWNER_VERIFICATION" });
+});
+```
+
+E. Owner approval route outline:
+
+```ts
+router.post("/api/owner/orders/:id/approve-and-process", requireOwner, requireCsrf, async (req, res) => {
+  // 1. Atomically claim order; only PAYMENT_SUBMITTED is eligible.
+  // 2. Owner confirms actual wallet transaction was received and exact amount matches.
+  // 3. Persist PAYMENT_VERIFIED + owner audit.
+  // 4. Use existing FFGloryV1 service, one shared FF_GLORY_API_KEY.
+  // 5. Ensure atomic SUBMITTING lock; never double-submit on repeated click.
+  // 6. Save real provider result; Running is not Completed.
+  // 7. If timeout after dispatch, reconcile; do not retry POST blindly.
+});
+```
+
+These are coding skeletons. AI Studio must implement real validation, PostgreSQL queries, error mapping, CSRF, auth middleware and actual route wiring in the current codebase. Do not leave pseudocode, `...` placeholders, fake in-memory persistence or buttons without working callbacks in the final app.
+
+================================================================================
+PART 10 — CUSTOMER UI DETAILS
+================================================================================
+
+Order form:
+- Choose service (Instant Likes / Guild Glory).
+- Enter Player UID or Guild ID.
+- Select service-specific region.
+- Display fixed owner price ৳130 or ৳160 from server config.
+- Choose bKash/Nagad/Upay.
+- Show corresponding receiving number `01799920201` (same owner-supplied number for all 3 wallet choices).
+- Show exact amount and unique order reference.
+- Copy number / copy amount / copy order reference buttons.
+- Clearly explain: “Complete the transfer in your wallet app, then submit your sender number and TrxID. Your order will be processed after the owner verifies the incoming payment.”
+- No fake integrated wallet checkout, no fake QR, no auto-success badge.
+
+Payment submission form:
+- Wallet used.
+- Sender wallet number.
+- TrxID.
+- Optional note field, length-limited.
+- Submit button.
+- Show `Payment submitted — waiting for verification` until owner approves.
+
+Customer dashboard/tracking:
+- Customer ID + private access code entry, no conventional login.
+- Show only that customer's orders.
+- Columns/details: Order ID, Customer ID, service, UID/Guild ID, region, amount BDT, wallet method, payment state, provider state, provider order ID, created date, updated date.
+- Do not show supplier balance/cost, other customers, internal logs or owner approval notes.
+- Provide clear status timeline.
+
+Statuses:
+`AWAITING_PAYMENT` -> `PAYMENT_SUBMITTED` -> `PAYMENT_VERIFIED` -> `SUBMITTING` -> `PROCESSING`/`RUNNING` -> `COMPLETED` or `FAILED`/`UNDER_REVIEW`.
+Payment and fulfillment state must be distinct. Do not mark Guild `running` as Completed.
+
+================================================================================
+PART 11 — PRIVATE OWNER DASHBOARD DETAILS
+================================================================================
+
+Owner dashboard must be private and separately authenticated. Customers never log in.
+
+Dashboard sections:
+- Pending payment reviews first.
+- Order queue and filters by payment/service/provider state.
+- Payment detail with amount, wallet method, destination number, sender number, TrxID, submission time.
+- Owner verification checklist: transaction appears in receiving wallet; exact amount matches; correct wallet/destination; TrxID unused; sender/date match.
+- Approve & Process button (one click, atomically protected).
+- Reject with required reason.
+- Under Review action.
+- FF GLORY supplier submission result and provider refs.
+- Retail price config: Likes 130, Guild 160; only owner can edit.
+- Enable flags: true/true by default; owner only.
+- Private supplier charge/margin view using actual provider response only.
+- Audit log for owner approvals/rejections/settings/actions.
+
+Do not expose supplier wallet details or private order list to customers. If dashboard security configuration is absent, show setup required and deny access. Never include an admin default password in source.
+
+Required owner secrets/config (add only to hosting environment; never GitHub):
+- `OWNER_ADMIN_USERNAME`
+- `OWNER_ADMIN_PASSWORD_HASH` (scrypt/Argon2 hash; do not store plaintext)
+- `OWNER_SESSION_SECRET` (random high-entropy secret)
+- `DATABASE_URL` (Neon Postgres connection string)
+- `FF_GLORY_API_KEY` (existing new FF GLORY key)
+- existing GROQ_API_KEY, GAMESKINBO_API_KEY and existing limits unchanged.
+Payment receiver numbers are public destination data, not secret keys:
+- `PAYMENT_BKASH_NUMBER=01799920201`
+- `PAYMENT_NAGAD_NUMBER=01799920201`
+- `PAYMENT_UPAY_NUMBER=01799920201`
+
+Do not ask the owner to paste secret values in chat. Give the exact names to add in the hosting settings.
+
+================================================================================
+PART 12 — DATABASE / FREE HOSTING NOTES
+================================================================================
+
+The user wants a free solution. Use Neon Free PostgreSQL if the owner approves and the existing host supports outgoing database connections. Neon documents a $0/month Free plan with quotas, including 100 CU-hours/project/month, 1 GB storage/project and 5 GB egress/project/month in its current plans documentation. It is a limited free tier, not unlimited storage/uptime. It can scale to zero when idle.
+Official sources:
+- https://neon.com/pricing
+- https://neon.com/docs/introduction/plans
+
+Set `DATABASE_URL` as a server-only hosting secret. Enable TLS/SSL as required by Neon, use pooled connection string if appropriate, and never expose it to browser JS. Add migrations and connection pool handling. Ensure database errors fail closed for new order creation/approval; never claim orders saved if DB write fails.
+
+Keep the current selected hosting unless owner asks to migrate. Do not introduce Cloudflare hosting, Render, Vercel or another hosting platform in this task. If current Infrlo/Node hosting cannot reach Neon or cannot sustain DB TLS, report exact issue; do not silently change provider.
+
+================================================================================
+PART 13 — SECURITY / FRAUD / DATA PROTECTION
+================================================================================
+
+- Customer payment numbers are intended for public display; the owner knowingly supplied them. Avoid exposing any other private information.
+- Never ask customer for wallet PIN, OTP, wallet password, device unlock PIN or full card information.
+- Never ask owner to put wallet PIN/OTP in site secrets.
+- Never approve payment solely based on screenshot or customer TrxID. Owner verifies in wallet account.
+- Unique constraint on (wallet_method, normalized_trx_id) prevents same TrxID reuse.
+- Same sender/TrxID can be submitted to multiple orders; prevent duplicate approval and report conflict.
+- Compare exact received amount with exact order total. Do not accept an over/underpayment automatically; send to review.
+- Each order ID and customer access token must be cryptographically random; rate-limit guesses.
+- Customer ID alone never authorizes access. Require private access code.
+- Access-code hashes use scrypt/Argon2; constant-time comparison.
+- Owner password stored as strong hash, not plaintext; owner sessions HttpOnly/Secure/SameSite; enforce CSRF/Origin checks and login rate limit.
+- Enforce server-side validation for all prices, state transitions, payment and provider calls. Never trust a browser `paid=true`, `priceBdt`, `isAdmin` or arbitrary provider status.
+- Provider key used only server-side in Authorization Bearer header to verified FF GLORY host.
+- Redact keys, session IDs, access codes and wallet transaction details from logs.
+- Retain the minimum payment/customer info needed. Protect database, backups and logs. Do not log unnecessary personal details.
+- Owner's public number should be verified with wallet providers; transaction limits, fees and commercial-use rules must be followed.
+
+================================================================================
+PART 14 — TESTING: NO REAL MONEY OR SUPPLIER CREDIT IN PREVIEW
+================================================================================
+
+Run these tests and report real results:
+1. TypeScript/lint/production build all pass.
+2. Existing routes all load and refresh, including Chat, Speed Test, Games Kinbo, old Store, new Free Fire Services, Contact, Settings, Privacy, Terms and Thanks.
+3. Groq Auto/manual streaming, Stop and History still work.
+4. Speed Test actually starts and measures in browser.
+5. Games Kinbo validation and rate/daily caps unchanged.
+6. Legacy FFGlory `/store` and legacy API key still work.
+7. New Likes/Guild pages show configured prices ৳130/৳160 and service switches true/true.
+8. Payment instructions show correct chosen wallet and number. Copy buttons copy exact number/amount/order ID.
+9. Order creation stores actual database record. Simulate DB unavailable: fail closed; no fake order.
+10. Payment submission changes status only to PAYMENT_SUBMITTED; it does not call FF GLORY.
+11. Duplicate TrxID rejected.
+12. Owner dashboard inaccessible without correct owner session.
+13. Owner can see pending review only after authentication.
+14. Approval rejects if wrong amount, wallet method, sender, duplicate TrxID or order state.
+15. Successful manual approval triggers exactly one corresponding FF GLORY request; do this with mock provider responses first.
+16. Duplicate approve clicks result in only one supplier POST.
+17. Supplier timeout after dispatch creates UNDER_REVIEW and does not send duplicate POST.
+18. Provider `running` remains RUNNING, not COMPLETED.
+19. Customer ID + access code shows only that customer's orders; Customer ID alone fails.
+20. Secret scan: no API key, DB URL, owner password/hash, session secret or access code in client bundle, source maps or public response.
+21. Cross-origin and unauthorized owner requests denied.
+22. Mobile 320px and desktop layout checked; no overflow, all controls functional.
+23. No real bKash/Nagad/Upay transfer or FF GLORY Likes/Guild billable order during preview tests. Owner separately performs a small manual payment test and authorizes one supplier test only when ready.
+
+Acceptance conditions:
+- Customer can create an order without login.
+- Customer can pay manually using the payment details.
+- Site records TrxID as awaiting owner verification.
+- Owner privately checks the wallet and approves.
+- After approval, the backend automatically submits the service to FF GLORY using the single existing new reseller key.
+- Customer can track with Customer ID + access code.
+- Existing services remain unchanged and working.
+- No false auto-payment/checkout claims.
+
+================================================================================
+PART 15 — EXACT GOOGLE AI STUDIO MESSAGE
+================================================================================
+
+Read this entire file. Update my EXISTING ArchiverPlaceOxo project only. Do not rebuild or redesign it.
+
+Implement a simple manual bKash/Nagad/Upay payment flow using my supplied receiving number `01799920201` for all three methods. Customers choose a wallet, copy the number and exact order amount, make Send Money in their wallet app, then submit sender number and TrxID on the website. Mark the payment `PAYMENT_SUBMITTED`, never Paid automatically. I will check the real transaction in my wallet app and approve from a private owner-only dashboard. On `Approve & Process`, the backend must verify order state and submit the correct Likes or Guild order exactly once through my existing FF GLORY reseller API. Do not ask me for a payment gateway key or create a fake gateway.
+
+Use Neon Free Postgres for persistent orders only after preparing the connection setup and letting me add `DATABASE_URL` in the hosting Secrets. No customer login/Firebase/accounts. Give customers a Customer ID plus private access code; require both to see their own order history. Generate them securely; store only a hash of the access code.
+
+Preserve the existing Groq-only AI, Games Kinbo, browser Cloudflare Speed Test, old Store and legacy FFGlory integration, new FF GLORY Likes/Guild services, all pages, design, routes and configured limits. Keep the new FF_GLORY_API_KEY separate from old FFGLORY_API_KEY. Keep prices 130/160, exchange 1.35, both service flags true. Keep all API keys and admin/database credentials server-side.
+
+Do not create real payment or supplier orders during tests. Use mocks, then report exact tests and remaining manual actions. Confirm commercial wallet account type/terms before public use. Follow all parts of this file.
+
+END OF SPECIFICATION

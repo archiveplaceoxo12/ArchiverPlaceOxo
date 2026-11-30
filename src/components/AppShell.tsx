@@ -4,6 +4,7 @@ import {
   Activity,
   CircleUserRound,
   ExternalLink,
+  Flame,
   Home,
   Layers,
   Menu,
@@ -11,7 +12,9 @@ import {
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
+  ReceiptText,
   Settings,
+  ShieldCheck,
   ShoppingBag,
   X,
 } from 'lucide-react';
@@ -35,6 +38,8 @@ const NAV_GROUPS = [
     links: [
       { to: '/speed-test', label: 'Speed Test', icon: Activity, end: false },
       { to: '/free-fire', label: 'Free Fire Lookup', icon: CircleUserRound, end: false },
+      { to: '/free-fire-services', label: 'Free Fire Services', icon: Flame, end: false },
+      { to: '/track-orders', label: 'Track Orders', icon: ReceiptText, end: false },
     ],
   },
   {
@@ -42,6 +47,7 @@ const NAV_GROUPS = [
     links: [
       { to: '/store', label: 'Store', icon: ShoppingBag, end: false },
       { to: '/contact', label: 'Contact Us', icon: MessageCircle, end: false },
+      { to: '/owner', label: 'Owner Dashboard', icon: ShieldCheck, end: false },
       { to: '/settings', label: 'Settings', icon: Settings, end: false },
     ],
   },
@@ -53,6 +59,10 @@ const ROUTE_TITLES: Record<string, string> = {
   '/chat': 'AI Chat (Groq) — ArchiverPlaceOxo',
   '/speed-test': 'Speed Test — ArchiverPlaceOxo',
   '/free-fire': 'Free Fire Lookup — ArchiverPlaceOxo',
+  '/free-fire-services': 'Free Fire Services — ArchiverPlaceOxo',
+  '/track-orders': 'Track Orders — ArchiverPlaceOxo',
+  '/owner': 'Private Owner Dashboard — ArchiverPlaceOxo',
+  '/admin': 'Private Owner Dashboard — ArchiverPlaceOxo',
   '/store': 'Store — ArchiverPlaceOxo',
   '/contact': 'Contact Us — ArchiverPlaceOxo',
   '/settings': 'Settings — ArchiverPlaceOxo',
@@ -249,6 +259,13 @@ export function AppShell() {
               className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-200"
             >
               Terms
+            </NavLink>
+            <span aria-hidden="true">·</span>
+            <NavLink
+              to="/owner"
+              className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-200"
+            >
+              Owner
             </NavLink>
           </div>
         </footer>

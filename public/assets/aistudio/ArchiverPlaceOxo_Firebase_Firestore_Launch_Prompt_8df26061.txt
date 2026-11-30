@@ -1,0 +1,355 @@
+ARCHIVERPLACEOXO — EXISTING WEBSITE SAFE MIGRATION & FF GLORY LIVE STORE
+Complete Google AI Studio Build-mode implementation brief
+Prepared: 29 November 2026
+
+============================================================
+IMPORTANT PLATFORM CORRECTION — READ BEFORE IMPLEMENTING
+============================================================
+
+Use Google AI Studio's documented native Firebase integration for Cloud Firestore. Do NOT ask AI Studio to provision Cloud SQL as a built-in/native AI Studio database integration. Google AI Studio documentation describes automatic Firebase setup for Cloud Firestore, Firebase Authentication and Security Rules. Apps can connect to external databases over the network, but direct storage provisioning is not documented as a built-in AI Studio storage integration.
+
+Cloud SQL has a 30-day free-trial instance, requires billing to be enabled, is scheduled to stop at the end of the trial unless upgraded, and Google says the free trial is not recommended for production. Therefore this brief does NOT use Cloud SQL.
+
+Google AI Studio may display a Firebase setup card. I understand one explicit tap on “Enable Firebase” may be required, and the selected project/database region is permanent for that Firebase project. Do not claim this can be bypassed or silently enabled.
+
+Firebase Cloud Firestore Standard free quota currently includes up to 1 GiB stored data, 50,000 document reads/day, 20,000 writes/day, 20,000 deletes/day, and 10 GiB/month outbound transfer for one free database per project. It is quota-limited, not unlimited. If Spark quota is exceeded, that product's usage can be shut off for the remainder of the billing period. Do not enable Blaze billing or any paid service without my explicit approval.
+
+Official documentation:
+- AI Studio Build mode: https://ai.google.dev/gemini-api/docs/aistudio-build-mode
+- Firebase integration for AI Studio: https://firebase.google.com/docs/ai-assistance/ai-studio-integration
+- Firestore quotas: https://firebase.google.com/docs/firestore/quotas
+- Firebase pricing plans: https://firebase.google.com/docs/projects/billing/firebase-pricing-plans
+- Cloud SQL 30-day free trial conditions: https://docs.cloud.google.com/sql/docs/postgres/free-trial-instance
+
+============================================================
+MASTER PROMPT — PASTE INTO MY EXISTING GOOGLE AI STUDIO PROJECT
+============================================================
+
+PROJECT: ArchiverPlaceOxo (existing project)
+OBJECTIVE: Safely finish the EXISTING website so I can publish and sell only the two FF GLORY reseller services: Free Fire Instant Likes and Free Fire Guild Glory Bot. This is an additive repair/migration task, NOT a rebuild.
+
+I use Google AI Studio on Android. I do not have a PC, will not download the project, and do not want terminal commands or manual database URLs. Work directly in this existing AI Studio project. Use the AI Studio Firebase integration for Firestore. If AI Studio displays the Firebase “Enable Firebase” card, ask me to tap that one confirmation and then continue automatically. Do not ask me to configure Neon, Cloud SQL, PostgreSQL URLs, database passwords, or local Node.js commands.
+
+A. ABSOLUTE PRESERVATION RULES
+1. Inspect the entire current repository, package.json, routes, components, server, services, environment-secret names, database code, owner authentication, and current UI before editing.
+2. Make a minimal, additive change. Do not regenerate the app, replace App.tsx, replace the design system, rename the product, remove existing routes, or delete existing working features.
+3. Preserve the ArchiverPlaceOxo brand, typography, colors, navigation, responsive behavior, content and current visual style.
+4. Preserve all existing services and keys:
+   - Groq-only AI Chat at /chat; GROQ_API_KEY; current Groq model listing, Auto/manual routing, SSE streaming, abort/retry/copy and browser-local chat history.
+   - Games Kinbo at /free-fire; GAMESKINBO_API_KEY; current UID/region validation and configured rate/daily caps.
+   - Cloudflare Speed Test at /speed-test using the existing @cloudflare/speedtest client; do not add Cloudflare account tokens or Zone IDs.
+   - Legacy external store at /store and its /thanks flow using FFGLORY_API_KEY for https://www.ffglory.pro. Keep this separate from the new FF GLORY API key.
+   - Existing home/services/contact/settings/privacy/terms/thanks pages, links, navigation, hamburger menu, and not-found behavior.
+   - Existing API routes, AI limits, provider limits, customer no-login policy, and any existing configured settings.
+5. The new FF GLORY integration must use exactly ONE reseller API key, FF_GLORY_API_KEY, for BOTH Instant Likes and Guild Glory. Keep the legacy FFGLORY_API_KEY separate and unchanged.
+6. Do not perform a wholesale redesign or introduce unrelated services, AI providers, Firebase customer login, Firebase Google Sign-In screens, subscriptions, or a payment gateway.
+7. Do not change prices, payment numbers, API secrets, or existing environment secrets unless the exact change is required and clearly reported. Do not print secret values in logs or reports.
+
+B. DATABASE PLAN — FIRESTORE, NOT NEON OR CLOUD SQL
+1. Use the Google AI Studio-native Firebase integration to provision/connect Cloud Firestore in the currently selected AI Studio/Firebase project.
+2. If the setup card appears, show the project and region to me and request the single “Enable Firebase” confirmation. Choose a region close to Bangladesh from the available options (for example Singapore or Mumbai only if actually offered). The selected location cannot be changed later for that Firebase project. Do not guess that a region is available.
+3. Use Firestore as the persistent database for the new live order/owner system. Do not use browser localStorage as the source of truth for customer orders, payments, credentials, approvals, supplier responses, or audit logs.
+4. Do NOT attempt to provision Cloud SQL. Do NOT create another Neon project. Do NOT generate a fake DATABASE_URL. Do NOT reset, delete, or modify the existing Neon database.
+5. Keep the old Neon resources and old records untouched during the migration. First inspect whether the old database contains real customer/order/owner data. If there is existing production data, do not silently abandon it: report counts and implement a safe, verifiable migration before cutover if the source can actually be read. If Neon remains inaccessible from this app, do not claim the old records were migrated; preserve the old Neon project unchanged and clearly report the limitation. Do not invent data or seed fake customer orders.
+6. Do not remove the old Neon database module/secrets until Firestore is connected, schema and security have been verified, the new workflow passes tests, and any existing production records have been accounted for. After successful cutover, unused Neon code may be isolated/deprecated, not destructively removed without a clear report.
+7. Use Firebase Admin SDK only in the Node.js server for privileged database operations. Prefer the hosting runtime's Application Default Credentials/service identity supplied by AI Studio/Firebase integration. Never put a service-account private key in frontend code, source control, browser configuration, or chat. Verify that the actual deployed server identity has Firestore access; do not assume an agent's development permission is also the deployed runtime permission.
+8. Browser clients must not directly read or write private order, owner, customer-code, payment, or supplier documents. Use authenticated server API routes. Set restrictive Firestore rules (deny all client reads/writes) if all Firestore data access is server-side through Admin SDK. Admin SDK server operations bypass Firestore Security Rules, so secure the server routes independently.
+9. If server-side Firestore Admin credentials cannot be established through the AI Studio integration, stop and report the exact platform limitation. Do NOT fall back to insecure public Firestore writes, client-side secrets, or unauthenticated database access.
+
+Suggested server initialization (adapt to the actual AI Studio runtime; never expose this module to the browser):
+
+```ts
+// server/services/firestoreAdmin.ts
+import { applicationDefault, getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+
+const app = getApps()[0] ?? initializeApp({ credential: applicationDefault() });
+export const firestore = getFirestore(app);
+```
+
+If the runtime requires an AI Studio-provided credential initialization instead of applicationDefault(), use the supported server-side credential provider and verify it against the deployed runtime. Do not create or ask me to paste a service-account JSON key.
+
+Suggested deny-by-default rules when all browser access is intentionally server-mediated:
+
+```text
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+```
+
+C. FIRESTORE DATA MODEL
+Implement typed server-side repositories/services and Firestore transactions. Use server timestamps, validated fields, bounded documents, and indexes required by actual queries. Do not store large payment screenshots in Firestore documents; no screenshot upload is required for the initial workflow.
+
+Suggested collections (adapt names consistently with actual code):
+- appMeta/owner: one-time owner credential record or a reference to it; never expose its hash.
+- appSettings/public: customer-visible prices and enabled flags only.
+- appSettings/private: supplier settings, exchange rate, internal costs and operational config; owner-only through server API.
+- customers/{customerId}: random customer reference, private access-code hash, createdAt, lastUsedAt. Never store the plaintext access code.
+- orders/{orderId}: internal order, customer reference, service, target UID/guild, region, BDT amount, payment state, supplier state and actual supplier response fields needed for tracking.
+- paymentTrxClaims/{claimHash}: unique claim for normalized payment method + normalized TrxID, bound to one order. Compute a one-way SHA-256 key server-side; never show the claim hash to customers.
+- ownerAudit/{auditId}: owner action, order ID, timestamps, safe metadata. Never log passwords, access codes, API keys, or full payment credentials.
+- providerRateLimits/ffGlory: shared rate-limit state if needed to enforce the supplier's global budget.
+
+Required order fields:
+internalOrderId, customerId, serviceType (LIKES | GUILD), playerUid or guildUid, region, sellingPriceBdt, currency=BDT, paymentMethod, senderPhone, normalizedTrxId (protect appropriately), paymentStatus, fulfillmentStatus, providerOrderId, providerRequestId, providerStatus, playerName/guildName only when actually returned, likesAdded only when actually returned, guildLevel/memberCount/gloryPoints/botCount only when actually returned, supplierChargedInr when actually known, exchangeRateUsed, createdAt, paymentSubmittedAt, paymentVerifiedAt, approvedAt, lastStatusUpdate, safeErrorCode, safeErrorMessage, submissionLock/status, and audit references.
+
+Avoid duplicating sensitive access-code hashes unnecessarily. Keep supplier cost and profit private. Customers must never see remaining supplier balance, private supplier cost, exchange-rate margin, other customers' records, owner settings or API tokens.
+
+D. CUSTOMER ACCESS — NO CUSTOMER LOGIN/REGISTRATION
+1. Do not add customer accounts, passwords, Firebase Auth, Google login, email verification, or customer registration pages.
+2. When an order is created, generate:
+   - a cryptographically random customer ID (human-readable prefix APO- is acceptable; collision-check it), and
+   - a strong random private access code (at least 256 bits of entropy).
+3. Show the private access code only once with a clear warning to save it. Store only a strong salted password hash (scrypt or the existing vetted hash helper) server-side. Never store or log plaintext access codes.
+4. Customer uses Customer ID + private access code on /track-orders to see only their own orders. Verify credentials server-side with constant-time comparison where applicable. Apply rate limits and generic failure messages. Do not allow order enumeration by sequential ID.
+5. An order-specific tracking code may be used as an additional capability token. Store only a hash. Revoke/rotate safely if supported by existing code.
+6. Customers may add further orders to an existing customer ID only after proving possession of the private access code. Do not allow one customer to query another customer's order.
+
+E. CUSTOMER SERVICES & SELLING PRICES
+Keep the two distinct new service cards inside the existing site:
+
+1) FREE FIRE INSTANT LIKES
+- Price: preserve the currently configured retail price ৳130 BDT unless the owner has already changed it in the existing admin settings.
+- Player UID: digits only, length 5–24.
+- Supported regions: IND, BD, PK, SG, ME, BR.
+- Request target: POST https://ff-glory.xyz/api/v1/likes/instant
+- JSON body: { "uid": "PLAYER_UID", "region": "BD" } (region is optional at provider level but include a validated selection from the supported list).
+- Show actual likes_added and actual player_name only when returned by the provider. Never invent a quantity, name, order ID, confirmation, or delivery result. If provider docs do not define a guaranteed number of likes, describe it as Instant Likes and show only the actual returned count after fulfilment.
+
+2) FREE FIRE GUILD GLORY BOT
+- Price: preserve the currently configured retail price ৳160 BDT unless the owner has already changed it in the existing admin settings.
+- Guild UID: numeric characters only; apply provider's actual documented length/format if present, otherwise numeric-only and sensible maximum.
+- Supported regions ONLY: IND, BD, PK, SG. Never show ME or BR for Guild Glory.
+- Request target: POST https://ff-glory.xyz/api/v1/guild/launch
+- JSON body: { "guild_uid": "GUILD_ID", "region": "BD" }.
+- Initial provider status may be "running". Map it to Running, not Completed. Show guild name/level and other data only if the provider actually returns it.
+
+Retail and internal settings:
+- Customer currency: BDT (৳).
+- Preserve existing FF_GLORY_INR_TO_BDT_RATE=1.35 if that remains the owner's configured value. This is a private accounting setting only, never shown to customers.
+- Preserve FF_GLORY_LIKES_ENABLED=true and FF_GLORY_GUILD_ENABLED=true unless the owner has changed them.
+- Preserve the configured prices 130 and 160 BDT, not zero. Do not invent promotional provider prices.
+- Owner may edit retail prices and enable/disable each service in the protected owner dashboard.
+- Use actual provider charged INR when returned. For Likes, if charged is absent from immediate response, reconcile with GET /api/v1/orders before recording actual supplier cost. If still unavailable, show cost as Unknown to the owner and do not invent it. Profit = BDT selling price - (actual supplier INR charge × configured INR-to-BDT rate), only when actual cost and rate are known.
+
+F. PAYMENT WORKFLOW — MANUAL VERIFICATION ONLY
+Payment accounts are personal wallet receiving numbers already configured in existing server-side secrets. Preserve them and use the configured values:
+- bKash: PAYMENT_BKASH_NUMBER (owner previously supplied 01799920201)
+- Nagad: PAYMENT_NAGAD_NUMBER (owner previously supplied 01799920201)
+- Upay: PAYMENT_UPAY_NUMBER (owner previously supplied 01799920201)
+Do not hardcode fallback payment numbers in frontend code. If a method's secret is missing, mark that payment method unavailable and clearly tell the owner.
+
+Customer sequence:
+1. Select Likes or Guild Glory.
+2. Enter Player UID/Guild ID and supported region.
+3. See the configured retail amount in BDT.
+4. Select bKash, Nagad or Upay and see the receiving number and instructions.
+5. Customer makes the transfer in their own wallet app.
+6. Customer submits payment method, sender phone number and TrxID. Optional note is allowed. Do not claim payment is verified just because a TrxID was submitted.
+7. Show “Payment submitted — waiting for owner verification.”
+8. Owner checks the actual incoming transaction in their wallet/account and manually approves or rejects.
+9. Only after owner explicitly confirms genuine receipt, the backend may dispatch the matching FF GLORY order.
+
+Critical truth: Personal bKash/Nagad/Upay numbers do NOT create an automatic verified payment API. Do NOT implement fake automatic payment success, fake gateway checkout, automatic approval from TrxID syntax, or payment webhooks that do not exist. Manual owner verification is the payment verification mechanism in this project.
+
+Validate sender phone and TrxID format, but understand format validation is NOT payment verification. Prevent duplicate TrxIDs atomically. Normalize the payment method and TrxID consistently. Reject duplicates safely. Keep payment and supplier wallet balances separate.
+
+G. ORDER STATUS MODEL
+Keep payment and fulfilment state separate. Suggested payment states:
+AWAITING_PAYMENT, PAYMENT_SUBMITTED, PAYMENT_VERIFIED, PAYMENT_REJECTED.
+Suggested fulfilment states:
+NOT_SUBMITTED, PROCESSING, RUNNING, COMPLETED, FAILED, SUPPLIER_UNKNOWN, UNDER_REVIEW.
+Customer-facing labels:
+Awaiting Payment, Payment Verification, Paid, Processing, Running, Completed, Failed, Under Review.
+
+Do not mark an order Completed merely because a provider request returned HTTP 200 or accepted the job. Use actual provider status. For Guild Glory, a provider status of running maps to Running. Do not promise refunds; do not mark refunded unless a real payment reversal/refund has been confirmed.
+
+H. FF GLORY SUPPLIER INTEGRATION — ONE KEY FOR BOTH SERVICES
+Provider base URL: https://ff-glory.xyz
+Secret: FF_GLORY_API_KEY (server-side only; one key for both endpoints).
+Headers for every request:
+Authorization: Bearer ${FF_GLORY_API_KEY}
+Content-Type: application/json
+Never put API key in a URL, query string, frontend, browser request, HTML, JavaScript bundle, logs, errors, analytics, GitHub, or customer response. Use server-side fetch only and reject redirects (redirect: 'error'). Validate the base host is exactly https://ff-glory.xyz.
+
+Provider rate limit: 60 requests/minute. Enforce a shared rate budget below the limit for all calls to this provider, not 60 per endpoint. Keep polling low. If deployment can run multiple instances, ensure global coordination or enforce single-instance provider dispatch; do not rely on an in-memory limiter across multiple instances and claim global enforcement.
+
+Endpoints:
+- GET /api/v1/balance — supplier balance preflight and owner dashboard only.
+- GET /api/v1/account — owner dashboard only.
+- GET /api/v1/orders — reconcile provider orders and cost/status data.
+- GET /api/v1/guild/groups — monitor provider guild jobs/groups.
+- POST /api/v1/likes/instant — dispatch paid and owner-approved Likes order.
+- POST /api/v1/guild/launch — dispatch paid and owner-approved Guild order.
+- POST /api/v1/guild/action — owner-only actions supported by provider: stop, restart, delete, get-glory, get-clan-info. Only expose after confirming exact request schemas in official docs; require confirmation for stop/restart/delete and audit every action. Never expose controls to customers.
+
+Use the actual documented response fields. Possible fields described by the provider include:
+Likes: order_id, player_uid, player_name, likes_added, region, status, remaining_balance, request_id.
+Guild: order_id, guild_uid, guild_name, level, region, status, charged, remaining_balance, created_at, request_id.
+Do not assume every field is always returned. Validate response shape and persist only available values. Never show remaining_balance to customers.
+
+Supplier error handling:
+- 401: invalid API key; pause dispatch and alert owner, do not leak key.
+- 402: insufficient supplier wallet balance; stop dispatch and alert owner.
+- 422: input/region validation or provider rule error; show safe useful validation to customer and owner.
+- 429: apply backoff and stop excess requests; do not rapid-retry.
+- 502/503: classify actual provider error. If it is unclear whether an order was accepted, set SUPPLIER_UNKNOWN/UNDER_REVIEW and reconcile using GET endpoints before any retry.
+- Network timeout after POST: never blindly resend POST. Reconcile GET /api/v1/orders and, for Guild, GET /api/v1/guild/groups. If status cannot be determined, keep Under Review for owner investigation.
+- Do not automatically refund or claim refund on provider failure.
+
+I. ATOMIC ORDER APPROVAL AND DUPLICATE PROTECTION
+1. Order creation must not call a supplier POST.
+2. Payment submission must not call a supplier POST.
+3. Owner explicitly presses Approve & Process after independently confirming the real incoming payment.
+4. Before contacting FF GLORY, use a Firestore transaction to check the order is exactly PAYMENT_SUBMITTED + NOT_SUBMITTED and atomically set a unique submission lock/PROCESSING state, approval timestamp and owner ID. Concurrent approval clicks must result in only one dispatch.
+5. Do not hold a Firestore transaction open during a network call. Commit the lock first, call supplier once, then update the order with actual result.
+6. Add a durable per-order dispatch lock, unique internal request reference and unique payment TrxID claim. Do not assume FF GLORY supports idempotency unless its documentation explicitly confirms it.
+7. If app restarts or times out after the provider accepted the POST but before saving the response, mark SUPPLIER_UNKNOWN and reconcile by GET. Never automatically POST again.
+8. Check supplier balance before accepting paid dispatch and again immediately before the actual POST if appropriate. If insufficient, keep the customer payment record intact, stop fulfilment and alert the owner. Never imply the customer was refunded.
+9. Per-customer/IP order limits and request throttling should preserve existing configured settings; if none exist, implement conservative limits and expose the exact values in owner diagnostics.
+
+J. OWNER DASHBOARD AND AUTHENTICATION
+Preserve existing /owner and /admin paths and existing scrypt owner login/session implementation where it is secure and working.
+- No customer login.
+- One owner only; no public signup after initial setup.
+- If no owner credential exists, show one-time Initial Owner Setup at /owner only, before the public paid store is opened. Use an atomic Firestore transaction so only one owner can be created. As soon as created, permanently close initial setup.
+- If a valid existing scrypt owner password secret is configured, preserve the existing precedence rules; malformed stale secrets must not silently lock out a valid database-backed owner. Report the exact selected auth source.
+- Preserve OWNER_SESSION_SECRET if it is already valid. Do not expose it. If missing/invalid, report the exact blocker instead of inventing an unsafe public reset path.
+- Hash owner password with the existing compatible scrypt implementation (minimum 12 chars; recommend 16+). Never store plaintext or return the hash.
+- Use signed HttpOnly, Secure, SameSite=Lax session cookie on HTTPS; 8-hour expiry or existing configured policy; CSRF token on every mutating owner request; same-origin checks; login rate limit; generic errors.
+- Owner can change username/password only while authenticated and after entering current password.
+- Audit every approval, rejection, price change, service toggle, guild control and owner credential change.
+
+Owner dashboard sections:
+1. FF GLORY reseller connection status (boolean/status only).
+2. Supplier balance and currency (owner only).
+3. Total orders, Likes orders, Guild orders, successful/failed/running/under-review counts calculated from real database records only.
+4. Search/filter by order ID, customer ID, service, payment status, fulfillment status, TrxID, date.
+5. Payment proof/TrxID details and Approve & Process / Reject / Under Review.
+6. Actual provider response and provider order reference.
+7. Private supplier costs, exchange rate and profit calculation; never expose to customer.
+8. Service prices and enabled toggles.
+9. Controlled manual provider reconciliation button. Do not poll excessively.
+10. Health diagnostics for Firestore, owner auth, provider configuration, payment-number configuration and rate limit.
+
+K. PUBLIC API ROUTES (ADAPT TO EXISTING ROUTE STYLE)
+Implement or adapt these server endpoints with auth, validation and safe response schemas:
+- GET /api/ff-glory/config — only enabled flags, service labels, BDT prices, supported regions, configured payment method availability and safe public instructions. No supplier key, supplier balance, supplier costs, exchange rate, profit, admin auth, database connection string or private data.
+- POST /api/ff-glory/orders/likes — validate UID/region, create pending payment order, return internal order ID, customer ID and one-time private access code. No supplier POST.
+- POST /api/ff-glory/orders/guild — validate guild UID/region, create pending payment order, return same access credentials. No supplier POST.
+- POST /api/payments/submit — authenticate via private order/customer token, save method/sender phone/TrxID, atomically claim unique TrxID, set PAYMENT_SUBMITTED; no supplier POST.
+- POST /api/customer/orders/lookup or existing /api/customer/orders/lookup — require customer ID + private access code and return only that customer's safe orders.
+- GET /api/customer/orders/:orderId — require tracking authorization and return only safe status/results.
+- Existing owner routes for setup/login/session/logout, listing orders, approval, rejection, reconciliation, settings and audit.
+Do not create public endpoints for supplier balance, supplier order lists, supplier API keys, guild controls or all customer orders.
+
+L. UX / DESIGN
+- Add/keep /free-fire-services in existing design system and navigation.
+- Keep it mobile-first and usable at 320px width.
+- Keep two separate cards with clear service title, fields, supported region list, BDT price, disabled/unavailable message and clear submit button.
+- Use customer-readable payment instructions and copy buttons for receiving wallet number, amount, Customer ID, private access code and TrxID.
+- After order creation, show the Customer ID and private access code once; warn the user to save it before leaving.
+- Show payment state honestly: “Waiting for owner verification” until the owner confirms actual receipt.
+- Show provider state honestly: Running is not Completed.
+- Show support/contact link using existing site contact destination.
+- Do not add fake statistics, fabricated activity, fake testimonials, fake package details, invented likes counts, unnecessary animations or unrelated sections.
+- Do not show sensitive error stack traces.
+
+M. SECURITY / PRIVACY
+- API keys only on server. Never expose FF_GLORY_API_KEY, FFGLORY_API_KEY, GROQ_API_KEY, GAMESKINBO_API_KEY, payment private settings, owner hashes, session secret, Firebase service credentials, DB data, supplier balance or costs.
+- Use backend-only FF GLORY requests and fixed base URL. Reject redirects.
+- Validate all fields on server; client validation is only convenience.
+- Protect owner routes with session + CSRF + same-origin checks.
+- Customer tracking must be capability-based and rate-limited; do not trust customerId alone.
+- Firestore client security rules deny direct client access if Admin SDK mediates all reads/writes.
+- Redact PII and secrets from logs. Use safe structured error codes.
+- Do not accept client-supplied paid=true, price, supplier cost, role, provider order ID, approval status or order status.
+- Protect payment TrxID uniqueness atomically.
+- Avoid open CORS; allow same-origin application requests only.
+- Add noindex/nofollow headers for /owner, /admin and private admin APIs.
+- Keep audit logs append-only from client perspective.
+
+N. TESTING — NO FAKE CLAIMS
+Run and report actual results for:
+1. TypeScript/lint checks and production build.
+2. Automated test suite.
+3. Firestore initialization and real deployed server connectivity (not only mock tests).
+4. Firestore Security Rules deny browser access.
+5. Server-side Admin SDK permissions in the actual deployed runtime.
+6. All existing pages/routes return expected responses.
+7. Groq model list and SSE chat still work.
+8. Games Kinbo validations and existing configured rate/daily cap remain intact. Do not spend a Games Kinbo request just for a test if a daily cap would be consumed.
+9. Cloudflare speed test component still starts and completes in a browser if browser testing is available.
+10. Legacy FFGlory store still uses its separate key and existing behavior.
+11. Likes UID length/digit validation and all six allowed regions.
+12. Guild numeric UID validation and only four allowed regions.
+13. Disabled service cannot be ordered.
+14. Customer order creation stores a pending order and makes zero FF GLORY POST requests.
+15. TrxID submission makes zero FF GLORY POST requests.
+16. Duplicate TrxID rejected even under concurrent requests.
+17. Customer cannot view another customer's orders by changing an ID.
+18. Customer cannot access owner pages or supplier endpoints.
+19. Owner setup is exactly one-time; a second setup attempt is rejected.
+20. Owner invalid password rejected; valid password login works; CSRF blocks mutations without token.
+21. Double approval/concurrent clicks cause exactly one supplier POST.
+22. Supplier 401/402/422/429/502/503 and timeout behavior is correct.
+23. Running is never rendered as Completed.
+24. Provider timeout causes read-only reconciliation; never blind duplicate POST.
+25. Private supplier cost/balance/key/session/hash never appears in frontend JS, HTML or public API output.
+26. Desktop and Android mobile browser view, including 320px width, no horizontal overflow.
+27. Live supplier POST is NOT part of automated development testing. Do not spend supplier credits or customer money. A real supplier test can happen only after the owner intentionally approves a genuine small paid test order.
+
+Use Firebase Emulator or isolated mocks for automated test cases where possible. If a live Firestore connectivity test is needed, write one temporary non-customer verification document in a clearly named system verification collection, read it back, then delete it. Do not create fake customer orders or live supplier orders.
+
+O. DEPLOYMENT / PUBLISHING
+1. Verify the production build and runtime start command.
+2. Verify the same Firebase project, database and server identity are used in preview and deployed Cloud Run runtime.
+3. Keep all current server-side API Secrets intact. Do not print values. Do not ask me to re-enter keys that are already present.
+4. Confirm required existing secrets by boolean status only: GROQ_API_KEY, GAMESKINBO_API_KEY, FFGLORY_API_KEY (legacy), FF_GLORY_API_KEY (new reseller), OWNER_SESSION_SECRET (if required), PAYMENT_BKASH_NUMBER, PAYMENT_NAGAD_NUMBER, PAYMENT_UPAY_NUMBER. Do not expose values.
+5. Verify price settings: Likes ৳130, Guild ৳160, INR-to-BDT 1.35 and service toggles enabled, unless current owner-configured values intentionally differ.
+6. Keep new live supplier dispatch behind an owner-controlled enable switch until all real runtime checks pass. Do not silently activate paid fulfilment during development.
+7. When all blockers are resolved, tell me to use the AI Studio Share > Publish flow. AI Studio web apps publish to Cloud Run; explain any billing/Starter Tier restrictions shown by my actual account. Do not promise zero hosting cost or bypass platform restrictions.
+8. Do not call the website ready for paid sales until the real database, owner approval, payment tracking, supplier dispatch safeguards and customer tracking have passed live tests.
+
+P. FINAL REPORT FORMAT — REQUIRED
+Return a precise report with these headings:
+1. Existing features preserved (list each route/service and result).
+2. Files changed and why.
+3. Firestore project/database/location chosen and actual connectivity result (do not expose credentials).
+4. Firestore collections/rules/indexes created.
+5. Existing Neon data status and whether real records were migrated (never claim migration without evidence).
+6. Owner setup/login status.
+7. Customer no-login/order tracking status.
+8. Payment workflow status and explicit confirmation that payment verification is manual.
+9. FF GLORY API endpoints connected and which were tested live vs mocked.
+10. Security checks and secret leak scan.
+11. Desktop/mobile browser test results.
+12. Build/test outputs with counts.
+13. Any steps I must tap or approve in AI Studio, and any missing configuration.
+14. Separate verdicts: PREVIEW READY, PUBLIC WEBSITE PUBLISH READY, and LIVE PAID ORDERS READY. Each must be PASS / FAIL / NOT TESTED with reasons.
+
+FINAL INSTRUCTION: Work on the existing ArchiverPlaceOxo app only. Do not rebuild, redesign, delete services, change working settings, fabricate verification, or claim tests passed when they were not run. If a platform permission, Firebase setup confirmation, secret, provider schema, or migration access is missing, state exactly what is missing and stop safely. Preserve the old Neon project and its data until the new Firestore implementation and any required data migration have been verified.
+
+============================================================
+END OF MASTER PROMPT
+============================================================
+
+SHORT MESSAGE TO SEND WITH THE PROMPT
+
+Please follow the attached complete specification in my EXISTING ArchiverPlaceOxo project. Keep all old services and design intact. Use AI Studio's native Firebase/Cloud Firestore integration (not Cloud SQL or Neon), preserve login-free customer tracking, keep manual wallet payment verification, and automatically submit the one FF GLORY reseller order only after my owner approval. Do not claim production-ready until live Firestore, owner login, customer tracking, and supplier-order safeguards are tested. Ask me only for the single “Enable Firebase” confirmation if the setup card appears.
+
+============================================================
+OWNER NOTES — READ BEFORE PUBLISHING
+============================================================
+
+1. Payment is NOT automatically verified by bKash/Nagad/Upay personal wallet numbers. Customers submit TrxID; you personally confirm that the money arrived; then you approve the order in /owner. The backend can automatically send the FF GLORY supplier request after this approval.
+2. Firestore's free quota is limited, not unlimited: currently 1 GiB, 50,000 reads/day, 20,000 writes/day, 20,000 deletes/day, and 10 GiB/month. Monitor usage. Do not turn on paid billing without understanding the cost.
+3. Cloud Run deployment may have separate usage/billing conditions. Check the actual AI Studio Publish screen and do not accept a paid upgrade without your consent.
+4. Cloud SQL free trial is not the suitable no-cost permanent database path: it requires billing and is only a 30-day trial, with no production SLA.
+5. Keep API keys and owner secrets inside server-side AI Studio Secrets only. Never paste them into the prompt or source code.
+6. A website can be published while live paid orders remain disabled. Only enable paid supplier dispatch after the final report confirms the live tests.

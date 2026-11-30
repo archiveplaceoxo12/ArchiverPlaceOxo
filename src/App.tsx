@@ -6,6 +6,9 @@ import ServicesPage from './pages/ServicesPage';
 import AIChatPage from './pages/AIChatPage';
 import SpeedTestPage from './pages/SpeedTestPage';
 import FreeFirePage from './pages/FreeFirePage';
+import FreeFireServicesPage from './pages/FreeFireServicesPage';
+import TrackOrdersPage from './pages/TrackOrdersPage';
+import OwnerDashboardPage from './pages/OwnerDashboardPage';
 import StorePage from './pages/StorePage';
 import ContactPage from './pages/ContactPage';
 import SettingsPage from './pages/SettingsPage';
@@ -25,6 +28,10 @@ export default function App() {
             <Route path="/chat" element={<AIChatPage />} />
             <Route path="/speed-test" element={<SpeedTestPage />} />
             <Route path="/free-fire" element={<FreeFirePage />} />
+            <Route path="/free-fire-services" element={<FreeFireServicesPage />} />
+            <Route path="/track-orders" element={<TrackOrdersPage />} />
+            <Route path="/owner" element={<OwnerDashboardPage />} />
+            <Route path="/admin" element={<OwnerDashboardPage />} />
             <Route path="/store" element={<StorePage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/settings" element={<SettingsPage />} />

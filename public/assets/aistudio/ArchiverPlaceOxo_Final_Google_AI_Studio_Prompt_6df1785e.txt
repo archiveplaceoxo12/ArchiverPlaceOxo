@@ -1,0 +1,730 @@
+FINAL PROJECT COMPLETION, SECURITY AUDIT & PUBLISH-READY INSTRUCTIONS
+
+You are working on my existing ArchiverPlaceOxo website project in Google AI Studio Build mode.
+
+Your task is to inspect, complete, repair, test and prepare the entire existing website for production publishing.
+
+IMPORTANT: Do not rebuild the website from scratch. Do not delete, replace, redesign or break existing working features. Preserve the existing branding, layout, colors, routes, navigation, components, API integrations and functionality. Make only necessary additions and fixes.
+
+Do not just give me instructions or code snippets. Inspect the actual project files and implement the required code directly in the existing project.
+
+1. FIRST: INSPECT THE COMPLETE EXISTING PROJECT
+
+Before editing anything:
+
+1. Inspect the complete file structure, package configuration, frontend, backend, routes, database layer, environment-variable usage and existing tests.
+2. Identify which features are already implemented and working.
+3. Identify unfinished features, missing connections, runtime errors, security issues, database issues and deployment problems.
+4. Reuse the current technology stack and existing working implementations.
+5. Do not create duplicate services, duplicate routes, duplicate database tables or conflicting environment variables.
+6. Do not remove existing functionality just to make the build pass.
+7. Do not replace real functionality with dummy data, mock responses or placeholder pages.
+
+Create a short internal implementation plan and then complete the work.
+
+If a feature already works correctly, leave it alone unless a necessary compatibility or security fix is required.
+
+2. PRESERVE ALL EXISTING WEBSITE FEATURES
+
+Keep all existing website functionality, including:
+
+- Home page: /
+- Services page: /services
+- Groq AI chat: /chat
+- Cloudflare speed test: /speed-test
+- Free Fire lookup: /free-fire
+- Legacy FF GLORY Store: /store
+- Contact page: /contact
+- Settings: /settings
+- Privacy policy: /privacy
+- Terms: /terms
+- Thank-you page: /thanks
+- Free Fire services: /free-fire-services
+- Customer order tracking: /track-orders
+- Owner dashboard: /owner
+- Admin alias: /admin
+
+Preserve any other existing routes and pages that are present in the project.
+
+EXISTING INTEGRATIONS
+
+Groq AI chat
+- Continue using the existing GROQ_API_KEY.
+- Preserve existing model catalogue, Auto model selection, streaming responses and browser-local chat history.
+- Do not introduce another AI provider or remove existing chat functionality.
+
+GamesKinbo Free Fire lookup
+- Continue using GAMESKINBO_API_KEY.
+- Preserve the existing rate limits:
+  - GAMESKINBO_RATE_LIMIT_RPM=4
+  - GAMESKINBO_DAILY_REQUEST_CAP=1
+- Do not increase limits or make unnecessary API requests.
+
+Cloudflare speed test
+- Preserve the existing browser-based Cloudflare speed test using @cloudflare/speedtest.
+- Do not require Cloudflare API credentials if the existing implementation does not need them.
+
+Legacy FF GLORY Store
+- Preserve /store.
+- Keep its existing FFGLORY_API_KEY integration separate.
+- Do not replace it with the new FF GLORY reseller API.
+- Do not rename, overwrite or mix FFGLORY_API_KEY and FF_GLORY_API_KEY.
+
+The new FF GLORY services must be separate from the legacy store.
+
+3. NEON POSTGRESQL: COMPLETE THE ACTUAL DATABASE CONNECTION
+
+I have followed the Neon setup guide and configured the Neon project.
+
+Use the existing Neon PostgreSQL project and the DATABASE_URL environment secret.
+
+Required work:
+
+1. Verify the server can connect to Neon using the configured DATABASE_URL.
+2. Use the existing database connection pool and current architecture.
+3. Confirm that the database connection succeeds with a real SELECT 1 check.
+4. Confirm that the database is reachable from the deployed server environment, not just from local development.
+5. Run all required database migrations safely.
+6. Ensure migrations are idempotent and can be run more than once without damaging existing records.
+7. Verify the tables, columns, indexes, constraints and relationships required by the website.
+8. Confirm that database errors are handled properly and do not crash the entire website.
+9. Never expose the database connection string, password or other credentials in frontend code, logs, API responses or error messages.
+
+Preserve and verify the existing database tables where implemented:
+
+- apo_schema_migrations
+- apo_customers
+- apo_orders
+- apo_order_access_tokens
+- apo_owner_audit
+- apo_owner_settings
+
+Preserve and verify the unique wallet transaction constraint:
+
+apo_unique_wallet_trx
+
+It must prevent duplicate transaction submissions using the wallet method and normalized transaction ID.
+
+Use safe parameterized SQL queries. Protect against SQL injection.
+
+Do not delete existing database records or reset the production database.
+
+If a migration fails, identify and fix the actual cause. Do not silently skip a failed migration or report success when it failed.
+
+If the database is unavailable, the website's public pages should remain usable where possible, but order creation and other database-dependent functions must fail safely with a clear message.
+
+4. OWNER LOGIN AND ADMIN DASHBOARD
+
+Complete and test the owner authentication system.
+
+Required environment configuration:
+
+- OWNER_USERNAME
+- OWNER_PASSWORD_HASH
+- OWNER_SESSION_SECRET
+
+Use the existing configured credentials and authentication implementation. Do not invent a new default username or password.
+
+Requirements:
+
+1. Owner login must work at /owner.
+2. /admin must remain a working alias or redirect to the owner dashboard.
+3. Include the Owner/Admin navigation entry in the existing sidebar without damaging the existing navigation.
+4. Only the authenticated owner can access owner dashboard data and owner-only API endpoints.
+5. Customer-facing users must never be able to access payment verification, owner settings, private customer records or administrative actions.
+6. Password verification must use the existing secure password-hashing implementation, such as scrypt.
+7. Session signing must use OWNER_SESSION_SECRET.
+8. Reject missing or weak production session secrets.
+9. Use secure, HttpOnly session cookies with an appropriate SameSite policy for the actual hosting environment.
+10. Preserve the existing eight-hour session expiration unless a security requirement makes a change necessary.
+11. Implement CSRF protection for owner actions.
+12. Apply reasonable login rate limits.
+13. Never return session tokens, password hashes or secrets to the frontend.
+14. Do not put private owner information in public API responses.
+15. Keep owner and admin pages out of search engine indexing.
+
+If login fails, display a useful error without revealing whether the username or password was incorrect.
+
+5. CUSTOMER ORDERING SYSTEM: NO CUSTOMER REGISTRATION OR TRADITIONAL LOGIN
+
+The website must not require customers to create an account, register or remember a traditional password.
+
+Use the existing Customer ID and private access-code system.
+
+Required customer experience:
+
+1. Customer opens /free-fire-services.
+2. Customer selects one of the available services:
+   - Free Fire Instant Likes
+   - Free Fire Guild Glory Bot
+3. Customer enters the required Free Fire UID or Guild ID.
+4. Customer selects a supported region.
+5. Validate the entered details before creating an order.
+6. Display the correct price in BDT.
+7. Create a persistent pending order in Neon.
+8. Generate a unique Order Code.
+9. Generate a Customer ID in the existing format, such as APO-XXXXXXX.
+10. Generate a secure private access code for tracking.
+11. Show the Customer ID, Order Code and private access code clearly.
+12. Allow customers to copy the information.
+13. Explain that the private access code should be kept safe.
+
+Private access-code requirements:
+
+- Generate sufficient cryptographic randomness.
+- Store only the secure hash of the access code.
+- Never store the plaintext access code in the database or server logs.
+- Display the plaintext code only when it is issued.
+- Use secure comparison and rate limiting when validating tracking access.
+- Do not allow one customer's access code to view another customer's order.
+
+Customers must be able to track their order at /track-orders using the required Customer ID and private access code.
+
+6. MANUAL BKASH, NAGAD AND UPAY PAYMENT SYSTEM
+
+Use the existing payment configuration environment variables:
+
+- PAYMENT_BKASH_NUMBER
+- PAYMENT_NAGAD_NUMBER
+- PAYMENT_UPAY_NUMBER
+
+Read the existing configured receiver numbers from the server environment. Do not hardcode a different number or expose unrelated secrets.
+
+The payment methods are personal mobile financial service transfers. Do not pretend that they are merchant-gateway integrations or automatically verified payments.
+
+REQUIRED PAYMENT FLOW
+
+Step 1 — Create order
+
+Customer selects a service and creates an order.
+
+Step 2 — Show payment instructions
+
+Display:
+
+- Selected payment method
+- Correct receiving number
+- Exact amount in BDT
+- Unique Order Code
+- Clear payment instructions
+- Copy receiver number button
+- Copy amount button
+- Copy Order Code button
+
+Step 3 — Customer sends payment
+
+Customer manually transfers the amount through their selected wallet application.
+
+Step 4 — Submit payment details
+
+Customer submits:
+
+- Payment method
+- Sender's wallet number
+- Transaction ID (TrxID)
+- Related Order Code
+
+Validate all fields on the server.
+
+Step 5 — Wait for owner verification
+
+Set the payment status to:
+
+WAITING_FOR_OWNER_VERIFICATION
+
+A submitted TrxID does NOT mean payment is verified.
+
+Never mark a payment as paid merely because a customer entered a transaction ID.
+
+Step 6 — Owner verification
+
+In the owner dashboard, display submitted payment requests.
+
+The owner must manually compare the submitted information with the actual incoming payment in the relevant wallet application or statement.
+
+Show the order amount, payment method, sender number, TrxID, submission time and order information.
+
+Allow the owner to:
+
+- Approve and process
+- Reject with a reason
+
+Check for duplicate TrxIDs before accepting a payment.
+
+Use a database transaction and appropriate row locking to prevent two requests from approving the same order simultaneously.
+
+Step 7 — Supplier processing
+
+Only after the owner explicitly approves the payment may the server submit the supplier order.
+
+Do not send supplier requests when an order is merely created or when a customer submits payment details.
+
+Step 8 — Customer tracking
+
+Update the customer's tracking page with the latest real order and payment status.
+
+IMPORTANT PAYMENT SAFETY
+
+- Do not request wallet PINs, OTPs or passwords.
+- Do not claim to automatically verify personal-wallet payments.
+- Do not mark unverified payments as successful.
+- Do not process an order twice.
+- Never use a customer-submitted TrxID as proof of payment by itself.
+- If a wallet receiver number is not configured, disable that payment option and explain the issue instead of showing a fake number.
+
+7. NEW FF GLORY RESELLER API INTEGRATION
+
+Implement and verify the new reseller service using the following API configuration.
+
+API host:
+
+https://ff-glory.xyz
+
+Documentation:
+
+https://ff-glory.xyz/docs
+
+Environment variables:
+
+- FF_GLORY_API_KEY
+- FF_GLORY_BASE_URL=https://ff-glory.xyz
+
+Authentication:
+
+Authorization: Bearer FF_GLORY_API_KEY
+
+Use JSON requests and responses with:
+
+Content-Type: application/json
+
+Keep the API key on the server only.
+
+Never put the API key in browser JavaScript, HTML, frontend environment variables or public API responses.
+
+SERVICE A: FREE FIRE INSTANT LIKES
+
+Endpoint:
+
+POST /api/v1/likes/instant
+
+Request body:
+
+{ "uid": "PLAYER_UID", "region": "BD" }
+
+Supported regions:
+
+- IND
+- BD
+- PK
+- SG
+- ME
+- BR
+
+Preselect BD for Bangladesh customers, while allowing the customer to select another supported region.
+
+Validate the UID and region before sending the request.
+
+Preserve the provider's actual response information, including available fields such as:
+
+- order_id
+- player_uid
+- player_name
+- likes_added
+- region
+- status
+- remaining_balance
+- request_id
+
+Do not invent a successful result if the supplier returns an error or an incomplete response.
+
+SERVICE B: FREE FIRE GUILD GLORY BOT
+
+Endpoint:
+
+POST /api/v1/guild/launch
+
+Request body:
+
+{ "guild_uid": "GUILD_ID", "region": "BD" }
+
+Supported regions:
+
+- IND
+- BD
+- PK
+- SG
+
+Preselect BD but allow the supported regions.
+
+Preserve the provider's actual response information, including available fields such as:
+
+- order_id
+- guild_uid
+- guild_name
+- level
+- region
+- status
+- charged
+- remaining_balance
+- created_at
+- request_id
+
+Critical status rule: If the provider reports running, map it to RUNNING, not COMPLETED.
+
+Do not tell customers that a running Guild Bot order is completed.
+
+SUPPLIER API RELIABILITY
+
+Use HTTPS only.
+
+Validate the configured provider host. Do not silently send the API key to a different host.
+
+Use request timeouts and safe error handling.
+
+Do not blindly retry supplier POST requests after a timeout, connection interruption or server error. The supplier might already have accepted the order.
+
+For uncertain submissions:
+
+1. Mark the order as SUPPLIER_UNKNOWN.
+2. Preserve any available request or reconciliation information.
+3. Use the supplier's documented GET order-reconciliation endpoint to investigate.
+4. Do not submit another supplier order until the original request has been safely reconciled.
+
+Available read-only or reconciliation endpoints include:
+
+- GET /api/v1/orders
+- GET /api/v1/balance
+- GET /api/v1/account
+
+Use only documented query parameters and response fields. Do not invent parameters or undocumented API behavior.
+
+Use balance/account endpoints for owner information only when supported by the actual API response.
+
+Do not perform supplier POST requests as part of ordinary application startup, health checks or automated tests.
+
+8. PRICING AND SERVICE CONFIGURATION
+
+Use these exact retail prices:
+
+FF_GLORY_LIKES_PRICE_BDT=130
+
+FF_GLORY_GUILD_PRICE_BDT=160
+
+Other existing configuration:
+
+FF_GLORY_INR_TO_BDT_RATE=1.35
+
+FF_GLORY_LIKES_ENABLED=true
+
+FF_GLORY_GUILD_ENABLED=true
+
+The displayed customer prices are final retail prices in BDT:
+
+- Instant Likes: ৳130
+- Guild Glory Bot: ৳160
+
+Do not apply another currency conversion to these final retail prices.
+
+Keep the service enable/disable switches functional. If a service is disabled, customers must not be able to create orders for it.
+
+Validate prices on the server. Never trust a price submitted by the browser.
+
+9. ORDER STATE MANAGEMENT
+
+Use the existing order-state architecture and maintain clear, consistent states.
+
+The system must distinguish between:
+
+- Order created
+- Waiting for payment
+- Payment submitted
+- Waiting for owner verification
+- Payment verified
+- Supplier processing
+- Running
+- Completed
+- Failed
+- Rejected
+- Supplier status unknown
+
+Do not mark an order COMPLETED until the provider reports a genuine completed status.
+
+Do not confuse payment status with supplier order status.
+
+All status changes must be persisted in Neon.
+
+The customer tracking page and owner dashboard must read the real persisted status, not browser-only state or hardcoded demo data.
+
+Maintain an audit trail for owner actions, payment verification and supplier processing.
+
+10. OWNER DASHBOARD FEATURES
+
+Complete the dashboard at /owner.
+
+Include:
+
+- Secure owner login and logout
+- Overview of total orders
+- Pending payment submissions
+- Verified payments
+- Processing orders
+- Running orders
+- Completed orders
+- Failed and rejected orders
+- Supplier-unknown orders requiring reconciliation
+- Search by Order Code and Customer ID
+- Order details
+- Payment details
+- Customer-provided UID or Guild ID
+- Region
+- Actual provider order ID, when available
+- Actual supplier status
+- Order timestamps
+- Approve and process action
+- Reject payment action with reason
+- Refresh order information
+- Safe supplier balance/account information if the API supports it
+
+All dashboard information must come from the actual database and API responses.
+
+The owner must not be able to accidentally process the same order twice.
+
+Add confirmation before irreversible owner actions.
+
+Record the owner action in apo_owner_audit.
+
+Do not expose secret keys, raw password hashes or private session information in the dashboard.
+
+11. USER INTERFACE AND MOBILE EXPERIENCE
+
+Preserve the existing website's visual identity.
+
+Make the ordering, payment and tracking pages simple and easy to use.
+
+Ensure the following:
+
+- Responsive on Android phones, tablets and desktop.
+- No horizontal overflow.
+- Buttons are easy to tap.
+- Forms have clear labels and validation.
+- Loading states are visible.
+- Empty states are helpful.
+- Errors explain what the customer should do next.
+- Copy buttons work.
+- Forms cannot be submitted repeatedly while a request is processing.
+- Important order information is easy to read.
+- Customer payment instructions are clear.
+- Owner dashboard is usable on mobile.
+- No fake success animations or false payment confirmations.
+- No dead buttons, broken links or placeholder content.
+
+Preserve the existing header, footer, sidebar and navigation style unless a specific fix is necessary.
+
+12. SECURITY REQUIREMENTS
+
+Review and fix security issues throughout the complete project.
+
+At minimum:
+
+- Keep all secrets server-side.
+- Validate all input on the server.
+- Use parameterized database queries.
+- Escape untrusted content before displaying it.
+- Protect owner routes and owner APIs.
+- Implement CSRF protection for sensitive owner actions.
+- Apply rate limits to login, tracking and order submission.
+- Prevent unauthorized access to another customer's order.
+- Use secure session handling.
+- Prevent duplicate payment submissions.
+- Prevent duplicate supplier processing.
+- Use safe error messages.
+- Avoid logging passwords, API keys, database URLs, access codes or session tokens.
+- Do not expose internal stack traces in public responses.
+- Use appropriate production security headers.
+- Use safe CORS configuration for the actual frontend and API deployment.
+- Do not introduce wildcard credentials-enabled CORS.
+- Keep owner pages out of search indexing.
+
+Never create a public endpoint that returns all customer orders or private payment data.
+
+13. ENVIRONMENT VARIABLES: VERIFY EVERYTHING
+
+Check the server environment for these required variables.
+
+DATABASE AND OWNER AUTHENTICATION
+
+- DATABASE_URL
+- OWNER_SESSION_SECRET
+- OWNER_USERNAME
+- OWNER_PASSWORD_HASH
+
+EXISTING INTEGRATIONS
+
+- GROQ_API_KEY
+- GAMESKINBO_API_KEY
+- FFGLORY_API_KEY
+
+NEW RESELLER INTEGRATION
+
+- FF_GLORY_API_KEY
+- FF_GLORY_BASE_URL
+
+PAYMENT CONFIGURATION
+
+- PAYMENT_BKASH_NUMBER
+- PAYMENT_NAGAD_NUMBER
+- PAYMENT_UPAY_NUMBER
+
+PRICING AND SERVICE SWITCHES
+
+- FF_GLORY_LIKES_PRICE_BDT=130
+- FF_GLORY_GUILD_PRICE_BDT=160
+- FF_GLORY_INR_TO_BDT_RATE=1.35
+- FF_GLORY_LIKES_ENABLED=true
+- FF_GLORY_GUILD_ENABLED=true
+
+EXISTING GAMESKINBO LIMITS
+
+- GAMESKINBO_RATE_LIMIT_RPM=4
+- GAMESKINBO_DAILY_REQUEST_CAP=1
+
+The legacy FFGLORY_API_KEY and new FF_GLORY_API_KEY must remain separate.
+
+Do not print any environment-variable values in the audit report.
+
+Do not ask me to paste secrets into the prompt or source code.
+
+If any required secret is missing, identify only the missing variable name and explain where it must be added in the hosting environment's Secrets/Environment Variables settings.
+
+Do not invent placeholder production credentials or pretend that missing variables are configured.
+
+14. TESTING: ACTUALLY RUN THE AVAILABLE CHECKS
+
+Do not claim something works because the code looks correct.
+
+Run the available project checks using the existing scripts and tools.
+
+At minimum:
+
+1. TypeScript type checking.
+2. Production build.
+3. Existing automated test suite.
+4. Backend route tests.
+5. Database connection test.
+6. Migration verification.
+7. Owner authentication tests.
+8. Customer order creation tests.
+9. Customer tracking authorization tests.
+10. Duplicate TrxID tests.
+11. Payment approval and rejection tests.
+12. Duplicate approval prevention tests.
+13. Supplier request validation tests.
+14. Supplier timeout and SUPPLIER_UNKNOWN tests.
+15. Correct supplier status mapping tests.
+16. Existing feature regression tests.
+
+Use mocked supplier responses for automated tests.
+
+Use isolated test data. Do not create fake customer orders in the live production database.
+
+Do not run billable supplier POST requests, real wallet transfers or real customer purchases during testing.
+
+Never claim a browser test passed unless it was actually performed.
+
+If browser automation is available, test the major customer and owner flows in the browser preview. Otherwise, clearly state which browser checks still require manual testing.
+
+15. DEPLOYMENT AND PUBLISHING READINESS
+
+Keep the existing hosting choice and project deployment configuration. Do not move hosting providers or introduce unnecessary paid services.
+
+Inspect the current deployment configuration, including the server runtime, build command, start command, frontend routing and backend API routing.
+
+Ensure:
+
+- Production build succeeds.
+- Backend server starts correctly.
+- Frontend can reach the correct production API.
+- Neon can be reached from the actual deployment environment.
+- Environment variables are available to the backend at runtime.
+- Database migrations run safely.
+- Static assets load correctly.
+- API routes do not return HTML when JSON is expected.
+- Refreshing a nested frontend route does not produce a 404.
+- No development-only secrets or configuration are required in production.
+- No localhost-only URLs remain in production configuration.
+- No development mock mode is enabled for real customer operations.
+
+Do not expose the owner dashboard or customer database through static files.
+
+Do not publish with missing database configuration, missing owner authentication configuration or nonfunctional payment/order processing.
+
+16. FINAL DELIVERABLES AND STRICT COMPLETION REPORT
+
+After making the changes, give me a clear report with these sections:
+
+A. CHANGES COMPLETED
+List the exact features and files you changed.
+
+B. EXISTING FEATURES PRESERVED
+Confirm which original website features and routes were preserved.
+
+C. DATABASE VERIFICATION
+Show whether the real Neon connection and required migrations passed. Do not display the connection string.
+
+D. OWNER LOGIN VERIFICATION
+Show whether the owner authentication system passed its tests. Do not display credentials or session tokens.
+
+E. PAYMENT VERIFICATION
+Explain whether payment submission, duplicate detection, owner verification and processing work correctly.
+
+F. FF GLORY VERIFICATION
+Explain whether the API configuration, validation, response handling, order status mapping and failure recovery passed. State clearly that no live supplier purchase was made during testing.
+
+G. TEST RESULTS
+Show the actual commands run and their real PASS/FAIL results.
+
+H. REMAINING REQUIREMENTS
+List anything I must still configure manually, test in the browser or verify with my hosting provider.
+
+I. PUBLISHING VERDICT
+Choose exactly one:
+
+- READY TO PUBLISH: All required production checks passed, real Neon connectivity works, owner authentication works, required environment variables are configured and critical customer flows have been verified.
+- NOT READY TO PUBLISH: One or more critical checks failed or remain unverified. Identify the exact blockers and how to fix each one.
+
+Never claim READY TO PUBLISH if the database connection, owner login, required secrets or critical order/payment flows remain unverified.
+
+FINAL RULES
+
+- Work directly on my current existing project.
+- Preserve all working existing features.
+- Do not rebuild the site from scratch.
+- Do not remove existing integrations.
+- Do not replace real data with demo data.
+- Do not invent API results or payment confirmations.
+- Do not expose secrets.
+- Do not add unnecessary paid services or dependencies.
+- Do not make real supplier purchases during testing.
+- Fix errors in the actual code instead of merely describing them.
+- Do not stop after producing an audit; implement the necessary fixes and run the tests.
+- If something cannot be completed because a credential, service or hosting permission is missing, explain the exact blocker honestly.
+- Prioritize security, data integrity and reliable order processing over visual changes.
+
+My goal is a complete, secure, mobile-friendly, working ArchiverPlaceOxo website that preserves everything already built and is genuinely ready for production publishing.
+
+BEFORE PUBLISHING — MANUAL CHECKLIST
+
+[ ] DATABASE_URL is saved in Google AI Studio Secrets.
+[ ] OWNER_SESSION_SECRET is saved in Google AI Studio Secrets.
+[ ] OWNER_USERNAME and OWNER_PASSWORD_HASH are configured.
+[ ] Payment receiver numbers are configured.
+[ ] FF_GLORY_API_KEY and FF_GLORY_BASE_URL are configured.
+[ ] The AI Studio production build and tests pass.
+[ ] Neon connection and migrations are verified.
+[ ] Owner login works in the preview.
+[ ] Customer order, payment submission and tracking flows work.
+[ ] Hosting environment has the required production secrets.
+
+SECURITY REMINDER
+
+The Neon database connection credentials were previously displayed in this conversation. After confirming the new connection works, rotate the Neon database role password and update DATABASE_URL in your hosting Secrets. Never paste either secret into the AI Studio prompt or share it in a screenshot.

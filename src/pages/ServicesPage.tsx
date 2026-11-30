@@ -3,6 +3,7 @@ import {
   Activity,
   ArrowRight,
   CircleUserRound,
+  Flame,
   MessageSquare,
   ShoppingBag,
 } from 'lucide-react';
@@ -40,7 +41,17 @@ const SERVICES = [
   },
   {
     number: '04',
-    title: 'FFGlory — Guild Glory Service',
+    title: 'Free Fire Services',
+    subtitle: 'Instant Likes & Guild Glory Bot via FF GLORY (ff-glory.xyz)',
+    description:
+      'Unified FF GLORY reseller integration supporting Free Fire Instant Likes (৳130) and Guild Glory Bot (৳160) with manual bKash/Nagad/Upay transfer submission, private owner verification, and login-free Customer ID order tracking.',
+    to: '/free-fire-services',
+    actionLabel: 'Open Free Fire Services',
+    icon: Flame,
+  },
+  {
+    number: '05',
+    title: 'FFGlory — Guild Glory Store',
     subtitle: 'Live provider credit pricing & enabled regions',
     description:
       'Displays live FFGlory reseller credit pricing and currently enabled regions via www.ffglory.pro. Automated customer checkout and fulfilment are paused until FFGlory documents a customer checkout and signed payment callback.',

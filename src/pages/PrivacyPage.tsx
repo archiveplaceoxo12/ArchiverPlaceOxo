@@ -97,6 +97,21 @@ export default function PrivacyPage() {
           </p>
         </section>
 
+        <section className="space-y-1.5">
+          <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
+            6. Free Fire Services, Manual Wallet Transfers &amp; Customer ID Tracking
+          </h2>
+          <p>
+            When you create a Free Fire Instant Likes or Guild Glory Bot order and submit manual
+            bKash, Nagad, or Upay transfer proof, ArchiverPlaceOxo stores only your order details
+            (UID or Guild ID, region, chosen wallet, sender number, Transaction ID, and optional
+            note) in PostgreSQL so the owner can verify payment and dispatch your order through{' '}
+            <code className="font-mono text-xs">ff-glory.xyz</code>. Private Customer Access Codes
+            are stored only as cryptographic salted scrypt hashes. We never ask for Free Fire
+            passwords, wallet PINs, OTPs, or NID details.
+          </p>
+        </section>
+
         <p className="border-t border-zinc-200 pt-4 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
           This summary is provided for transparency and does not constitute legal certification.
           Please review the policies of every external provider and seller you choose to use.

@@ -1,0 +1,555 @@
+ARCHIVERPLACEOXO — MASTER GOOGLE AI STUDIO EXECUTION PROMPT
+Existing website | Manual bKash/Nagad/Upay payment | Private owner dashboard | Customer ID + access code | FF GLORY automatic fulfilment
+
+PURPOSE
+You are working inside my ALREADY EXISTING ArchiverPlaceOxo project. I have already entered the required environment secrets / secret URLs in the hosting or AI Studio environment. Your job is to inspect the real project and finish the implementation in that project. Do not merely explain what I should do, give me a plan, or create disconnected example files. Make the actual code changes, connect the frontend and backend, run the available checks, fix errors, and report exactly what is complete and what still needs a human action.
+
+IMPORTANT LIMITATION
+Do not claim that a secret, database, payment, supplier API, deployment, or browser flow works unless you have actually verified it. Never claim “100% issue-free”. If a real external integration cannot be safely verified, implement it fail-closed, state the exact blocker, and do not fake success.
+
+============================================================
+1. NON-NEGOTIABLE PROJECT RULES
+============================================================
+1. Update the existing ArchiverPlaceOxo website in place. Do not rebuild it from scratch, replace its design, create a second app, or remove existing files/features unnecessarily.
+2. First inspect the complete repository: package.json, lockfile, source tree, routes, server entry point, existing API client, styles, database setup (if any), deployment configuration, environment-variable access, and current tests. Follow the actual framework and coding conventions found in the project. Do not assume a framework without checking.
+3. Preserve the existing logo, branding, colors, responsive layout, navigation/sidebar, page structure, routes, SEO metadata, existing components, and current working features. Add only what is needed.
+4. Preserve all existing working features and integrations, especially:
+   - Groq-only AI chat and its existing models, streaming, retry, abort, history, and settings.
+   - Games Kinbo Free Fire lookup and its existing API key and configured limits.
+   - Cloudflare browser speed test. Do not add a Cloudflare account token or server-side Cloudflare requirement to this feature.
+   - Existing legacy FFGlory Store integration. Its old secret FFGLORY_API_KEY must remain completely separate from the new FF_GLORY_API_KEY.
+   - Existing routes/pages: /, /services, /chat, /speed-test, /free-fire, /store, /contact, /settings, /privacy, /terms, /thanks, and fallback routes. Preserve any additional routes discovered in the repository.
+   - Existing contact/Facebook link: https://www.facebook.com/SeroCatzAep/ . Preserve it if it is already used.
+5. Do not change configured request limits, rate limits, daily caps, concurrency controls, or existing pricing for unrelated services. Do not remove safeguards already implemented.
+6. No traditional customer account registration, customer password login, Firebase, or Firestore. Customers use a generated Customer ID plus a separate private access code to access their own order records.
+7. The owner/admin dashboard is private and authenticated. It is not a customer account system.
+8. Do not expose any API key, database URL, owner password/hash, session secret, supplier balance, supplier cost, or private backend response in browser code, public config endpoints, page source, logs, errors, or client bundles.
+9. No fake payment gateway, fake payment status, fake balance, fake supplier response, fake order ID, or fake test result.
+10. Never send a live supplier order during build, test, preview, mock, or health-check operations. Tests must use a mock provider adapter. A real supplier POST can occur only after the owner has approved a real payment in the authenticated dashboard.
+11. Never ask me to paste secret values into chat, source files, screenshots, or public client settings. Read secrets only from server-side environment variables.
+12. Do not replace the existing hosting provider or move the project to Render, Cloudflare Pages, or another host. Adapt to the current deployment host already configured in this project.
+
+============================================================
+2. EXISTING ENVIRONMENT SECRETS — CHECK, DO NOT REVEAL
+============================================================
+I have already added my secret values through the environment/secrets settings. Check whether each required name is present in the actual server runtime. Do not print any secret value, even partially. Do not expose secrets in the final report. Report only “present”, “missing”, or “format/configuration problem”. Do not silently invent a different variable name.
+
+Existing application secrets/settings to preserve:
+- GROQ_API_KEY
+- GAMESKINBO_API_KEY
+- FFGLORY_API_KEY                 (OLD legacy Store integration only)
+- FF_GLORY_API_KEY                (NEW FF GLORY reseller integration only)
+- Existing Games Kinbo limits and existing application limits/configuration.
+
+Payment and owner secrets expected for this feature:
+- DATABASE_URL
+- OWNER_ADMIN_USERNAME
+- OWNER_ADMIN_PASSWORD_HASH
+- OWNER_SESSION_SECRET
+- PAYMENT_BKASH_NUMBER
+- PAYMENT_NAGAD_NUMBER
+- PAYMENT_UPAY_NUMBER
+
+Payment receiver numbers must be read from the server environment and returned only as the public receiver numbers needed by the payment UI. The required configured receiver number for all three methods is the number I supplied in the existing secrets. Do not hardcode a second, different number in the frontend. If a payment number secret is missing, show that method as unavailable and report it; never display a made-up number.
+
+Supplier host and docs supplied for the NEW integration:
+- API base URL: https://ff-glory.xyz
+- API documentation: https://ff-glory.xyz/docs
+- Authentication: Authorization: Bearer <FF_GLORY_API_KEY>
+- Content-Type: application/json
+
+If the project already has a server-side FF_GLORY_BASE_URL or equivalent setting, inspect it and verify it is exactly the intended provider host before use. Otherwise use the supplied https://ff-glory.xyz host in server-only configuration. Do not send the API key to ff-glory.pro, ffglory.pro, or any different host. Do not silently change .xyz to .pro. If the .xyz documentation, TLS, or endpoint cannot be verified from the runtime/docs, do not send the API key or any live order; report the precise mismatch and keep supplier ordering disabled until corrected.
+
+Secret validation rules:
+- OWNER_ADMIN_USERNAME must be non-empty.
+- OWNER_ADMIN_PASSWORD_HASH must be a supported secure password-hash format, not a plaintext password. Prefer a Node.js scrypt format generated by a one-time local/server setup utility. Never log it.
+- OWNER_SESSION_SECRET must be a long, random secret (at least 32 random bytes of entropy). Never log it.
+- DATABASE_URL must be a valid PostgreSQL connection string, but do not print it.
+- FF_GLORY_API_KEY must be present only on the backend. Never echo it or return it through a configuration endpoint.
+- Do not put secrets in VITE_*, NEXT_PUBLIC_*, REACT_APP_*, HTML, JSON shipped to the browser, or any client-side variable.
+
+If OWNER_ADMIN_PASSWORD_HASH is absent or invalid, create a secure one-time setup command or script that generates a scrypt hash from a password entered locally/through a secure terminal prompt. Do not ask me to send my password to chat or store plaintext in the database. Include simple setup instructions in the final report. Do not allow public password-hash generation endpoints.
+
+============================================================
+3. OWNER-SELECTED SERVICE PRICES AND SETTINGS
+============================================================
+Use these exact retail prices and enabled flags. Do not set prices to zero and do not replace them with supplier cost:
+
+FF_GLORY_LIKES_PRICE_BDT=130
+FF_GLORY_GUILD_PRICE_BDT=160
+FF_GLORY_INR_TO_BDT_RATE=1.35
+FF_GLORY_LIKES_ENABLED=true
+FF_GLORY_GUILD_ENABLED=true
+
+These are customer-facing retail prices in BDT. INR_TO_BDT_RATE is a server-side calculation setting only if supplier values/costs require conversion. Never show supplier cost or the owner's margin to customers. Do not silently change these settings. If absent in the environment, preserve the existing server config defaults already committed in the project or add the exact values to the server config/example file without exposing secrets.
+
+Service 1: Free Fire Instant Likes
+- Provider request: POST /api/v1/likes/instant
+- JSON body: { "uid": "PLAYER_UID", "region": "BD" }
+- UID must be a string of 5–24 digits; reject anything else before contacting the provider.
+- Allowed regions supplied: IND, BD, PK, SG, ME, BR.
+- Default region: IND.
+- Expected response fields may include: order_id, player_uid, player_name, likes_added, region, status, remaining_balance, request_id.
+
+Service 2: Free Fire Guild Glory Bot
+- Provider request: POST /api/v1/guild/launch
+- JSON body: { "guild_uid": "GUILD_ID", "region": "BD" }
+- Guild ID must be a numeric string. Validate sensible length based on the current provider documentation; do not invent a provider restriction if the docs do not state one.
+- Allowed regions supplied: IND, BD, PK, SG.
+- Default region: IND.
+- Expected response fields may include: order_id, guild_uid, guild_name, level, region, status, charged, remaining_balance, created_at, request_id.
+- IMPORTANT: provider status "running" means the bot is running. It does NOT mean the order is completed. Show “Running” to the customer until a real completed status is returned.
+
+Other read/action paths supplied by the provider:
+- GET /api/v1/balance
+- GET /api/v1/account
+- GET /api/v1/orders
+- GET /api/v1/guild/groups
+- /api/v1/guild/action (action names supplied: stop, restart, delete, get-glory, get-clan-info)
+
+Use read-only provider paths only where needed and documented. Do not expose supplier balance or account details publicly. Do not build dangerous guild stop/restart/delete controls unless the exact request schema, authorization, and operational behavior are verified in the official .xyz docs and the action is restricted to the owner. The customer ordering feature does not need those controls.
+
+Before enabling real supplier requests, verify the exact host, documented paths, method, body, response shape, authentication, and error behavior against https://ff-glory.xyz/docs and existing verified project code. Do not guess endpoints or response field names. Keep parsing tolerant of documented optional fields while requiring a valid success indication and a real provider order ID before marking a supplier order accepted.
+
+============================================================
+4. PAYMENT EXPERIENCE — MANUAL WALLET TRANSFER
+============================================================
+This is manual payment using the receiver numbers already stored in secrets. It is NOT an embedded wallet checkout and NOT automatic payment verification.
+
+Customer flow:
+1. Customer opens the existing Free Fire services page or the new Likes/Guild order section. Add a clear entry point without breaking existing navigation.
+2. Customer selects “Instant Likes” or “Guild Glory”. Display the exact retail amount: ৳130 or ৳160.
+3. Customer enters the required player UID or Guild ID and selects a supported region. Validate in the browser for convenience and again on the server for security.
+4. Customer chooses bKash, Nagad, or Upay. Only show methods whose receiver secret is present and passes validation.
+5. Before payment, server creates a pending order and returns a unique public Order ID, Customer ID, one-time private access code, exact amount, selected payment method, and configured receiver number. The supplier has NOT been contacted at this stage.
+6. Show a clear transfer instruction with Copy Number, Copy Amount, and Copy Order ID buttons. Do not claim this is Merchant Checkout. Use the neutral wording “Transfer using your wallet app”. Display “Send Money” only if the actual account type and provider rules permit it; otherwise say “Use the transfer method supported by this receiver account”.
+7. Customer makes the payment in their wallet app, returns to the site, and submits sender wallet number, TrxID, and the payment method. An optional screenshot may be supported, but it is not proof of payment and must never automatically mark an order paid. Do not require or request wallet PIN, OTP, password, card data, or other authentication secrets.
+8. After submission, show: “Payment submitted — waiting for owner verification.” Never show “Paid” or “Processing” before owner verification.
+9. Customer can track the order using Customer ID + private access code. Do not require a traditional customer password or account registration.
+
+Wallet methods and numbers:
+- bKash: use PAYMENT_BKASH_NUMBER
+- Nagad: use PAYMENT_NAGAD_NUMBER
+- Upay: use PAYMENT_UPAY_NUMBER
+All three are configured by the owner in server secrets. Never hardcode a different value. If the actual wallet account type does not support the intended transfer type, make the page text neutral and tell the owner to confirm the allowed transfer method before launch.
+
+Important business rule: these are personal wallet numbers as supplied by the owner. Do not label the receiver as a merchant account unless the owner has actually configured an approved merchant/PRA account. The owner must confirm that each provider permits this business use and that each wallet can receive the selected transfer type. Do not claim compliance on the owner's behalf.
+
+============================================================
+5. CUSTOMER ID + PRIVATE ACCESS CODE (NO CUSTOMER LOGIN)
+============================================================
+Implement a lightweight private order-access mechanism, not a traditional customer account system.
+
+- On first order, generate a non-guessable Customer ID and a separate cryptographically random private access code using Node.js crypto.randomBytes (minimum 32 random bytes before encoding).
+- Show the access code once to the customer with a prominent instruction to save it. Never store the raw access code in the database, logs, analytics, URLs, or browser localStorage. Store only a strong server-side hash (scrypt or equivalent) and compare safely.
+- Customer ID by itself must reveal no order information.
+- For subsequent orders, allow the customer to optionally enter an existing Customer ID + access code to link the new order to the same customer. This is optional and does not turn the site into a registration/login system. If omitted, generate a new Customer ID/access code pair.
+- For order tracking, require both Customer ID and private access code. Use a POST request for credential submission so the code does not appear in query strings, browser history, referrer headers, analytics, or ordinary access logs.
+- Do not return another customer's data if either credential is wrong. Use generic “Unable to verify access” messages.
+- Rate-limit tracking attempts. Do not leak whether a Customer ID exists.
+- Do not put access codes in the public Order ID, customer-visible URLs, or QR codes.
+- Provide a clear “Save your access code” and “Lost access code?” explanation. Do not offer unsafe recovery based only on a public Order ID. Owner-only reset/reissue is allowed after suitable manual verification and must be audited.
+- Customer may see only their own order IDs, service, UID/Guild ID (mask where appropriate), amount, payment status, supplier status, timestamps, and provider order ID only if safe to disclose. Never show internal API payloads, supplier balance, or private error traces.
+
+============================================================
+6. PRIVATE OWNER DASHBOARD
+============================================================
+Create a private owner dashboard, linked in the existing sidebar only if this does not expose private data. Suggested route: /admin. It must be protected by server authentication on every data/action endpoint, not merely hidden in the frontend.
+
+Owner login:
+- Username checked against OWNER_ADMIN_USERNAME.
+- Password verified against OWNER_ADMIN_PASSWORD_HASH using the supported secure hash algorithm.
+- Rate-limit failed login attempts by IP and username; use progressive delay or temporary lockout without permanent denial-of-service.
+- Use secure, HttpOnly, SameSite=Lax cookies; Secure=true in production; Path=/; sensible expiry (for example 8–12 hours). Never store admin passwords/tokens in localStorage.
+- Protect state-changing requests against CSRF and validate Origin/Host where appropriate for the actual deployment. Do not trust arbitrary forwarded IP headers unless the hosting proxy is correctly configured.
+- Implement logout and session expiry. Rotate or invalidate sessions on logout/password change.
+- OWNER_SESSION_SECRET must be used only server-side to sign/secure the session. Do not return it to the browser.
+- Do not put an admin username/password in source code or in frontend defaults.
+- Add noindex metadata and prevent public search indexing of /admin. Security must still come from backend authentication.
+
+Dashboard functions:
+- Summary counts: pending payments, verified payments, processing, running, completed, failed/needs reconciliation.
+- Orders table with search by Order ID, Customer ID, UID/Guild ID, sender number, TrxID; filters by service, payment method, payment state, supplier state, date range.
+- Detail view with customer-submitted data, selected method, exact expected amount, sender number, normalized TrxID, submission time, and a safe audit history.
+- “Approve & Process” action only for a valid PAYMENT_SUBMITTED order. Show a final confirmation dialog with Order ID, service, UID/Guild ID, and amount before approval.
+- “Reject Payment” action with required reason. It must not contact the supplier.
+- Prevent approving a payment that is already verified, rejected, processing, fulfilled, or otherwise no longer eligible.
+- Enforce unique TrxID per payment provider/method (case-insensitive normalized value). Block duplicate submissions before allowing approval. Also check duplicate sender/trx records in the database.
+- Owner must manually verify the incoming transaction in the actual wallet app/statement: receiver account, amount, sender, TrxID, date/time, and that the transaction was not already used. Customer input and screenshot are not proof.
+- Record all owner actions in an append-only audit log with timestamp, action, order ID, admin identity, safe metadata, and result. Never log secrets.
+- Dashboard must clearly distinguish payment status from supplier fulfilment status.
+- Do not expose a public admin signup route or public admin reset route.
+
+============================================================
+7. DATABASE — NEON POSTGRESQL
+============================================================
+Use the existing DATABASE_URL secret. The project uses Neon PostgreSQL for persistent customer IDs, payments, orders, supplier results, sessions (if required), and audit records. Verify that the actual hosting server can connect to the database. Use the appropriate Neon-compatible PostgreSQL driver/pool for the current runtime; follow current Neon docs and the app's runtime. Use pooled connection string when appropriate for serverless/runtime limits. Never put DATABASE_URL in client code.
+
+Requirements:
+- Create versioned, repeatable, idempotent database migrations. Never run destructive DROP TABLE, TRUNCATE, or reset commands against existing data.
+- Use UUID primary keys, timestamps with time zone, numeric BDT amount, foreign keys, constraints, and indexes.
+- Use parameterized SQL/ORM operations; never concatenate untrusted strings into SQL.
+- Use database transactions for payment approval and state changes.
+- Add indexes for public_order_id, customer_code, order status, submitted_at, payment method + normalized TrxID, supplier order ID, and audit timestamp.
+- Do not store raw customer access codes or raw admin session tokens.
+- Store only necessary customer data; do not collect extra personal details without a reason.
+- Handle database unavailable state gracefully: customer orders must not claim success if storage failed. Show a clear retryable error and do not call the supplier.
+
+Minimum logical schema (adapt names to project conventions but preserve all constraints):
+
+A. customers
+- id UUID PRIMARY KEY
+- customer_code TEXT UNIQUE NOT NULL
+- access_code_hash TEXT NOT NULL
+- created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+- updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+
+B. orders
+- id UUID PRIMARY KEY
+- public_order_id TEXT UNIQUE NOT NULL
+- customer_id UUID NOT NULL REFERENCES customers(id)
+- service_type TEXT NOT NULL CHECK service_type IN ('LIKES','GUILD')
+- game_uid TEXT NOT NULL
+- region TEXT NOT NULL
+- amount_bdt NUMERIC(10,2) NOT NULL CHECK amount_bdt > 0
+- currency TEXT NOT NULL DEFAULT 'BDT'
+- status TEXT NOT NULL (validated against the documented state machine below)
+- created_at, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+
+C. payment_submissions
+- id UUID PRIMARY KEY
+- order_id UUID NOT NULL REFERENCES orders(id)
+- payment_method TEXT NOT NULL CHECK IN ('BKASH','NAGAD','UPAY')
+- sender_number TEXT NOT NULL
+- trx_id TEXT NOT NULL
+- normalized_trx_id TEXT NOT NULL
+- amount_bdt NUMERIC(10,2) NOT NULL CHECK amount_bdt > 0
+- status TEXT NOT NULL CHECK IN ('SUBMITTED','VERIFIED','REJECTED')
+- submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+- verified_at TIMESTAMPTZ NULL
+- verified_by TEXT NULL
+- rejection_reason TEXT NULL
+- UNIQUE(payment_method, normalized_trx_id)
+
+D. supplier_orders
+- id UUID PRIMARY KEY
+- order_id UUID NOT NULL UNIQUE REFERENCES orders(id)
+- provider_order_id TEXT UNIQUE NULL
+- request_id TEXT NULL
+- supplier_status TEXT NOT NULL
+- dispatch_state TEXT NOT NULL CHECK IN ('NOT_SENT','DISPATCHING','ACCEPTED','FAILED','UNKNOWN')
+- safe_response JSONB NULL (scrubbed; never store auth headers or API key)
+- last_error_code TEXT NULL
+- dispatched_at TIMESTAMPTZ NULL
+- updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+
+E. owner_sessions (if using server-side sessions)
+- id UUID PRIMARY KEY
+- token_hash TEXT UNIQUE NOT NULL
+- created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+- expires_at TIMESTAMPTZ NOT NULL
+- revoked_at TIMESTAMPTZ NULL
+
+F. audit_logs
+- id UUID PRIMARY KEY
+- actor TEXT NOT NULL
+- action TEXT NOT NULL
+- entity_type TEXT NOT NULL
+- entity_id TEXT NOT NULL
+- metadata JSONB NOT NULL DEFAULT '{}'
+- created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+
+Add appropriate CHECK constraints, indexes, foreign keys, and migration version tracking. A payment submission and order status update must be committed atomically. A supplier dispatch record must be unique per order to prevent concurrent duplicate approval.
+
+Suggested order/payment state model:
+- PENDING_PAYMENT: order created, no payment proof submitted.
+- PAYMENT_SUBMITTED: customer submitted sender number and TrxID; awaiting owner review.
+- PAYMENT_REJECTED: owner rejected submission; no supplier request made.
+- PAYMENT_VERIFIED: owner confirmed the actual incoming money; ready for dispatch.
+- PROCESSING: server acquired the one-time dispatch lock and is submitting to provider.
+- RUNNING: provider accepted the Guild bot and reports running.
+- COMPLETED: provider explicitly reports completed/success for the service.
+- FAILED: provider explicitly rejected/failed the request and it is safe to say it was not accepted/charged; if uncertain, do not use FAILED.
+- SUPPLIER_UNKNOWN: request may have reached provider but result is uncertain; requires reconciliation and must not be blindly retried.
+
+Payment state and supplier state should be separate columns or clearly separated fields if that is more consistent with the current schema. Do not collapse payment and fulfilment into one ambiguous status. Preserve enough detail to distinguish payment verified from supplier accepted/completed.
+
+============================================================
+8. API ROUTES — SERVER ONLY
+============================================================
+Adapt route names to the actual backend framework, but implement equivalent behavior. All validation and authorization must occur server-side.
+
+Customer/order routes:
+- GET /api/ff-glory/config
+  Return only safe public data: enabled service names, retail prices, allowed regions, configured payment method availability, and public receiver numbers. Never return keys, DATABASE_URL, admin secrets, supplier cost, supplier balance, or raw environment values.
+- POST /api/ff-glory/orders
+  Validate service, UID/Guild ID, region, service enabled flag, price, and optional existing Customer ID + access code. Create the customer if needed and create PENDING_PAYMENT order in the database. Return public Order ID, Customer ID, access code once only, amount, method choices, and receiver number for selected method. Do not call FF GLORY.
+- POST /api/ff-glory/orders/:publicOrderId/payment
+  Require valid customer credentials (Customer ID + access code), validate payment method, sender number, TrxID, and exact amount. Normalize TrxID consistently. Insert payment submission with unique constraint. Set order status PAYMENT_SUBMITTED atomically. Do not call provider.
+- POST /api/customer/orders/lookup
+  Accept Customer ID + private access code in request body. Return only that customer's safe order records. Use rate limits and generic credential errors.
+- GET /api/ff-glory/orders/:publicOrderId/status (optional)
+  Only enable if customer ownership proof is also supplied securely; do not make an unauthenticated public order lookup that leaks personal/game/payment data.
+
+Owner/admin routes (all authenticated, all mutating routes protected against CSRF):
+- POST /api/admin/login
+- POST /api/admin/logout
+- GET /api/admin/me
+- GET /api/admin/orders (pagination/filter/search)
+- GET /api/admin/orders/:id
+- POST /api/admin/orders/:id/approve-and-process
+- POST /api/admin/orders/:id/reject-payment
+- POST /api/admin/orders/:id/reconcile (only if verified safe reconciliation implementation exists)
+- GET /api/admin/audit-logs
+- GET /api/admin/health (safe dependency status; no credentials or secret values)
+
+Never accept an `isAdmin`, `paid`, `verified`, `price`, `supplierOrderId`, or `status` value from the browser as authoritative. The server derives allowed amount and state from its configuration/database.
+
+============================================================
+9. PAYMENT APPROVAL + SUPPLIER DISPATCH — CRITICAL LOGIC
+============================================================
+The only live order trigger is the owner pressing Approve & Process after manually verifying the actual transaction in the wallet app/statement.
+
+Safe approval sequence:
+1. Authenticate the owner session and validate CSRF/Origin.
+2. Start a database transaction.
+3. Lock the order and payment row (SELECT ... FOR UPDATE or equivalent).
+4. Verify the order is PAYMENT_SUBMITTED and the payment submission is SUBMITTED.
+5. Verify exact submitted amount equals the server-stored order amount. Verify the transaction record has not been used by another order. Enforce the unique(payment_method, normalized_trx_id) rule.
+6. Atomically mark the payment VERIFIED, set verified_at/verified_by, update order payment status, and create exactly one supplier dispatch row with a unique order_id. Record an audit event.
+7. Commit the transaction.
+8. A server-side dispatch worker/service claims the unique dispatch row using a conditional state transition NOT_SENT -> DISPATCHING. Concurrent clicks/processes must not create a second dispatch.
+9. Check provider balance with GET /api/v1/balance if the provider documentation confirms the response. If balance is insufficient or cannot be confirmed and the app's policy requires a balance check, stop before POST and expose a clear owner-visible error. Never fabricate a balance. Avoid leaking exact supplier balance publicly.
+10. Submit the correct provider POST using the new FF_GLORY_API_KEY, verified provider base URL, exact endpoint and JSON payload. Keep the key in server-only Authorization header. Use a finite timeout and safe error handling.
+11. If provider explicitly accepts the order and provides a valid order_id, save it, store only a scrubbed response, set dispatch_state ACCEPTED, and map provider status correctly. For Guild status running, show RUNNING, not COMPLETED.
+12. If provider explicitly rejects the request and docs confirm it was not accepted/charged, mark FAILED with safe reason and permit an owner-supervised retry only after checking current provider order history/balance.
+13. If timeout, network disconnect, malformed response, or server crash means the request may have reached the provider, mark SUPPLIER_UNKNOWN. Do not automatically repeat the POST. Show “Needs supplier reconciliation” in admin. Check GET /api/v1/orders or other documented lookup by request/order identifiers if supported. Retry only when the provider confirms no order was created and no charge occurred.
+14. Use a local unique internal request ID for traceability. Use provider idempotency headers only if the provider officially documents them. Do not invent an idempotency header or assume a provider supports it.
+15. Return a safe summary to the browser, never raw provider headers or unfiltered error bodies.
+
+Exactly-once warning:
+A database lock prevents duplicate concurrent clicks, but no application can guarantee exactly-once delivery across an external HTTP timeout unless the provider supports idempotency or a reliable order lookup. Therefore, uncertain outcomes must become SUPPLIER_UNKNOWN and must never auto-retry. This is mandatory to reduce duplicate supplier orders and duplicate charges.
+
+============================================================
+10. FF GLORY SERVICE IMPLEMENTATION REQUIREMENTS
+============================================================
+Create or update one shared NEW FF GLORY service client used by both Likes and Guild. There is ONE new API key for these two services: FF_GLORY_API_KEY. Do not create separate provider keys or duplicate clients.
+
+Implementation requirements:
+- All requests happen on the server only.
+- Base URL must be exactly the verified https://ff-glory.xyz host supplied for this new integration. Validate/allow-list it. Never forward credentials to another domain or follow redirects to a different host with Authorization attached.
+- Headers: Authorization: Bearer ${process.env.FF_GLORY_API_KEY}; Content-Type: application/json; Accept: application/json.
+- Do not log request headers, key, raw credential-bearing URLs, or raw response if it may contain sensitive data.
+- Validate UID, Guild ID, region, service enabled flag, configured price, and payment approval before dispatch.
+- Use one reusable HTTP client with timeout, safe JSON parsing, provider error mapping, and bounded request handling.
+- Respect the app's existing global rate limits/concurrency protection. Provider limit supplied is 60 requests/minute; do not increase any stricter existing project limit. Keep one active supplier dispatch at a time if that is the currently implemented safety policy.
+- Do not retry POST automatically on timeout or network failure. GET read-only requests may use a cautious bounded retry only where safe.
+- Parse and persist documented response fields only. Store a scrubbed response for diagnostics.
+- For Likes and Guild use the exact paths and bodies specified in section 3 after verifying against .xyz docs.
+- Preserve legacy FFGLORY_API_KEY integration and its routes/config completely separately.
+- Keep the new integration files separated from the legacy Store service. Do not reuse or overwrite the old key or old service client.
+
+Suggested server-only TypeScript service shape (adapt imports/types to the real project):
+
+```ts
+const FF_GLORY_BASE_URL = "https://ff-glory.xyz";
+
+function getFfGloryHeaders() {
+  const key = process.env.FF_GLORY_API_KEY;
+  if (!key) throw new Error("FF_GLORY_API_KEY is not configured");
+  return {
+    Authorization: `Bearer ${key}`,
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  };
+}
+
+async function ffGloryPost(path: string, body: Record<string, unknown>) {
+  if (!path.startsWith("/api/v1/")) throw new Error("Invalid provider path");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(new URL(path, FF_GLORY_BASE_URL), {
+      method: "POST",
+      headers: getFfGloryHeaders(),
+      body: JSON.stringify(body),
+      signal: controller.signal,
+      redirect: "error",
+    });
+    const text = await response.text();
+    let data: unknown;
+    try { data = text ? JSON.parse(text) : {}; }
+    catch { throw new Error(`Provider returned non-JSON response (HTTP ${response.status})`); }
+    return { httpStatus: response.status, ok: response.ok, data };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+```
+
+This is a pattern, not permission to skip provider-documentation verification. Add typed response validation (for example Zod or the project's existing validator). Do not accept HTTP 200 alone as proof of success; require the provider's documented success field and a real `order_id`. If an exception occurs after the request may have been sent, treat it as UNKNOWN, not safely failed.
+
+Suggested call bodies:
+
+```ts
+// Likes — only after owner-approved payment
+await ffGloryPost("/api/v1/likes/instant", {
+  uid: validatedPlayerUid,
+  region: validatedRegion,
+});
+
+// Guild — only after owner-approved payment
+await ffGloryPost("/api/v1/guild/launch", {
+  guild_uid: validatedGuildId,
+  region: validatedGuildRegion,
+});
+```
+
+Do not execute these POST examples in tests. Tests must inject a mock provider implementation.
+
+============================================================
+11. FRONTEND / USER EXPERIENCE
+============================================================
+Add the new ordering and tracking UI into the existing visual system. Do not redesign the whole site.
+
+Customer pages/components should include:
+- Service selector cards or existing style-equivalent for Instant Likes and Guild Glory.
+- UID/Guild ID input, region selector, price clearly displayed.
+- Payment method choice, public configured receiver number, copy buttons, exact amount and Order ID.
+- Clear instruction to pay externally in the wallet app and return to submit TrxID.
+- Payment submitted confirmation with explicit “waiting for owner verification”.
+- Customer ID and access code receipt, copy buttons, one-time warning for access code.
+- Private order tracking form that asks for Customer ID and access code, then lists only that customer's records.
+- Separate badges/text for payment state and supplier state. Do not show “Completed” when provider says “Running”.
+- Loading, empty, validation, network, rate-limit, duplicate-TrxID, and server/database error states.
+- Mobile-first responsive layout matching current styles and accessibility labels.
+- Disable double-click/multiple submissions in the UI, but enforce duplicate protection on the backend too.
+- Do not keep private access code or owner credentials in persistent browser storage. Keep credentials only in form state until the request completes; user can save the access code themselves.
+
+Owner dashboard UI:
+- Login page, dashboard summary, searchable/filterable orders, order detail, Approve & Process confirmation, Reject with reason, safe supplier reconciliation state, audit log, logout.
+- No secret values displayed. Show dependency status as configured/not configured rather than values.
+- Explain that the owner must check the incoming transfer in the official wallet app before approving.
+
+============================================================
+12. SECURITY / RELIABILITY
+============================================================
+- Use strict server-side schemas and reject unknown or invalid fields where appropriate.
+- Use parameterized queries and safe ORM calls.
+- Validate/normalize phone numbers and TrxIDs without assuming every provider uses identical formats. Do not discard meaningful TrxID characters; normalize consistently for uniqueness.
+- Enforce order amount on the server, never trust a client-supplied price.
+- Validate service flags on the server.
+- Rate-limit order creation, payment submission, customer tracking, admin login, and supplier dispatch. Keep current stricter project limits.
+- Add maximum body sizes and safe error middleware.
+- Avoid open redirects, CORS wildcards with credentials, unsafe HTML, and unrestricted file uploads.
+- If payment screenshot upload is implemented, use strict file type/size checks, private storage, random object names, no public bucket access, and never treat the screenshot as proof.
+- Escape all user-supplied content when rendering.
+- Do not leak whether an order/customer code exists on failed customer lookup.
+- Add database backups/restore guidance and note actual Neon free-tier usage limits; never claim unlimited free storage or compute.
+- Health checks must not call live supplier POST endpoints or reveal configuration values.
+- Ensure all external fetches use timeouts and safe redirect handling.
+- Avoid logging sender number and full TrxID unless operationally necessary; mask them in ordinary logs. The private owner dashboard may reveal submitted values to the owner.
+- Add request IDs/correlation IDs for support without logging secrets.
+- Keep supplier API calls and database operations on backend only.
+
+============================================================
+13. TESTING — MUST ACTUALLY RUN
+============================================================
+Inspect available scripts and add/update tests in the project's existing test framework. Run all relevant commands and fix actual failures.
+
+A. Build/type/lint checks:
+- Install/use the project's lockfile and existing package manager.
+- Run typecheck, lint, unit tests, and production build if scripts exist.
+- Do not claim a command passed if it was not run.
+
+B. Unit tests (mock provider, no real paid requests):
+- Valid Likes and Guild payload validation.
+- Invalid UID, invalid Guild ID, unsupported region, disabled service, invalid amount.
+- Server always selects price 130/160 and ignores manipulated browser price.
+- Missing environment secret returns safe configuration error without printing values.
+- Customer ID/access code generation and access-code hashing/verification.
+- Wrong access code returns generic error and no customer data.
+- Duplicate TrxID is blocked for the same wallet method.
+- Same TrxID in another method follows documented uniqueness policy; do not accidentally create inconsistent behavior.
+- Payment submission never calls supplier.
+- Payment not submitted / rejected / already verified cannot be approved.
+- Only authenticated owner can approve/reject.
+- Two simultaneous approve requests create only one supplier dispatch row.
+- Owner rejects payment -> no supplier request.
+- Owner approves valid payment -> one mock supplier call.
+- Provider running state maps to RUNNING, not COMPLETED.
+- Provider completed state maps to COMPLETED only if explicit.
+- Explicit provider rejection maps to safe FAILED.
+- Timeout/connection loss after POST -> SUPPLIER_UNKNOWN and no automatic POST retry.
+- Existing legacy Store route still uses FFGLORY_API_KEY and is unchanged.
+- Existing chat, Games Kinbo, speed test, and all existing routes still build and pass relevant tests.
+
+C. Database integration checks:
+- Connect to the actual DATABASE_URL from server runtime without printing it.
+- Apply migrations safely.
+- Create, read, update test rows in a transaction, then clean only test-created records.
+- Check unique constraints and rollback behavior.
+- Never delete user/production data during tests.
+- If this is the production database, use clearly namespaced test fixtures and remove only those fixtures after verification.
+
+D. Browser/manual checks:
+- Open existing homepage and all existing routes.
+- Confirm navigation/sidebar still works on mobile and desktop.
+- Complete the order/payment submission flow using mock payment data only.
+- Open owner login, reject invalid credentials, authenticate with configured owner account, filter orders, inspect order details, test approve/reject with mock provider only.
+- Test customer tracking with correct and incorrect access codes.
+- Confirm browser network/source never contains the supplier key, DB URL, owner hash, or session secret.
+- If browser automation is unavailable, clearly label browser manual checks as NOT RUN; do not mark them passed.
+
+E. No live money/credit during tests:
+- Never submit a real FF GLORY Likes/Guild POST in tests, preview, or smoke checks.
+- Use an injected mock adapter for all tests.
+- A GET balance check may be done only if it is safe, documented, and explicitly needed; do not print the supplier balance in the final report or public logs.
+
+============================================================
+14. DEPLOYMENT / ENVIRONMENT SETUP
+============================================================
+I have already added the environment secrets. Do not ask me to paste the values again. Inspect whether the host has injected them into the running backend. If the AI Studio preview environment and deployed hosting environment are different, explain that secrets must exist in the actual production backend environment too.
+
+- Confirm the backend server process can read DATABASE_URL, owner secrets, payment receiver numbers, and FF_GLORY_API_KEY.
+- Confirm the frontend cannot read private server secrets.
+- Apply database migrations through the project's safe migration mechanism.
+- Preserve the existing host/build/start commands and deployment model.
+- Do not assume AI Studio preview secrets automatically transfer to Infrlo or any other host. Check the actual runtime configuration and tell me exactly where a missing secret needs to be added, without showing its value.
+- Do not include .env with real values in source control or downloadable artifacts.
+- Keep .env.example limited to variable names and safe placeholders.
+- Provide exact, beginner-friendly instructions only for actions that genuinely remain, such as adding a missing variable, running a migration, deploying the updated build, or confirming a wallet account type.
+
+============================================================
+15. REQUIRED FINAL OUTPUT FROM GOOGLE AI STUDIO
+============================================================
+After implementation, do not just say “done”. Provide a truthful implementation report with these sections:
+
+1. Files inspected and files changed (with one-line purpose for each).
+2. Existing features preserved and how you checked them.
+3. Environment-variable checklist: present/missing/format issue only. Never reveal values.
+4. Database: connection verified or not, migrations applied or not, tables/indexes created, and any blocker.
+5. Customer flow: order creation, payment instructions, TrxID submission, Customer ID/access code, tracking — each marked PASS/FAIL/NOT RUN.
+6. Owner dashboard: login, session security, order list, payment approval/rejection, audit log — each marked PASS/FAIL/NOT RUN.
+7. Supplier integration: actual host verified or not, docs/endpoints verified or not, mock tests, and whether live order dispatch is enabled. Never claim live fulfillment works based only on a mock.
+8. Tests actually run, exact commands, pass/fail counts, and remaining errors.
+9. Browser checks: PASS/FAIL/NOT RUN. Distinguish code/build tests from manual browser tests.
+10. Exact remaining actions for me, written for a beginner. If none, say none. Do not invent tasks.
+11. Deployment instructions for the existing hosting provider.
+12. Security confirmation: no secrets exposed; no real supplier order sent during tests.
+
+Acceptance criteria — the task is complete only when:
+- Existing website and integrations remain working.
+- Database persists customer/order/payment/supplier status records.
+- Customer can create an order and receive Customer ID + private access code without customer registration.
+- Customer submits payment details and sees waiting for verification.
+- Owner can securely log in and verify an actual transaction manually.
+- Only owner approval triggers one supplier dispatch attempt.
+- Duplicate TrxIDs and concurrent approvals are blocked.
+- Provider timeout/uncertain outcomes never cause blind duplicate retries.
+- Correct supplier order IDs and states are stored and shown safely.
+- Customer tracking returns only the correct customer's records.
+- All tests/build commands are honestly reported.
+- No key/secret leaks to frontend or logs.
+
+START NOW: inspect the real existing repository and environment configuration, then implement the complete feature in place. Do not stop after writing a plan. If anything essential cannot be verified or safely implemented, fail closed, keep that specific operation disabled, and identify the exact blocker in the final report.

@@ -1,0 +1,271 @@
+{
+  "entities": {
+    "PublicCatalog": {
+      "title": "PublicCatalog",
+      "description": "Public service catalog, BDT retail prices, enabled toggles, and configured display-safe receiving wallet numbers.",
+      "type": "object",
+      "properties": {
+        "likesPriceBdt": { "type": "number" },
+        "guildPriceBdt": { "type": "number" },
+        "likesEnabled": { "type": "boolean" },
+        "guildEnabled": { "type": "boolean" },
+        "liveDispatchEnabled": { "type": "boolean" },
+        "currency": { "type": "string", "enum": ["BDT"] },
+        "bkashNumber": { "type": "string", "maxLength": 16, "pattern": "^(01[3-9][0-9]{8})?$" },
+        "nagadNumber": { "type": "string", "maxLength": 16, "pattern": "^(01[3-9][0-9]{8})?$" },
+        "upayNumber": { "type": "string", "maxLength": 16, "pattern": "^(01[3-9][0-9]{8})?$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "likesPriceBdt",
+        "guildPriceBdt",
+        "likesEnabled",
+        "guildEnabled",
+        "liveDispatchEnabled",
+        "currency",
+        "bkashNumber",
+        "nagadNumber",
+        "upayNumber",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Private customer order document. Guests may create with AWAITING_PAYMENT/NOT_SUBMITTED only; only confirmed owner Gmail may read or update.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderCode": { "type": "string", "minLength": 8, "maxLength": 32, "pattern": "^APO-ORD-[A-Z0-9]+$" },
+        "customerId": { "type": "string", "minLength": 8, "maxLength": 24, "pattern": "^APO-[A-Z0-9]+$" },
+        "service": { "type": "string", "enum": ["LIKES", "GUILD"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[0-9]+$" },
+        "region": { "type": "string", "enum": ["IND", "BD", "PK", "SG", "ME", "BR"] },
+        "priceBdt": { "type": "number" },
+        "currency": { "type": "string", "enum": ["BDT"] },
+        "walletMethod": { "type": "string", "enum": ["BKASH", "NAGAD", "UPAY"] },
+        "receivingNumber": { "type": "string", "maxLength": 16, "pattern": "^01[3-9][0-9]{8}$" },
+        "trackingHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["AWAITING_PAYMENT", "PAYMENT_SUBMITTED", "PAYMENT_VERIFIED", "PAYMENT_REJECTED"]
+        },
+        "fulfillmentStatus": {
+          "type": "string",
+          "enum": [
+            "NOT_SUBMITTED",
+            "AWAITING_SUPPLIER_CREDIT",
+            "PROCESSING",
+            "RUNNING",
+            "COMPLETED",
+            "FAILED",
+            "SUPPLIER_UNKNOWN",
+            "UNDER_REVIEW"
+          ]
+        },
+        "senderPhone": { "type": "string", "maxLength": 16 },
+        "trxId": { "type": "string", "maxLength": 64 },
+        "customerNote": { "type": "string", "maxLength": 200 },
+        "paymentSubmittedAt": { "type": "string", "format": "date-time" },
+        "paymentVerifiedBy": { "type": "string", "maxLength": 128 },
+        "paymentVerifiedAt": { "type": "string", "format": "date-time" },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "providerSubmittedAt": { "type": "string", "format": "date-time" },
+        "providerOrderId": { "type": "string", "maxLength": 128 },
+        "providerRequestId": { "type": "string", "maxLength": 128 },
+        "providerStatus": { "type": "string", "maxLength": 64 },
+        "playerName": { "type": "string", "maxLength": 128 },
+        "likesAdded": { "type": "number" },
+        "guildName": { "type": "string", "maxLength": 128 },
+        "guildLevel": { "type": "number" },
+        "supplierCostInr": { "type": "number" },
+        "supplierCurrency": { "type": "string", "maxLength": 16 },
+        "exchangeRateUsed": { "type": "number" },
+        "privateProfitBdt": { "type": "number" },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "safeErrorCode": { "type": "string", "maxLength": 64 },
+        "safeErrorMessage": { "type": "string", "maxLength": 300 },
+        "submissionLock": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "orderCode",
+        "customerId",
+        "service",
+        "targetId",
+        "region",
+        "priceBdt",
+        "currency",
+        "walletMethod",
+        "receivingNumber",
+        "trackingHash",
+        "paymentStatus",
+        "fulfillmentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrackingRecord": {
+      "title": "TrackingRecord",
+      "description": "Display-safe public tracking document keyed by SHA-256 hex digest of a 256-bit random bearer secret. Never stores PII, senderPhone, TrxID, or supplier cost.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderCode": { "type": "string", "minLength": 8, "maxLength": 32, "pattern": "^APO-ORD-[A-Z0-9]+$" },
+        "customerId": { "type": "string", "minLength": 8, "maxLength": 24, "pattern": "^APO-[A-Z0-9]+$" },
+        "service": { "type": "string", "enum": ["LIKES", "GUILD"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[0-9]+$" },
+        "region": { "type": "string", "enum": ["IND", "BD", "PK", "SG", "ME", "BR"] },
+        "priceBdt": { "type": "number" },
+        "currency": { "type": "string", "enum": ["BDT"] },
+        "paymentLabel": {
+          "type": "string",
+          "enum": ["Awaiting Payment", "Payment Verification", "Paid", "Rejected"]
+        },
+        "fulfillmentLabel": {
+          "type": "string",
+          "enum": [
+            "Not submitted",
+            "Awaiting Supplier Credit",
+            "Processing",
+            "Running",
+            "Completed",
+            "Failed",
+            "Under Review"
+          ]
+        },
+        "providerOrderId": { "type": "string", "maxLength": 128 },
+        "playerName": { "type": "string", "maxLength": 128 },
+        "likesAdded": { "type": "number" },
+        "guildName": { "type": "string", "maxLength": 128 },
+        "guildLevel": { "type": "number" },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "safeErrorMessage": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "orderCode",
+        "customerId",
+        "service",
+        "targetId",
+        "region",
+        "priceBdt",
+        "currency",
+        "paymentLabel",
+        "fulfillmentLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentSubmission": {
+      "title": "PaymentSubmission",
+      "description": "Private customer payment proof keyed by trackingHash. Guests can create once linked to a PaymentTrxClaim; only owner may read/update/delete.",
+      "type": "object",
+      "properties": {
+        "trackingHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "orderId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "method": { "type": "string", "enum": ["BKASH", "NAGAD", "UPAY"] },
+        "senderPhone": { "type": "string", "minLength": 11, "maxLength": 11, "pattern": "^01[3-9][0-9]{8}$" },
+        "trxId": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[A-Z0-9_-]{6,40}$" },
+        "note": { "type": "string", "maxLength": 200 },
+        "paymentStatus": { "type": "string", "enum": ["SUBMITTED", "VERIFIED", "REJECTED", "UNDER_REVIEW"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "trackingHash",
+        "orderId",
+        "method",
+        "senderPhone",
+        "trxId",
+        "note",
+        "paymentStatus",
+        "createdAt"
+      ]
+    },
+    "PaymentTrxClaim": {
+      "title": "PaymentTrxClaim",
+      "description": "Deterministic duplicate-TrxID guard keyed by METHOD_TRXID. Write-once by guest atomically with PaymentSubmission; owner-only read/delete.",
+      "type": "object",
+      "properties": {
+        "claimId": { "type": "string", "minLength": 11, "maxLength": 48, "pattern": "^(BKASH|NAGAD|UPAY)_[A-Z0-9_-]{6,40}$" },
+        "trackingHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "orderId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "method": { "type": "string", "enum": ["BKASH", "NAGAD", "UPAY"] },
+        "trxId": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[A-Z0-9_-]{6,40}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["claimId", "trackingHash", "orderId", "method", "trxId", "createdAt"]
+    },
+    "PrivateAppSettings": {
+      "title": "PrivateAppSettings",
+      "description": "Owner-only operational settings including private INR-to-BDT exchange rate and live supplier dispatch toggle.",
+      "type": "object",
+      "properties": {
+        "likesPriceBdt": { "type": "number" },
+        "guildPriceBdt": { "type": "number" },
+        "likesEnabled": { "type": "boolean" },
+        "guildEnabled": { "type": "boolean" },
+        "inrToBdtRate": { "type": "number" },
+        "liveDispatchEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "likesPriceBdt",
+        "guildPriceBdt",
+        "likesEnabled",
+        "guildEnabled",
+        "inrToBdtRate",
+        "liveDispatchEnabled",
+        "updatedAt"
+      ]
+    },
+    "OwnerAudit": {
+      "title": "OwnerAudit",
+      "description": "Owner-only append-only audit log recording payment approvals, rejections, settings changes, and supplier actions.",
+      "type": "object",
+      "properties": {
+        "auditId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerEmail": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 64 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "safeNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["auditId", "ownerEmail", "action", "orderId", "safeNote", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/publicConfig/catalog": {
+      "schema": { "$ref": "#/entities/PublicCatalog" },
+      "description": "Single public configuration document readable via exact get only; writable only by owner."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private customer orders. Guest create must pair with tracking/{trackingHash}; only owner can get/list/update/delete."
+    },
+    "/tracking/{trackingHash}": {
+      "schema": { "$ref": "#/entities/TrackingRecord" },
+      "description": "Display-safe order tracking documents keyed by SHA-256 hex digest. Public exact get allowed; public list forbidden."
+    },
+    "/paymentSubmissions/{trackingHash}": {
+      "schema": { "$ref": "#/entities/PaymentSubmission" },
+      "description": "Private payment submissions. Guest one-time create paired atomically with paymentTrxClaims; owner-only read/update/delete."
+    },
+    "/paymentTrxClaims/{claimId}": {
+      "schema": { "$ref": "#/entities/PaymentTrxClaim" },
+      "description": "Atomic unique TrxID lock per payment method. Guest write-once paired with paymentSubmissions; owner-only read/delete."
+    },
+    "/appSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PrivateAppSettings" },
+      "description": "Owner-only private settings and operational flags."
+    },
+    "/ownerAudit/{auditId}": {
+      "schema": { "$ref": "#/entities/OwnerAudit" },
+      "description": "Owner-only append-only audit log."
+    }
+  }
+}

@@ -47,13 +47,14 @@ export default function TermsPage() {
 
         <section className="space-y-1.5">
           <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
-            4. Store Pricing Display &amp; External Checkout Limitation
+            4. Store &amp; Manual MFS Verification Rules
           </h2>
           <p>
-            ArchiverPlaceOxo displays FFGlory reseller credit pricing and enabled regions for
-            informational reference only. ArchiverPlaceOxo does not collect customer money or
-            trigger Glory groups automatically because FFGlory has not documented a customer-facing
-            checkout or signed payment callback.
+            Transfers submitted via bKash, Nagad, or Upay Send Money are verified manually by the
+            site owner before dispatching any FF GLORY supplier order on{' '}
+            <code className="font-mono text-xs">/free-fire-services</code>. Duplicate TrxIDs,
+            short amounts, or transfers to incorrect wallets are held under review or rejected, and
+            supplier execution never runs before owner verification.
           </p>
         </section>
 

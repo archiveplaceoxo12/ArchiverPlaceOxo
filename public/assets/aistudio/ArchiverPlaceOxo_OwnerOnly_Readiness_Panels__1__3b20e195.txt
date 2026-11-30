@@ -1,0 +1,241 @@
+ARCHIVERPLACEOXO — MOVE INTERNAL READINESS & SECRET-SETUP PANELS INTO OWNER DASHBOARD
+Focused additive change only | Existing site preservation specification
+
+PURPOSE
+The screenshots show two internal configuration panels:
+1. “Server Dependency, App Check & Secrets Readiness” — displays whether server secrets are configured or missing.
+2. “How to manage secrets (Project Owner Only)” — contains instructions for Google AI Studio Settings → Secrets and lists internal secret names.
+
+The owner wants these internal diagnostics and instructions visible only inside the existing private Owner Dashboard (/owner and /admin), not on public Settings or other customer-facing pages.
+
+IMPORTANT: A heading that says “Project Owner Only” does NOT provide access control. Hiding a React component in the frontend is also not security. The backend endpoint returning the readiness data must independently require the already implemented owner authentication.
+
+OWNER ALLOWLIST
+Exact confirmed owner email: archiveplaceoxo@gmail.com
+Use the existing Firebase Google Sign-In and existing server-side Firebase ID-token verification / owner middleware. Require exact email match and email_verified === true. Do not create another login system, password system, owner claim flow, or service-account/IAM setup.
+
+============================================================
+MASTER PROMPT — PASTE INTO THE EXISTING GOOGLE AI STUDIO PROJECT
+============================================================
+
+Make one minimal, additive privacy/UI change to my EXISTING ArchiverPlaceOxo project.
+Do NOT rebuild, redesign, rename, migrate, or replace my website.
+
+GOAL
+Move the complete “Server Dependency, App Check & Secrets Readiness” panel and the “How to manage secrets (Project Owner Only)” instruction panel from any publicly accessible Settings/customer-facing page into my existing private Owner Dashboard at /owner (and /admin alias if present).
+
+1. INSPECT BEFORE EDITING
+- Inspect the current Settings page, Owner Dashboard, AppShell/routes, readiness/diagnostics components, public API endpoints, owner API middleware, Firebase token verification, firestore.rules, and current tests.
+- Identify exactly where the two panels are rendered and what API endpoints feed them.
+- Determine whether a normal signed-out visitor can see either panel or retrieve its data from a public API.
+- Do not assume that a visual label “Project Owner Only” or hiding JSX is sufficient security.
+- Before editing, report the exact component names and route locations involved.
+
+2. PUBLIC SETTINGS PAGE
+- Remove ONLY the two internal configuration panels from the public Settings/customer-facing UI.
+- Keep all normal customer-facing settings, appearance/preferences, help/contact links and unrelated Settings functionality exactly as they are.
+- Do not delete the entire Settings page.
+- Do not remove existing routes, navigation links, service cards, or contact functionality.
+- Do not display internal secret names, secret-presence statuses, dependency readiness details, owner diagnostics, supplier diagnostics, or internal setup instructions to signed-out/public visitors.
+
+3. OWNER DASHBOARD
+Add a clearly labelled section in the existing /owner dashboard:
+“Private Server Readiness & Configuration”
+Move the existing two panels into this section, preserving their useful information and current visual design.
+Include:
+- Server Dependency Readiness.
+- App Check initialization/enforcement state.
+- Secret presence status: Configured / Missing / Invalid format when the existing validator can safely determine it.
+- Firebase project/database readiness status, without exposing credentials.
+- Owner authentication readiness.
+- Manual payment configuration presence status.
+- FF GLORY provider configuration/connection status from existing safe diagnostics.
+- Existing AI request rate limits and spend limits, if already available to the owner.
+- Secret setup instructions for Google AI Studio Settings → Secrets.
+- Contact/help link if already part of the original panel.
+
+Owner panel must use the same existing owner authentication and UI components. Do not build a second owner dashboard or a second authentication mechanism.
+
+4. SERVER-SIDE PROTECTION — REQUIRED
+- Identify the exact endpoint currently returning readiness/secret-presence data.
+- If it is public, create or move that data behind an existing owner-protected API route (for example GET /api/owner/readiness) using the project's existing owner auth middleware.
+- Require a valid Firebase ID token/session on the server, verify the token, exact owner email `archiveplaceoxo@gmail.com`, and `email_verified === true`.
+- If an existing helper already performs these checks, reuse it; do not implement competing auth code.
+- A signed-out visitor or any other Google account must receive 401/403 and no diagnostic payload.
+- Do not rely only on frontend route guards or checking email in React.
+- Ensure direct requests to the readiness endpoint are denied to non-owners.
+- Preserve all existing public APIs required for customer operation, but remove internal readiness details from their public response bodies.
+- Public `/api/health` may keep a minimal generic liveness response if existing deployment monitoring needs it, but it must not disclose secret names, secret presence, private provider readiness, database details, owner status, or configuration diagnostics.
+- Do not expose secret values, password hashes, session secrets, Firebase tokens, API keys, or service credentials in any API response, HTML, logs, analytics, error, or frontend bundle.
+
+5. WHICH STATUS VALUES MAY BE SHOWN
+Inside the authenticated Owner Dashboard only, return booleans or safe labels such as:
+- GROQ_API_KEY: Configured / Missing
+- GAMESKINBO_API_KEY: Configured / Missing
+- FFGLORY_API_KEY: Configured / Missing (legacy integration)
+- FF_GLORY_API_KEY: Configured / Missing (new reseller integration)
+- FF_GLORY_BASE_URL: Configured / Missing
+- PAYMENT_BKASH_NUMBER: Configured / Missing
+- PAYMENT_NAGAD_NUMBER: Configured / Missing
+- PAYMENT_UPAY_NUMBER: Configured / Missing
+- OWNER_EMAIL: Configured / Missing (do not return token or other credential)
+- App Check: Initialized / Not initialized; Enforced / Not enforced; optional key missing if applicable.
+- Cloudflare Speed Test: “No Cloudflare account API key required” if that remains true for the current client-side implementation.
+
+Do not return actual secret values, lengths, prefixes, suffixes, hashes, partial values, or other fingerprints. Presence checks must be performed server-side using boolean checks only.
+
+App Check is currently optional/unconfigured if `VITE_FIREBASE_RECAPTCHA_SITE_KEY` is missing. Do not claim App Check is enforced. Do not make App Check a required dependency of this UI-only privacy change. Do not invent or set a placeholder reCAPTCHA key.
+
+6. SECRET SETUP INSTRUCTIONS
+Move the existing “How to manage secrets” content into the private owner panel. It may state:
+- Open the existing project in Google AI Studio.
+- Go to Settings → Secrets.
+- Check the required secret names.
+- Save changes and restart/reload the app as required.
+- Do not enter secret values into customer forms or public pages.
+Do not tell visitors or customers which secrets are configured or missing.
+
+7. PRESERVE ALL EXISTING WEBSITE FEATURES AND SETTINGS
+Do NOT change or break:
+- Groq-only AI Chat (/chat), GROQ_API_KEY, model catalogue, routing, SSE, abort/retry/copy, local history and configured limits.
+- Games Kinbo (/free-fire), GAMESKINBO_API_KEY, UID/region validation, rate limits and daily cap.
+- Cloudflare Speed Test (/speed-test), existing client-side implementation, and no-account-key behavior.
+- Legacy Store (/store) and /thanks flow, including separate FFGLORY_API_KEY.
+- New FF GLORY Instant Likes and Guild Glory integration using FF_GLORY_API_KEY.
+- Existing manual bKash/Nagad/Upay payment flow and configured wallet numbers.
+- Existing prices, supplier accounting settings, supplier dispatch safety switch, and checkout logic.
+- Existing Firestore database, Firestore security rules, tracking secret design, TrxID duplicate protection, owner login/session/CSRF, audit logs and deployment configuration.
+- All routes, page designs, navigation, mobile drawer, contact links, privacy and terms pages.
+
+This task is only about relocating internal readiness/configuration panels and protecting their data endpoint. Do not modify the FF GLORY balance/dispatch logic or checkout eligibility as part of this task.
+
+8. IMPLEMENTATION APPROACH
+- Reuse the existing readiness panel component; move its render location rather than duplicating its logic if possible.
+- Reuse existing owner page layout/card styles.
+- Reuse the existing server readiness function and owner auth middleware.
+- Add one owner-only endpoint only if no safe endpoint already exists.
+- Ensure that the public Settings page no longer fetches readiness/secret diagnostics.
+- The Owner Dashboard should fetch readiness only after owner authentication succeeds.
+- On logout/session expiry, clear readiness data from React state and stop displaying it.
+- Use loading/error states. Do not cache sensitive diagnostics in localStorage, sessionStorage, URL parameters, or public browser storage.
+- Do not include readiness payload in the initial HTML or publicly accessible bootstrap JSON.
+
+9. REFERENCE CODE PATTERNS — ADAPT TO EXISTING PROJECT
+
+SERVER: owner-only readiness route (Express-style pattern)
+
+```ts
+// Reuse the project's existing owner middleware and diagnostics helper.
+// Do NOT create a competing auth system.
+router.get('/readiness', requireOwnerSessionOrFirebaseOwner, async (_req, res) => {
+  const has = (name: string) => Boolean(process.env[name]?.trim());
+
+  res.setHeader('Cache-Control', 'no-store, private');
+  res.setHeader('Vary', 'Authorization, Cookie');
+
+  res.json({
+    owner: { authorized: true },
+    secrets: {
+      GROQ_API_KEY: has('GROQ_API_KEY'),
+      GAMESKINBO_API_KEY: has('GAMESKINBO_API_KEY'),
+      FFGLORY_API_KEY: has('FFGLORY_API_KEY'),
+      FF_GLORY_API_KEY: has('FF_GLORY_API_KEY'),
+      FF_GLORY_BASE_URL: has('FF_GLORY_BASE_URL'),
+      PAYMENT_BKASH_NUMBER: has('PAYMENT_BKASH_NUMBER'),
+      PAYMENT_NAGAD_NUMBER: has('PAYMENT_NAGAD_NUMBER'),
+      PAYMENT_UPAY_NUMBER: has('PAYMENT_UPAY_NUMBER'),
+      OWNER_EMAIL: has('OWNER_EMAIL')
+    },
+    appCheck: {
+      initialized: Boolean(process.env.VITE_FIREBASE_RECAPTCHA_SITE_KEY?.trim()),
+      // This is NOT proof of Firebase console enforcement. Read actual existing config/diagnostic.
+      enforced: false
+    }
+  });
+});
+```
+
+Important adjustments:
+- `requireOwnerSessionOrFirebaseOwner` above is a placeholder name. Replace it with the project's actual, tested owner middleware. Never leave an undefined middleware or bypass authentication.
+- If the app has an existing readiness/diagnostics helper, use it. Do not duplicate environment logic or misclassify optional variables.
+- Do not hardcode `enforced: false` if the project already has a trustworthy enforcement diagnostic; use the actual existing verified status. Never infer enforcement merely from a site key being present.
+- `VITE_*` variables are build-time client variables in common Vite configurations. Do not expose private secrets with a VITE_ prefix. A reCAPTCHA SITE key is public by design; the corresponding secret key must remain in Firebase Console/server-side configuration.
+- Prefer a typed response schema containing booleans and safe labels only.
+
+FRONTEND: fetch only after owner authentication
+
+```ts
+// Pattern only. Use the existing Owner Dashboard auth state and API wrapper.
+async function loadOwnerReadiness(idToken: string) {
+  const response = await fetch('/api/owner/readiness', {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${idToken}` },
+    cache: 'no-store'
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error('Owner access required');
+  }
+  if (!response.ok) throw new Error('Could not load private readiness status');
+  return response.json();
+}
+```
+
+The idToken must be obtained from the existing signed-in Firebase owner user using `currentUser.getIdToken()`. Do not store the token in localStorage or print it. The backend must verify it on every request using the project's already working owner verification mechanism.
+
+SETTINGS PAGE:
+- Remove the internal readiness and secret-instructions component render calls from the public Settings view.
+- Keep the rest of the Settings page unchanged.
+- Do not simply hide the sections with CSS; remove them from the public route tree and secure their API data source.
+
+OWNER DASHBOARD:
+- Add the existing readiness component under a heading “Private Server Readiness & Configuration”.
+- Load it only after verified owner auth.
+- Clear it on sign-out and auth failure.
+- Use status labels only; no secret values.
+
+10. TESTS REQUIRED BEFORE REPORTING COMPLETE
+Run actual tests and report results:
+A. Signed-out visitor opens Settings: neither panel is visible.
+B. Signed-out visitor requests GET /api/owner/readiness: 401/403, no readiness payload.
+C. Another Google account requests GET /api/owner/readiness: 401/403, no payload.
+D. archiveplaceoxo@gmail.com signs in and opens /owner: both panels visible with correct status labels.
+E. Owner signs out: readiness diagnostics disappear and endpoint becomes inaccessible.
+F. Search public API responses, public HTML, initial JS state and built bundles: no secret names/status readiness payload exposed through public page data; no actual secret values anywhere in client output.
+G. Public Settings retains all normal settings and preferences.
+H. `/chat`, `/free-fire`, `/speed-test`, `/store`, `/thanks`, `/free-fire-services`, `/track-orders`, `/owner`, `/admin`, `/contact`, `/privacy`, `/terms`, `/services` still behave as before.
+I. Groq, Games Kinbo, Cloudflare, legacy FFGLORY and new FF GLORY functionality/configuration unchanged.
+J. Existing tests, Firestore rules tests, TypeScript checks and production build pass.
+
+Do not use real supplier POST requests or consume Games Kinbo daily quota as part of this UI privacy task.
+
+11. FINAL REPORT
+Return:
+- Exact files changed.
+- Which component was removed from public Settings and placed in Owner Dashboard.
+- Whether the readiness endpoint is now owner-protected.
+- Real 401/403 results for signed-out and non-owner accounts.
+- Confirmation owner Gmail can view panels.
+- Confirmation no API key values are exposed.
+- Confirmation all existing routes/services/settings stayed intact.
+- Test/build results.
+- Any remaining blocker.
+
+FINAL REQUIREMENT
+Make this one targeted privacy change. Do not touch supplier logic, checkout, Firestore order rules, API keys, pricing, payments, or unrelated services. Preserve all existing functionality. Do not claim success without running the tests.
+
+============================================================
+SHORT MESSAGE TO SEND WITH THIS SPECIFICATION
+============================================================
+
+Please apply the attached focused privacy update to my EXISTING ArchiverPlaceOxo project only. Move the “Server Dependency, App Check & Secrets Readiness” and “How to manage secrets” panels from public Settings into the private /owner dashboard for archiveplaceoxo@gmail.com. Protect the readiness API itself with the existing owner authentication; frontend hiding alone is not security. Keep normal Settings functionality and every existing website service, API, secret, price, payment flow, Firestore rule, checkout behavior and design unchanged. Run the real public-access, non-owner, owner-access, regression, TypeScript and production-build tests. Do not rebuild or redesign anything.
+
+============================================================
+IMPORTANT OWNER NOTES
+============================================================
+
+1. The screenshot says App Check is not enforced because the optional public reCAPTCHA site key is not configured. This task must display that state privately; it must not pretend App Check is enabled or invent a key.
+2. A public label “Configured” does not reveal the value of a secret, but it still reveals internal configuration information. Keep that status panel private as requested.
+3. Public payment receiver numbers may still need to be displayed on the customer checkout page. This specification does not hide customer-facing wallet instructions; it hides internal secret-readiness diagnostics and setup instructions.
+4. Hiding a section in the frontend is insufficient. The readiness endpoint, route data, server-rendered payload and any bootstrap JSON must also be protected.
+5. No change to live supplier dispatch, FF GLORY balance, payment verification, checkout eligibility, or existing APIs is requested here.

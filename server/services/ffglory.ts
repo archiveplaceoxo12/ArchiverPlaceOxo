@@ -5,7 +5,7 @@ export const FFGLORY_BASE_URL = 'https://www.ffglory.pro';
 export const FFGLORY_PANEL_URL = 'https://www.ffglory.pro/';
 export const FFGLORY_DOCS_URL = 'https://www.ffglory.pro/api-docs';
 
-const FFGLORY_ENV_ALIASES = ['FFGLORY_API_KEY', 'FF_GLORY_API_KEY', 'FFGLORY_KEY'] as const;
+const FFGLORY_ENV_ALIASES = ['FFGLORY_API_KEY', 'FFGLORY_KEY'] as const;
 
 // Official static provider header documented at https://www.ffglory.pro/api-docs
 // Can be overridden via FFGLORY_MASTER_API_KEY env var if FFGlory updates it.

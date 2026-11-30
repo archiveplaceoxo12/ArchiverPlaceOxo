@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Monitor, Moon, RefreshCw, Sun, Trash2 } from 'lucide-react';
-import { fetchHealth, type HealthStatus } from '../lib/api';
+import { useState } from 'react';
+import { Monitor, Moon, Sun, Trash2 } from 'lucide-react';
 import {
   clearChatThreads,
   getChatThreadCount,
@@ -14,27 +13,6 @@ export default function SettingsPage() {
   const [historyEnabled, setHistoryEnabledState] = useState(() => isLocalHistoryEnabled());
   const [groqCount, setGroqCount] = useState(() => getChatThreadCount());
   const [confirmClear, setConfirmClear] = useState(false);
-
-  const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [healthError, setHealthError] = useState(false);
-  const [healthLoading, setHealthLoading] = useState(true);
-
-  async function loadHealth() {
-    setHealthLoading(true);
-    setHealthError(false);
-    try {
-      const data = await fetchHealth();
-      setHealth(data);
-    } catch {
-      setHealthError(true);
-    } finally {
-      setHealthLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    void loadHealth();
-  }, []);
 
   function toggleHistory(next: boolean) {
     setLocalHistoryEnabled(next);
@@ -53,12 +31,6 @@ export default function SettingsPage() {
     { value: 'dark', label: 'Dark', icon: Moon },
   ];
 
-  function renderStatusBadge(configured: boolean | undefined) {
-    if (healthLoading) return 'Checking...';
-    if (healthError) return 'Unavailable';
-    return configured ? 'Configured' : 'Not configured';
-  }
-
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="space-y-2 border-b border-zinc-200 pb-5 dark:border-zinc-800">
@@ -66,8 +38,7 @@ export default function SettingsPage() {
           Settings
         </h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Manage appearance, browser-local chat history, and inspect server API configuration
-          status.
+          Manage appearance and browser-local chat history.
         </p>
       </header>
 
@@ -175,114 +146,6 @@ export default function SettingsPage() {
               </button>
             )}
           </div>
-        </div>
-      </section>
-
-      {/* Server API Configuration Status */}
-      <section
-        aria-label="API configuration status"
-        className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
-              Server API Configuration Status
-            </h2>
-            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-              Indicates whether each server-side secret is set. Secret values are never sent to the
-              browser.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => loadHealth()}
-            disabled={healthLoading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-          >
-            <RefreshCw size={13} className={healthLoading ? 'animate-spin' : ''} aria-hidden="true" />
-            <span>Refresh</span>
-          </button>
-        </div>
-
-        <dl className="mt-4 divide-y divide-zinc-200 rounded-lg border border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
-          <div className="flex items-center justify-between gap-4 px-4 py-3">
-            <dt className="text-zinc-700 dark:text-zinc-300">
-              Groq (<code className="font-mono text-xs">GROQ_API_KEY</code>)
-            </dt>
-            <dd
-              className={`text-xs font-medium ${
-                health?.groqConfigured
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-zinc-600 dark:text-zinc-400'
-              }`}
-            >
-              {renderStatusBadge(health?.groqConfigured)}
-            </dd>
-          </div>
-
-          <div className="flex items-center justify-between gap-4 px-4 py-3">
-            <dt className="text-zinc-700 dark:text-zinc-300">
-              Games Kinbo (<code className="font-mono text-xs">GAMESKINBO_API_KEY</code>)
-            </dt>
-            <dd
-              className={`text-xs font-medium ${
-                health?.gamesKinboConfigured
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-zinc-600 dark:text-zinc-400'
-              }`}
-            >
-              {renderStatusBadge(health?.gamesKinboConfigured)}
-            </dd>
-          </div>
-
-          <div className="flex items-center justify-between gap-4 px-4 py-3">
-            <dt className="text-zinc-700 dark:text-zinc-300">
-              FFGlory (<code className="font-mono text-xs">FFGLORY_API_KEY</code>)
-            </dt>
-            <dd
-              className={`text-xs font-medium ${
-                health?.ffgloryConfigured
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-zinc-600 dark:text-zinc-400'
-              }`}
-            >
-              {renderStatusBadge(health?.ffgloryConfigured)}
-            </dd>
-          </div>
-
-          <div className="flex items-center justify-between gap-4 px-4 py-3">
-            <dt className="text-zinc-700 dark:text-zinc-300">Cloudflare Speed Test</dt>
-            <dd className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              No Cloudflare account API key required
-            </dd>
-          </div>
-        </dl>
-
-        {/* Beginner Instructions */}
-        <div className="mt-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
-          <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-            How to manage secrets (Project Owner Only)
-          </p>
-          <ol className="mt-1.5 list-decimal space-y-1 pl-4">
-            <li>Open your project in Google AI Studio.</li>
-            <li>
-              Go to <strong>Settings → Secrets</strong>.
-            </li>
-            <li>
-              Verify <code className="font-mono">GROQ_API_KEY</code>,{' '}
-              <code className="font-mono">GAMESKINBO_API_KEY</code>, and your rotated{' '}
-              <code className="font-mono">FFGLORY_API_KEY</code>. No Cloudflare account API key is
-              needed for Speed Test.
-            </li>
-            <li>
-              Rate limits and spend ceilings (e.g.{' '}
-              <code className="font-mono">AI_CHAT_RATE_LIMIT_RPM</code>,{' '}
-              <code className="font-mono">AI_CONCURRENCY_PER_IP</code>,{' '}
-              <code className="font-mono">AI_MAX_COMPLETION_TOKENS</code>,{' '}
-              <code className="font-mono">AI_DAILY_REQUEST_CAP</code>) are enforced on the server.
-            </li>
-            <li>Save and restart/reload the app server. Visitors cannot enter keys here.</li>
-          </ol>
         </div>
       </section>
     </div>

@@ -7,6 +7,13 @@ import { healthRouter } from './server/routes/health.ts';
 import { aiRouter } from './server/routes/ai.ts';
 import { gamesKinboRouter } from './server/routes/gameskinbo.ts';
 import { ffgloryRouter } from './server/routes/ffglory.ts';
+import { ffGloryV1Router } from './server/routes/ffGloryV1.ts';
+import {
+  customerAccessRouter,
+  ordersRouter,
+  paymentConfigRouter,
+} from './server/routes/orders.ts';
+import { ownerRouter } from './server/routes/owner.ts';
 import { errorMiddleware, sendSafeError } from './server/middleware/errorHandler.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -76,8 +83,12 @@ function sameOriginApiGuard(req: Request, res: Response, next: NextFunction): vo
   // Reflect strictly validated same-origin only (never wildcard *)
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Origin', parsedOrigin.origin);
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'Content-Type, Accept, Authorization, X-CSRF-Token, X-Order-Token',
+  );
 
   if (req.method === 'OPTIONS') {
     res.status(204).end();
@@ -113,6 +124,20 @@ async function startServer() {
   app.use('/api/ai', aiRouter);
   app.use('/api/gameskinbo', gamesKinboRouter);
   app.use('/api/ffglory', ffgloryRouter);
+  app.use('/api/ff-glory', ffGloryV1Router);
+  app.use('/api/payment', paymentConfigRouter);
+  app.use('/api/orders', ordersRouter);
+  app.use('/api/customer', customerAccessRouter);
+
+  // Prevent search indexing on private owner/admin routes & APIs
+  app.use(['/admin', '/owner', '/api/admin', '/api/owner'], (_req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    next();
+  });
+
+  // Private owner-only API endpoints (enforces server-side owner session + CSRF)
+  app.use('/api/owner', ownerRouter);
+  app.use('/api/admin', ownerRouter);
 
   // Unknown API routes always return JSON 404
   app.all('/api/*', (_req, res) => {

@@ -4,6 +4,7 @@ import {
   Activity,
   ArrowRight,
   CircleUserRound,
+  Flame,
   MessageCircle,
   MessageSquare,
   ShoppingBag,
@@ -67,6 +68,16 @@ export default function HomePage() {
       cta: 'Open Lookup',
       icon: CircleUserRound,
       readiness: getStatusLabel(health?.gamesKinboConfigured),
+    },
+    {
+      title: 'Free Fire Services',
+      category: 'FF GLORY · Instant Likes & Guild Glory',
+      description:
+        'Validate Free Fire Instant Likes (UID) and Guild Glory Bot (Guild ID) packages via ff-glory.xyz.',
+      to: '/free-fire-services',
+      cta: 'Open Services',
+      icon: Flame,
+      readiness: getStatusLabel(health?.ffGloryV1Configured),
     },
     {
       title: 'Store',
