@@ -1,6 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import fs from 'node:fs';
-import path from 'node:path';
+import firebaseAppletConfig from '../../firebase-applet-config.json' with { type: 'json' };
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { AppError } from '../middleware/errorHandler.ts';
 
@@ -16,8 +15,7 @@ interface FirebaseAppletConfig {
 let cachedConfig: FirebaseAppletConfig | null = null;
 export function getFirebaseServerConfig(): FirebaseAppletConfig {
   if (cachedConfig) return cachedConfig;
-  const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-  const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as Partial<FirebaseAppletConfig>;
+  const raw = firebaseAppletConfig as Partial<FirebaseAppletConfig>;
   if (!raw.projectId || !raw.firestoreDatabaseId) {
     throw new AppError(
       503,
