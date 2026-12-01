@@ -1,7 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "archiverplaceoxo",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "pages_build_output_dir": "./dist"
+  "vars": {
+    "APP_URL": "https://archiverplaceoxo.archiveplaceoxo.workers.dev",
+    "PUBLIC_SITE_URL": "https://archiverplaceoxo.archiveplaceoxo.workers.dev",
+    "FIREBASE_PROJECT_ID": "gen-lang-client-0505350227",
+    "FIRESTORE_DATABASE_ID": "ai-studio-archiverplaceoxo-01618792-2a98-424c-917d-08ddccba13a7",
+    "OWNER_EMAIL": "archiveplaceoxo@gmail.com"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
 }
