@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
-import firebaseAppletConfig from '../../firebase-applet-config.json' with { type: 'json' };
+import fs from 'node:fs';
+import path from 'node:path';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { AppError } from '../middleware/errorHandler.ts';
 
@@ -15,7 +16,17 @@ interface FirebaseAppletConfig {
 let cachedConfig: FirebaseAppletConfig | null = null;
 export function getFirebaseServerConfig(): FirebaseAppletConfig {
   if (cachedConfig) return cachedConfig;
-  const raw = firebaseAppletConfig as Partial<FirebaseAppletConfig>;
+  const envProjectId = process.env.FIREBASE_PROJECT_ID?.trim();
+  const envDatabaseId = process.env.FIRESTORE_DATABASE_ID?.trim();
+  const raw =
+    envProjectId && envDatabaseId
+      ? { projectId: envProjectId, firestoreDatabaseId: envDatabaseId }
+      : (JSON.parse(
+          fs.readFileSync(
+            path.resolve(process.cwd(), 'firebase-applet-config.json'),
+            'utf8',
+          ),
+        ) as Partial<FirebaseAppletConfig>);
   if (!raw.projectId || !raw.firestoreDatabaseId) {
     throw new AppError(
       503,
