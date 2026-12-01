@@ -1,44 +1,51 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const root = path.resolve('node_modules');
 let patched = 0;
 
-function scanModules(directory) {
-  if (!fs.existsSync(directory)) return;
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+function patchPackage(packageDir) {
+  const packageFile = path.join(packageDir, 'package.json');
+  if (!fs.existsSync(packageFile)) return;
+  const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
+  if (!pkg.browser || typeof pkg.browser !== 'object') return;
+
+  const needsPatch =
+    Object.prototype.hasOwnProperty.call(pkg.browser, './lib/streams') ||
+    Object.prototype.hasOwnProperty.call(pkg.browser, './lib/extend-node');
+
+  if (!needsPatch) return;
+
+  delete pkg.browser['./lib/streams'];
+  delete pkg.browser['./lib/extend-node'];
+  if (Object.keys(pkg.browser).length === 0) delete pkg.browser;
+
+  fs.writeFileSync(packageFile, JSON.stringify(pkg, null, 2) + '\n');
+  patched += 1;
+}
+
+function scanNodeModules(nodeModulesDir) {
+  if (!fs.existsSync(nodeModulesDir)) return;
+
+  for (const entry of fs.readdirSync(nodeModulesDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
-    const full = path.join(directory, entry.name);
-    if (entry.name === 'iconv-lite') {
-      const packageFile = path.join(full, 'package.json');
-      if (fs.existsSync(packageFile)) {
-        try {
-          const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
-          if (pkg.browser && typeof pkg.browser === 'object') {
-            const hadStreams = Object.prototype.hasOwnProperty.call(pkg.browser, './lib/streams');
-            const hadExtend = Object.prototype.hasOwnProperty.call(pkg.browser, './lib/extend-node');
-            if (hadStreams || hadExtend) {
-              delete pkg.browser['./lib/streams'];
-              delete pkg.browser['./lib/extend-node'];
-              if (Object.keys(pkg.browser).length === 0) delete pkg.browser;
-              fs.writeFileSync(packageFile, JSON.stringify(pkg, null, 2) + '\n');
-              patched += 1;
-            }
-          }
-        } catch (error) {
-          throw new Error('Could not patch iconv-lite package metadata: ' + String(error));
-        }
+    const entryPath = path.join(nodeModulesDir, entry.name);
+
+    if (entry.name.startsWith('@')) {
+      for (const scoped of fs.readdirSync(entryPath, { withFileTypes: true })) {
+        if (!scoped.isDirectory()) continue;
+        const packageDir = path.join(entryPath, scoped.name);
+        if (scoped.name === 'iconv-lite') patchPackage(packageDir);
+        scanNodeModules(path.join(packageDir, 'node_modules'));
       }
+      continue;
     }
-    if (entry.name === 'node_modules') {
-      scanModules(full);
-    } else if (entry.name.startsWith('@')) {
-      scanModules(full);
-    }
+
+    if (entry.name === 'iconv-lite') patchPackage(entryPath);
+    scanNodeModules(path.join(entryPath, 'node_modules'));
   }
 }
 
-scanModules(root);
+scanNodeModules(path.resolve('node_modules'));
 console.log(patched > 0
-  ? 'Patched iconv-lite browser metadata for Cloudflare Workers.'
+  ? 'Patched ' + patched + ' iconv-lite package(s) for Cloudflare Workers.'
   : 'No iconv-lite browser metadata patch was needed.');
