@@ -28,22 +28,24 @@ export function createRateLimiter(options: {
 }) {
   const buckets = new Map<string, RateBucket>();
 
-  // Periodic cleanup to prevent unbounded memory growth
-  const cleanupInterval = setInterval(() => {
-    const cutoff = Date.now() - options.windowMs;
-    for (const [key, bucket] of buckets.entries()) {
-      bucket.timestamps = bucket.timestamps.filter((ts) => ts > cutoff);
-      if (bucket.timestamps.length === 0) {
-        buckets.delete(key);
-      }
-    }
-  }, Math.max(options.windowMs, 60_000));
-  cleanupInterval.unref();
+  // Workers cannot start background timers at module initialization.
+  // Expired entries are cleaned lazily during requests instead.
+  let lastCleanupAt = 0;
 
   return function rateLimitMiddleware(req: Request, res: Response, next: NextFunction): void {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     const now = Date.now();
     const cutoff = now - options.windowMs;
+
+    if (now - lastCleanupAt >= Math.max(options.windowMs, 60_000)) {
+      for (const [key, bucket] of buckets.entries()) {
+        bucket.timestamps = bucket.timestamps.filter((ts) => ts > cutoff);
+        if (bucket.timestamps.length === 0) {
+          buckets.delete(key);
+        }
+      }
+      lastCleanupAt = now;
+    }
 
     let bucket = buckets.get(ip);
     if (!bucket) {
